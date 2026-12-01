@@ -18,12 +18,14 @@
     return { ...base, tier: base.tier === 'low' ? 'low' : 'medium', scale: .5, size: sz, url: (b, full, ext, min) => b + '-' + sz(full, min) + '.' + (ext || 'webp'), pick: m => (m && (m.medium || m.high)) || null }; })();
   window.__RISE_UWQ__ = { tier: UWQ, scale: UWQ_K };
   const html = document.documentElement;
+  const streamlineStartup = html.hasAttribute('data-rise-perf');
+  const holdFirstShot = streamlineStartup && html.hasAttribute('data-rise-load');
   const rhythm = window.__RISE_RHYTHM__;
   const num = (k, d) => { const v = parseFloat(Q.get(k)); return Number.isFinite(v) ? v : d; };
   const reducedMQ = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)'); } catch (error) { return { matches: false }; } })();
   const HERE = (document.currentScript && document.currentScript.src) ? new URL('.', document.currentScript.src).href : new URL('prototypes/rise/', document.baseURI).href;
   const GORGE = new URL('../drop-gorge/', HERE).href;
-  const STAMP = { scene: '50-seapng', dive: '23-splash', optics: '15-bubble-anchor', td: '24' };
+  const STAMP = { scene: streamlineStartup ? '51-async-start' : '50-seapng', dive: '23-splash', optics: '15-bubble-anchor', td: '24' };
   /* OPT2 D1 (team D, 2026-11-25; html[data-rise-opt2] only, ?opt2D=0 = off): sea.png (PNG, 2.0 MB) as the same picture in WebP q95 (0.36 MB, max 9/255 on screen); phones (< 760 px wide) half size (0.13 MB) */
   const SEA_PIC = html.hasAttribute('data-rise-opt2') && Q.get('opt2D') !== '0' ? (innerWidth < 760 ? 'images/opt2d/sea-776-q95.webp' : 'images/opt2d/sea-q95.webp') : 'sea.png';
   const SEA_VIDEO_URL = (Q.get('seaVideo') === '1' || (html.hasAttribute('data-rise-sea-video') && Q.get('seaVideo') !== '0'))
@@ -711,6 +713,14 @@
       return;
     }
     if (!scene || !live() || document.hidden) { lastT = 0; return; }
+    // Warm two real frames, then leave the GPU to the canyon while the
+    // opaque loader owns the screen. Resume before the reveal starts.
+    const gate = window.__GATE__?.state;
+    if (holdFirstShot && S.state === 'gorge' && S.drawn >= 2 &&
+        (gate === 'boot' || gate === 'build' || gate === 'live')) {
+      lastT = 0;
+      return;
+    }
     const elapsed = lastT ? Math.max(0.001, (t - lastT) / 1000) : 1 / 60;
     const dt = Math.min(0.0625, elapsed);
     // One slow frame should not stretch the whole ascent. The water simulation
@@ -747,6 +757,7 @@
     else lastT = 0;
   }
 
+  if (holdFirstShot) addEventListener('finnovation:opening-reveal', kick, { once: true });
   document.addEventListener('visibilitychange', () => {
     lastT = 0;
     if (!document.hidden && live()) kick();
@@ -766,7 +777,7 @@
     optics = waterline;
     scene = mod.createGorge({ canvas, tune: { depth: T.depth }, phone: false,
       riseWaterline: true, seaVideo: SEA_VIDEO_URL, gpuTimer: Q.get('gorgeGpu') === '1', dpr: renderScale(), texTier: uwTexTier, oceanSurface: UWQ === 'low' ? './ocean-surface-n-512.webp' : undefined, mono: 'RL Mono',
-      warmDrop: !!(bubble && window.__FLOW2_DROP__), onUnderwaterFrame: (shot, light) => bubbleLogo?.update(shot, light) });
+      parallelPrepare: streamlineStartup, warmDrop: !!(bubble && window.__FLOW2_DROP__), onUnderwaterFrame: (shot, light) => bubbleLogo?.update(shot, light) });
     await scene.load();
 
     const sts = scene.descent && scene.descent.stations || [];

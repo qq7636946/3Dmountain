@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { createForestFlow } from '../../index4b-flow2-scene-flow.js?v=pbr-01-perf1-route1-opt3';
 import { createForestBirds } from '../../index4b-flow2-scene-birds.js?v=timed-passes2';
 import { createRiverBeams } from '../../index4b-flow2-river-beams.js?v=studio-confluence-20261121-1-perf1-opt3';
-import { createStudioTerrainPbrLayer } from './index4b-terrain-pbr-fusion.js?v=f10-k14-opt2bake2-opt3r3';
+import { createStudioTerrainPbrLayer } from './index4b-terrain-pbr-fusion.js?v=f10-k14-async-bake';
 import { createLakeLogoVideo } from './lake-logo-video.js?v=f10-1';
 import { createLakeConfluenceCore } from './lake-confluence-core.js?v=lc2';   /* 2026-11-25: unified 湖心匯集光 (261124 concentric terraces + luminous core + directional waves + stardust + beamStop) */
 import { layerOpacity } from './layer-opacity.js?v=o1';   /* 2026-11-24 client: 「這都要可以調透明度」 */

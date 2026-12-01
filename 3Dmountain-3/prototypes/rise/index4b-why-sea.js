@@ -36,6 +36,7 @@
   const INK_SPREAD = TILE && html.hasAttribute('data-rise-ink-spread');
   const SILK_FLOW = html.hasAttribute('data-rise-silk-flow');
   const OPT4 = html.hasAttribute('data-rise-opt4') && Q.get('opt4') !== '0';
+  const warmInkInWorker = OPT4 || html.hasAttribute('data-rise-perf');
   /* CANYON BEAMS OFF (2026-11-25, client on the -ui page: 「山道往前的光束關閉」): the river's blue currents in the canyon (index1-5's follow-light-lines:
      meshes follow-current-0…4 in the canyon scene) are hidden; their group's own per-frame visibility is left alone. ?canyonBeams=1 = shown. */
   if (document.documentElement.hasAttribute('data-rise-ui') && Q.get('canyonBeams') !== '1') {
@@ -196,7 +197,7 @@
   function load() {
     if (job) return job;
     S.stage = 'loading'; S.warmAt = Math.round(performance.now());
-    if (OPT4 && INK_SPREAD) ensureInkAssets(true);
+    if (warmInkInWorker && INK_SPREAD) ensureInkAssets(true);
     job = import('../index1-5-flow/js/index4b-finnovation-world.js?v=rise-why4-silk1').then(module => {
       const C = study()?.CONFIG || {};
       root = document.querySelector('#fiWorld');
@@ -217,7 +218,7 @@
   let aboveFor = 0;
   const warmTimer = setInterval(() => {
     const J = study()?.journey; if (!J || job) { if (job) clearInterval(warmTimer); return; }
-    if (OPT4 && INK_SPREAD && !inkBaked && html.hasAttribute('data-forest-atlas-ready')) ensureInkAssets(true);
+    if (warmInkInWorker && INK_SPREAD && !inkBaked && window.__FLOW2_FOREST_ATLAS__?.state?.ready) ensureInkAssets(true);
     const cutPhase = window.__FLOW2_LIFT_CUT__?.state?.phase;
     if (OPT4 && cutPhase && cutPhase !== 'idle' && html.dataset.flow2After !== 'opening') return;
     const td = window.__RISE_TD__?.state; aboveFor = td && td.scene && td.scene !== 'canyon' && !td.play ? aboveFor + 1 : 0;
@@ -529,11 +530,13 @@
       inkHaloEl[seed] = hCv;
     }
   }
-  let rebakeTimer = 0, inkWorkerBusy = false;
+  let rebakeTimer = 0, cancelInkWorker = null;
   /* OPT4: compute the exact pixel-for-pixel 320x320 inkMask + inkHalo buffers inside an inline Blob Web Worker + async toBlob (0 ms main-thread block vs 398 ms freeze in S3). */
   function bakeInkWorker(seeds, force = false) {
-    if (!INK_SPREAD || (inkWorkerBusy && !force)) return false;
+    if (!INK_SPREAD || (cancelInkWorker && !force)) return false;
     if (typeof Worker !== 'function' || typeof Blob !== 'function') return false;
+    cancelInkWorker?.();
+    let wUrl;
     try {
       const N = INK_N, amp = Math.max(.08, +T.inkAmp || .36);
       const mainC = parseHexRgb(T.inkColor, [26, 104, 164]);
@@ -574,21 +577,35 @@
         }
       };`;
       const blob = new Blob([workerCode], { type: 'application/javascript' });
-      const wUrl = URL.createObjectURL(blob);
+      wUrl = URL.createObjectURL(blob);
       const wk = new Worker(wUrl);
-      inkWorkerBusy = true;
       let left = seeds.length;
-      const doneAll = () => { inkWorkerBusy = false; try { wk.terminate(); } catch (e) {} URL.revokeObjectURL(wUrl); };
+      const doneAll = () => {
+        if (cancelInkWorker !== doneAll) return;
+        cancelInkWorker = null;
+        wk.terminate();
+        URL.revokeObjectURL(wUrl);
+      };
+      cancelInkWorker = doneAll;
       wk.onmessage = ev => {
+        if (cancelInkWorker !== doneAll) return;
         const { seed, mBuf, hBuf } = ev.data || {};
         try {
           const mCv = document.createElement('canvas'); mCv.width = mCv.height = N;
           mCv.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(mBuf), N, N), 0, 0);
           mCv.toBlob(b => {
-            if (!b) return;
-            const prev = inkMaskURL[seed];
-            inkMaskURL[seed] = URL.createObjectURL(b);
-            if (prev && prev.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(prev), 1500);
+            if (cancelInkWorker !== doneAll) return;
+            if (!b) { wk.onerror(); return; }
+            try {
+              const prev = inkMaskURL[seed];
+              inkMaskURL[seed] = URL.createObjectURL(b);
+              if (prev && prev.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(prev), 1500);
+            } catch (err) {
+              S.inkError = String(err?.message || err);
+              wk.onerror();
+              return;
+            }
+            if (--left === 0) { S.inkWorker = 'done'; doneAll(); }
           }, 'image/png');
           const hCv = inkHaloEl[seed] || document.createElement('canvas'); hCv.width = hCv.height = N;
           hCv.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(hBuf), N, N), 0, 0);
@@ -599,18 +616,21 @@
             document.body.append(hCv);
             inkHaloEl[seed] = hCv;
           }
-          S.inkWorker = 'done';
-        } catch (err) { S.inkError = String(err?.message || err); }
-        if (--left <= 0) doneAll();
+        } catch (err) {
+          S.inkError = String(err?.message || err);
+          wk.onerror();
+        }
       };
       wk.onerror = () => {
+        if (cancelInkWorker !== doneAll) return;
         doneAll();
         try { for (const s of seeds) if (!inkMaskURL[s] || force) bakeInkLayer(s); } catch (e) { S.inkError = String(e?.message || e); }
       };
       wk.postMessage({ seeds, N, INK_E, amp, mainC, mistC, darkC });
       return true;
     } catch (e) {
-      inkWorkerBusy = false;
+      if (cancelInkWorker) cancelInkWorker();
+      else if (wUrl) URL.revokeObjectURL(wUrl);
       return false;
     }
   }
@@ -618,17 +638,16 @@
     if (!INK_SPREAD || !inkBaked) return;
     clearTimeout(rebakeTimer);
     rebakeTimer = setTimeout(() => {
-      if (OPT4 && bakeInkWorker([0, 1], true)) return;
+      if (warmInkInWorker && bakeInkWorker([0, 1], true)) return;
       try { bakeInkLayer(0); } catch (e) {}
       requestAnimationFrame(() => { try { bakeInkLayer(1); } catch (e) {} });
     }, 80);
   }
   function ensureInkAssets(asyncStep = false) {
     if (!INK_SPREAD || (inkMaskURL[0] && inkMaskURL[1])) return;
-    if (OPT4) {
-      if (inkWorkerBusy) return;
-      inkBaked = true;
-      if (bakeInkWorker([0, 1])) return;
+    if (warmInkInWorker && asyncStep) {
+      if (cancelInkWorker) return;
+      if (!inkBaked && bakeInkWorker([0, 1])) { inkBaked = true; return; }
     }
     if (asyncStep) {
       if (inkBaked) return;
@@ -639,6 +658,9 @@
       });
       return;
     }
+    // A chapter jump can beat the worker. Use the original synchronous
+    // path on the first visible frame so the ink never changes shape midway.
+    cancelInkWorker?.();
     inkBaked = true;
     try {
       if (!inkMaskURL[0]) bakeInkLayer(0);

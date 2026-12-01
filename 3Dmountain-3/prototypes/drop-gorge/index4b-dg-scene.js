@@ -2219,18 +2219,19 @@ ${riseWaterline ? OC.waterShaftsGLSL : ''}
         const [rock, norm, moss] = await Promise.all([load(T_SLATE ? 'images/maritime/terrain/coastal-slate-1024.webp' : url('coastal-slate', 1024), true), load(url('cliff-normal', 1024), false), load(url('grass-color', 512), true)]);
         tex.rock = rock || tNoise; tex.norm = norm || tNoise; tex.moss = moss || tNoise;
       };
-      if (OPT4) {
+      if (OPT4 || opts.parallelPrepare) {
+        const needsBaseTex = !OPT4 || !MTN || UWQ.has('uwSlabs');
         tex.rock = tex.norm = tex.moss = tNoise;
         await Promise.all([
           warmFonts(),
-          (!MTN || UWQ.has('uwSlabs')) ? loadBaseTex() : Promise.resolve(),
+          needsBaseTex ? loadBaseTex() : Promise.resolve(),
           (UW && !UWQ.has('uwSlabs')) ? loadReef().catch(error => { bommie = null; info.reefError = String(error && error.message || error); }) : Promise.resolve(),
           FAR ? loadFar().catch(error => { info.far.error = String(error && error.message || error); }) : Promise.resolve(),
           OCEAN ? OC.loadFine(THREE, renderer).then(tf => { if (tf) OCU.tOcF.value = tf; else info.oceanError = 'fine map'; }) : Promise.resolve(),
           OCEAN ? (opts.oceanSurface ? OC.loadSurface(THREE, renderer, opts.oceanSurface) : OC.loadSurface(THREE, renderer)).then(t => { if (t) { OCU.tOcN.value = t; api.ocean.surfaceTex = t; } else info.oceanError = 'surface map'; }) : Promise.resolve()
         ]);
         if (!bommie) {
-          if (MTN && !UWQ.has('uwSlabs')) await loadBaseTex();
+          if (!needsBaseTex) await loadBaseTex();
           await sculptAll();
         }
       } else {
@@ -2440,7 +2441,7 @@ ${riseWaterline ? OC.waterShaftsGLSL : ''}
         scene.traverse(o => { if (o.material) up(o.material); }); [plantMat, speckMat, bubbleMat, bgMat].forEach(up); info.warmTextures = seen.size; }
       if (FAR) for (const b of FAR.bands) if (b.ok && !b.unloaded) { const sl = FAR.slots[0]; if (sl.w && (sl.w !== b.v.videoWidth || sl.h !== b.v.videoHeight)) sl.tex.dispose(); sl.band = b; sl.tex.image = b.v; sl.tex.needsUpdate = true; sl.uT.value = sl.tex; sl.w = b.v.videoWidth; sl.h = b.v.videoHeight; try { renderer.initTexture(sl.tex); } catch (e) { } }
       try {
-        if (OPT4) await Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(dropScene, camera), renderer.compileAsync(outScene, ortho)]);
+        if (OPT4 || opts.parallelPrepare) await Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(dropScene, camera), renderer.compileAsync(outScene, ortho)]);
         else { await renderer.compileAsync(scene, camera); await renderer.compileAsync(dropScene, camera); await renderer.compileAsync(outScene, ortho); }
       } catch (error) { }
       const keep = [W, H, dpr];

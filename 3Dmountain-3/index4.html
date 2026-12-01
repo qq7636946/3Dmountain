@@ -3,9 +3,12 @@
 
 <head>
   <script>
-    if (location.hostname === 'qq7636946.github.io') {
-      document.documentElement.setAttribute('data-rise-published', '');
-    }
+    (() => {
+      const query = new URLSearchParams(location.search);
+      const root = document.documentElement;
+      if (query.get('risePerf') !== '0' && query.get('perf') !== '0') root.setAttribute('data-rise-perf', '');
+      if (location.hostname === 'qq7636946.github.io') root.setAttribute('data-rise-published', '');
+    })();
   </script>
   <script>/* OPT2 (lossless perf round): shared opt2 modules run under html[data-rise-opt2]; ?opt2=0 disables the whole round for A/B testing */ if (new URLSearchParams(location.search).get('opt2') !== '0') document.documentElement.setAttribute('data-rise-opt2', '');</script>
   <script>/* OPT3 (perfection lossless GPU/shader pass): zero-visual-change optimizations under html[data-rise-opt3]; ?opt3=0 disables for exact A/B parity */ if (new URLSearchParams(location.search).get('opt3') !== '0') document.documentElement.setAttribute('data-rise-opt3', '');</script>
@@ -1970,19 +1973,19 @@ html[data-gate="enter"] .gate-choice { opacity: 0; translate: -50% -14px; filter
   <script defer src="prototypes/rise/index4b-rhythm.js?v=20261126-silk1"></script>
   <script defer src="prototypes/index1-5-flow/index4b-flow2-lift-cut.js?e3=1&v=18-rise-overlap-ink-silk2"></script>
   <!-- Live brush composite. The Rise flag selects Studio PBR and its lake-to-ridge arrival. -->
-  <script defer src="prototypes/index1-5-flow/index4b-flow2-forest-atlas.js?v=rise-20261124-falls1-td5-vd75-ink3-birds2-opt3r3"></script>
+  <script defer src="prototypes/index1-5-flow/index4b-flow2-forest-atlas.js?v=rise-20261201-async-bake"></script>
   <script>__RISE_K__.w(__RISE_K__.q.get('after') === 'lines', '<script defer src="prototypes/forest-aerial/flow2-lattice.js?v=3-relief-a1"><\/script>')</script>   <!-- K: the 3D lines are built only by ?after=lines -->
   <!-- THE DIVE (team LZ, 2026-11-17, client: 「webgl 的中心點打開的轉場還不夠好 請認真思考我之前給你的網址」 = the OceanX globe → chapter move, zoom wanted, no grid): one notch past FOUR PATHS dives into the screen centre, a soft lens circle opens on a closer render of the same spot and fills the screen, the water sinks into the next block; flow2-lake-zoom.js drives it. ?after=open = the centre-opening brush; ?after=lines = the lines version -->
   <script defer src="prototypes/forest-aerial/index4b-flow2-lake-dive.js?v=7-blot-opt2c"></script>
   <script defer src="prototypes/forest-aerial/index4b-flow2-lake-zoom.js?v=13-silk1"></script>
   <!-- WHY SEA (2026-11-22, client: 「俯視山谷結束後，如圖一這樣，放射光束圓點webgl打開接 index1-5-flow.html 為何選擇我們這區塊的設計俯視海浪海鷗岩石」): the dive above now opens, inside its own circle, on index1-5-flow.html's WHY FINNOVATION sea (waves from above, gulls, rock islands, the four cards) instead of the placeholder block; ?why=0 = the placeholder as before; remove this line to undo -->
-  <script defer src="prototypes/rise/index4b-why-sea.js?v=41-opt2c-ink-silk2"></script>
+  <script defer src="prototypes/rise/index4b-why-sea.js?v=42-ink-worker"></script>
   <script defer src="prototypes/rise/index4b-opt2-gpu.js?v=b1-opt3r3"></script>   <!-- OPT2 GPU: front-to-back terrain order & scissored half-res river mirror; ?opt2=0 / ?opt2B=0 off -->
   <script defer src="prototypes/rise/index4b-rise-load.js?v=2-opt2a1"></script><!-- RISE LOAD v2 (default; ?load=0 off) -->
   <script defer src="prototypes/rise/index4b-rise-ink-intro.js?v=2"></script><!-- INK SPREAD intro aperture (only with data-rise-ink-spread) -->
   <!-- RISE starts under water. It shares one reversible camera path through the canyon's water surface.
        Load before flow2-scope.js so the underwater section can handle input at the head of the canyon. -->
-  <script defer src="prototypes/rise/index4b-rise.js?v=93-published-opt2d1-silk1"></script>
+  <script defer src="prototypes/rise/index4b-rise.js?v=94-async-start"></script>
   <script defer src="prototypes/index1-5-flow/index4b-flow2-scope.js?v=8-silk1"></script>   <!-- the canyon and the view from above only (?scope=0 = whole page) -->
   <script defer src="prototypes/index1-5-flow/flow2-anchors.js?v=4-no-marks"></script>   <!-- round anchors + their flight to the four forest points (?anchors=0) -->
   <!-- Speed streaks (2026-11-14): while the visitor scrolls forward through the valley, thin bright streaks fly outwards from the vanishing point (client: 往前滾幫我加入這種放射狀); nothing at rest, none under reduce motion; before main.js; ?streaks=0 compares; remove this line to undo -->
@@ -2567,6 +2570,7 @@ function createFlowGateCounter({ canvas, reduced, coarse, root, fontUrl }) {
   function reveal() {   /* 100: the count scatters, the cover goes, the live drop comes into focus, the header comes down, then the choice */
     resources?.disconnect();
     G.state = 'reveal'; mark('reveal');
+    dispatchEvent(new Event('finnovation:opening-reveal'));
     count?.complete(); G.text = '100';
     count?.burst();
     /* the focus pull: the scene is blurred only now, under the cover, and sharpens as the cover goes (no blur while it is covered: nothing to see, all cost) */

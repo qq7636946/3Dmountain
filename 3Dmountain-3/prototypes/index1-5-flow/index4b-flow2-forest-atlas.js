@@ -123,11 +123,19 @@
   const style = document.createElement('link'); style.rel='stylesheet';
   style.href=new URL('flow2-forest-atlas.css?v='+V,base).href; document.head.append(style);
   const directFusion = html.hasAttribute('data-rise-opt2') && html.hasAttribute('data-rise-ui') && Q.get('fusion') !== '0';
+  const fusionRevision = html.hasAttribute('data-rise-perf') ? 'f10-51-async-bake' : 'f10-51';
+  const studioPath = directFusion
+    ? '../forest-aerial/studio/terrain-fusion/index4b-studio-pbr-view-fusion.js?v=' + fusionRevision
+    : '../forest-aerial/studio/index4b-flow2-studio-pbr-view.js?v=' + V;
   let sceneModule = OPT4 ? null : import(new URL('../forest-aerial/index4b-flow2-original-scene.js?v='+V,base).href);
-  let studioModule = (!OPT4 && studioOn) ? import(new URL(directFusion ? '../forest-aerial/studio/terrain-fusion/index4b-studio-pbr-view-fusion.js?v=f10-51' : '../forest-aerial/studio/index4b-flow2-studio-pbr-view.js?v='+V,base).href).catch(error=>({error})) : null;
+  let studioModule;
   let airModule = (!OPT4 && airOn) ? import(new URL('../forest-aerial/flow2-scene-air.js?v='+V,base).href).catch(error=>({error})) : null;
   const loadSceneModule = () => { if (!sceneModule) { sceneModule = import(new URL('../forest-aerial/index4b-flow2-original-scene.js?v='+V,base).href); sceneModule.catch(error=>fail(error)); } return sceneModule; };
-  const loadStudioModule = () => { if (studioOn && !studioModule) studioModule = import(new URL(directFusion ? '../forest-aerial/studio/terrain-fusion/index4b-studio-pbr-view-fusion.js?v=f10-51' : '../forest-aerial/studio/index4b-flow2-studio-pbr-view.js?v='+V,base).href).catch(error=>({error})); return studioModule; };
+  const loadStudioModule = () => {
+    if (studioOn) studioModule ??= import(new URL(studioPath, base).href).catch(error => ({ error }));
+    return studioModule;
+  };
+  if (!OPT4) loadStudioModule();
   const loadAirModule = () => { if (airOn && !airModule) airModule = import(new URL('../forest-aerial/flow2-scene-air.js?v='+V,base).href).catch(error=>({error})); return airModule; };
   // Attach a handler immediately, even if the renderer has not been created yet.
   if (sceneModule) sceneModule.catch(error=>fail(error));

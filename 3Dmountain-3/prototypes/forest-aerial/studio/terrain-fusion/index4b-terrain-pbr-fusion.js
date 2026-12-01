@@ -928,8 +928,7 @@ function createOpt2VertexBaker(renderer, atlas, studioUniforms) {
       if (!pos) return;
       const key = `${atlas.uniforms.uRelief.value.toFixed(4)}|${studioUniforms.uTributaries.value > 0.5 ? 1 : 0}|${atlas.uniforms.uCanopy.value.toFixed(4)}`;
       if (key === lastKey && geometry.getAttribute('aStBake0')) return;
-      lastKey = key;
-      const N = pos.count, W = Math.min(2048, Math.ceil(Math.sqrt(N))), H = Math.ceil(N / W);
+      const N = pos.count, W = Math.ceil(Math.sqrt(N)), H = Math.ceil(N / W);
       const rt = new THREE.WebGLRenderTarget(W, H, {
         format: THREE.RGBAFormat, type: THREE.FloatType,
         minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter,
@@ -946,7 +945,7 @@ function createOpt2VertexBaker(renderer, atlas, studioUniforms) {
       mat.uniforms.uBakeDim.value.set(W, H);
       const buf0 = new Float32Array(W * H * 4), buf1 = new Float32Array(W * H * 4);
       const gl = renderer.getContext();
-      const canPbo = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext && typeof gl.fenceSync === 'function';
+      const canPbo = typeof gl.fenceSync === 'function' && typeof gl.getBufferSubData === 'function';
       const runPassAsync = async (passIdx, outBuf) => {
         const prevRT = renderer.getRenderTarget(), prevTM = renderer.toneMapping, prevAC = renderer.autoClear, prevSc = renderer.getScissorTest();
         let pbo = null, sync = null, fallback = false;
@@ -957,11 +956,13 @@ function createOpt2VertexBaker(renderer, atlas, studioUniforms) {
           if (canPbo) {
             try {
               pbo = gl.createBuffer();
+              if (!pbo) throw new Error('Terrain readback buffer unavailable');
               gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pbo);
               gl.bufferData(gl.PIXEL_PACK_BUFFER, outBuf.byteLength, gl.STREAM_READ);
               gl.readPixels(0, 0, W, H, gl.RGBA, gl.FLOAT, 0);
               gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
               sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+              if (!sync) throw new Error('Terrain readback fence unavailable');
               gl.flush();
             } catch (e) {
               try { gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); } catch {}
@@ -978,14 +979,15 @@ function createOpt2VertexBaker(renderer, atlas, studioUniforms) {
         }
         if (pbo && sync) {
           try {
-            let ready = false;
-            for (let tries = 0; tries < 90; tries++) {
+            const deadline = performance.now() + 2500;
+            let status = gl.TIMEOUT_EXPIRED;
+            while (status === gl.TIMEOUT_EXPIRED && performance.now() < deadline) {
               await new Promise(r => requestAnimationFrame(r));
-              const st = gl.clientWaitSync(sync, 0, 0);
-              if (st === gl.ALREADY_SIGNALED || st === gl.CONDITION_SATISFIED) { ready = true; break; }
-              if (st === gl.WAIT_FAILED) break;
+              status = gl.clientWaitSync(sync, 0, 0);
             }
-            if (!ready) gl.clientWaitSync(sync, gl.SYNC_FLUSH_COMMANDS_BIT, 5000000);
+            if (status !== gl.ALREADY_SIGNALED && status !== gl.CONDITION_SATISFIED) {
+              throw new Error('Asynchronous terrain readback did not complete');
+            }
             gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pbo);
             gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, outBuf);
             gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
@@ -1014,6 +1016,7 @@ function createOpt2VertexBaker(renderer, atlas, studioUniforms) {
         a1.array.set(buf1.subarray(0, N * 4));
         a0.needsUpdate = true;
         a1.needsUpdate = true;
+        lastKey = key;
       } finally {
         bGeo.dispose();
         rt.dispose();
@@ -3591,19 +3594,22 @@ export async function createStudioTerrainPbrLayer(renderer, atlas, initialConfig
      and bake static terrain vertices (p.y, vStOutN, vStCurvature, vStArrival) on GPU into vertex attributes. ?opt2=0 or ?opt2Bake=0 disables. */
   const useOpt2Bake = document.documentElement.hasAttribute('data-rise-opt2') && pageQuery.get('opt2Bake') !== '0' && !FALLS;
   const useOpt3CloudBake = useOpt2Bake && document.documentElement.hasAttribute('data-rise-opt3') && pageQuery.get('opt3') !== '0';
-  const opt4Bake = document.documentElement.hasAttribute('data-rise-opt4') && pageQuery.get('opt4') !== '0';
+  const asyncBake = document.documentElement.hasAttribute('data-rise-perf') ||
+    (document.documentElement.hasAttribute('data-rise-opt4') && pageQuery.get('opt4') !== '0');
   let grassAtlasRT = null, fieldBaker = null, vertexBaker = null, opt2Bake = null;
   if (useOpt2Bake) {
     try {
       fieldBaker = createOpt2FieldBaker(renderer, atlas, studioUniforms, useOpt3CloudBake);
       vertexBaker = createOpt2VertexBaker(renderer, atlas, studioUniforms);
-      if (opt4Bake) {
-        const [gRT] = await Promise.all([
-          createOpt2GrassBiomeAtlas(renderer, grassWildAlb, mossAlb, maxAniso, true),
+      if (asyncBake) {
+        const preparation = await Promise.allSettled([
+          createOpt2GrassBiomeAtlas(renderer, grassWildAlb, mossAlb, maxAniso, true)
+            .then(target => { grassAtlasRT = target; }),
           fieldBaker?.warm?.(),
           vertexBaker?.warm?.()
         ]);
-        grassAtlasRT = gRT;
+        const failed = preparation.find(result => result.status === 'rejected');
+        if (failed) throw failed.reason;
       } else {
         grassAtlasRT = await createOpt2GrassBiomeAtlas(renderer, grassWildAlb, mossAlb, maxAniso, false);
       }
@@ -3822,8 +3828,9 @@ export async function createStudioTerrainPbrLayer(renderer, atlas, initialConfig
   }
 
   let opt3Ctrl = null;
-  if (opt4Bake) {
-    /* OPT4: apply uniforms first, then split synchronous vertex readback and fieldBaker onto separate rAF turns so neither stalls T2! */
+  if (asyncBake && opt2Bake) {
+    // Draw the same terrain data in separate tasks and read vertices back
+    // once the GPU fence signals. Scene setup waits for the complete bake.
     apply._skipBake = true;
     try { apply(); } finally { apply._skipBake = false; }
     await new Promise(r => requestAnimationFrame(r));

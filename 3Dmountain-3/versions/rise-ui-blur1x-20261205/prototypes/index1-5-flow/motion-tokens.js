@@ -1,0 +1,1 @@
+export const FLOW_MOTION=Object.freeze({navigationMs:320,rowStagger:.025,wordStagger:.2,bodyRise:8,bodyExit:6,titleRise:.3,titleExit:.24,titleBlur:8,titleScale:.12,titleScatter:.055,titleRotate:1.6,bodyBlur:.35,optics:Object.freeze({drop:.09,word:.1,valley:.1,sea:.12,cards:.1,clouds:.12,principles:.07,logo:.09,footer:.06})});

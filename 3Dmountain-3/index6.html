@@ -4,7 +4,7 @@
 
 
 <head>
-<base href="versions/rise-ui-phone-scenes-20261206/">
+<base href="versions/rise-ui-phone-scenes-20261206b/">
 <script>/* MONTIS WP base compat (2026-12-04, docs/opt-1203/ 第七節). WordPress serves the page at one address (e.g. /about/) while its files sit
    in another folder, named by <base href="…/montis/"> (scripts/wp/page-montis.php prints it). Everything that loads a file then works, but
    three things that mean "this page" would point at that folder instead: in-page links (<a href="#why">), the address the page writes while
@@ -53,7 +53,7 @@
 })();
 </script>
 
-<script>(function(){var q=new URLSearchParams(location.search).get("phoneScenes"),H=document.documentElement,on=q==="1"||q!=="0"&&H.hasAttribute("data-phone-scenes")&&matchMedia("(pointer: coarse)").matches&&Math.min(screen.width||9999,screen.height||9999)<760;on&&H.setAttribute("data-phone-scenes-on","")})();</script>
+<script>(function(){var q=new URLSearchParams(location.search).get("phoneScenes"),H=document.documentElement,on=q==="1"||q!=="0"&&H.hasAttribute("data-phone-scenes")&&matchMedia("(pointer: coarse)").matches&&Math.min(screen.width||9999,screen.height||9999)<760;on&&(H.setAttribute("data-phone-scenes-on",""),new URLSearchParams(location.search).get("psViewImg")!=="0"&&H.setAttribute("data-phone-view-image",""))})();</script>
   <script>(()=>{const query=new URLSearchParams(location.search),root=document.documentElement;query.get("risePerf")!=="0"&&query.get("perf")!=="0"&&root.setAttribute("data-rise-perf",""),(location.hostname==="qq7636946.github.io"||document.querySelector('meta[name="montis-env"][content="production"]'))&&root.setAttribute("data-rise-published","")})();</script>
   <script>new URLSearchParams(location.search).get("opt2")!=="0"&&document.documentElement.setAttribute("data-rise-opt2","");</script>
   <script>new URLSearchParams(location.search).get("opt3")!=="0"&&document.documentElement.setAttribute("data-rise-opt3","");</script>
@@ -281,7 +281,7 @@
   <script defer src="prototypes/rise/rhythm.js?v=20261126-silk1"></script>
   <script defer src="prototypes/index1-5-flow/flow2-lift-cut.js?e3=1&v=18-rise-overlap-ink-silk2"></script>
   
-  <script defer src="prototypes/index1-5-flow/flow2-forest-atlas.js?v=rise-20261205-tilt4-plate1-nan1-sway0"></script>
+  <script defer src="prototypes/index1-5-flow/flow2-forest-atlas.js?v=rise-20261205-tilt4-plate1-nan1-sway0-ps3"></script>
   
   <script>__RISE_K__.w(__RISE_K__.q.get("after")==="lines",'<script defer src="prototypes/forest-aerial/flow2-lattice.js?v=3-relief-a1"><\/script>');</script>   
   
@@ -316,7 +316,7 @@
   <link rel="stylesheet" href="css/p2/m4-53d128659c.css">
   
   
-  <script defer src="prototypes/index1-5-flow/flow2-feel.js?v=8-silk1"></script>
+  <script defer src="prototypes/index1-5-flow/flow2-feel.js?v=8-silk1-ps3"></script>
   
   <link rel="stylesheet" href="prototypes/index1-5-flow/flow2-hud.css?v=14">
   <script defer src="prototypes/index1-5-flow/flow2-hud.js?v=8-opt1"></script>
@@ -346,7 +346,7 @@
   <script type="module">new URLSearchParams(location.search).get("land")==="bake"&&import("./prototypes/topdown-bake/land-bake.js?v=s1");</script>
   
   <script type="module">{const c=new URLSearchParams(location.search).get("cblur");(c==="1"||document.documentElement.hasAttribute("data-cblur")&&c!=="0")&&(innerWidth>=760||document.documentElement.hasAttribute("data-cblur-phone"))&&import("./prototypes/rise/canyon-blur.js?v=c6")}</script>
-  <script type="module">document.documentElement.hasAttribute("data-phone-scenes-on")&&(import("./prototypes/rise/phone-scenes-perf.js?v=s2"),import("./prototypes/rise/phone-scenes.js?v=s3"));</script>
+  <script type="module">document.documentElement.hasAttribute("data-phone-scenes-on")&&(import("./prototypes/rise/phone-scenes-perf.js?v=s3"),import("./prototypes/rise/phone-scenes.js?v=s7"));</script>
   <script type="module">new URLSearchParams(location.search).get("fallsPlate")==="1"&&import("./prototypes/falls-plate/falls-plate.js?v=p5");</script>
   
   <script>(function(){var q=new URLSearchParams(location.search),DEFAULT_ON=!0;(q.get("end")==="1"||DEFAULT_ON&&q.get("end")!=="0")&&document.documentElement.setAttribute("data-rise-end","")})();</script>

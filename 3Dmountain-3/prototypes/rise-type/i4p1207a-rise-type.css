@@ -1,0 +1,83 @@
+/* RISE TYPE · team T (2026-12-04) — index1-5-canyon-forest-rise-ui.html only.
+   Client: 「字體幫我改這個:DM Sans 然後大標字體大小要統一阿，大標題統一第一幕的標題」
+   = every big title in DM Sans (Google Fonts, loaded by the page's head line), at the size the first act's title (INSIGHT RUNS DEEP.) has at
+   that viewport: the first act, the canyon's chapters and the view from above (.fi-copy-panel h1/h2, also drawn by the Filament reveal of
+   prototypes/text-caustics/, which reads the computed font), the WHY sea, the Earth, the two principles blocks and the footer.
+   Kept: each title's colour (first word light blue where it was), uppercase, line height (except the footer's, below) and place;
+   kickers / small labels (RU Mono), Chinese lines (Noto Sans TC) and running text. Weight 300, tracking .03em.
+   Every rule here applies only under html[data-dm-titles] (set by the page's inline line unless ?titleFont=old).
+   The prefix of twenty :not(#…) only adds weight: the sheets before this one set these titles with chains of up to fourteen ids and
+   !important; rise.css sets the canyon's first title inside @layer rise-typography (a layered !important beats every unlayered one),
+   so that one is set again inside the same layer at the end. */
+
+html[data-dm-titles] {
+  --dm-title-face: "DM Sans", "Noto Sans TC", sans-serif;
+  /* = rise.css html[data-rise] #xs-sea .xs-sea-insight-copy .xs-sea-t, the first act's title (79.05 px at 1880×930, 73.44 at 1536×864,
+     68 at 1280×800, 23.01 at 390×844, 22.13 at 375×667) */
+  --dm-title-size: clamp(22px, min(5.9vw, 8.5vh), 92px);
+  --dm-title-weight: 300;
+  --dm-title-track: .03em;   /* DM Sans's display cut (optical size 40 at these sizes) sets capitals close; .03em reads like the thin titles before and keeps KNOWLEDGE IN FLOW (9.81 em) inside the footer column at 1280 */
+}
+
+/* ---- every big title: face, size, weight, tracking */
+:root:not(#dm1):not(#dm2):not(#dm3):not(#dm4):not(#dm5):not(#dm6):not(#dm7):not(#dm8):not(#dm9):not(#dm10):not(#dm11):not(#dm12):not(#dm13):not(#dm14):not(#dm15):not(#dm16):not(#dm17):not(#dm18):not(#dm19):not(#dm20)[data-dm-titles] body :is(
+  #xs-sea .xs-sea-t,
+  .finnovation-ui .fi-copy-panel > h1, .finnovation-ui .fi-copy-panel > h2,
+  #fiWorld .fiwo-strategy-title, #fiWorld .fiw-statement, #fiWorld .fiwp-title, #fiWorld .fiw-outro-title) {
+  font-family: var(--dm-title-face) !important;
+  font-size: var(--dm-title-size) !important;
+  font-weight: var(--dm-title-weight) !important;
+  font-style: normal !important;
+  font-synthesis: none;
+  letter-spacing: var(--dm-title-track) !important;
+}
+/* the canyon and the view from above: text-caustics.js still sets --tx-fit (< 1) on a one-line title that would not fit between the side
+   columns; at the checked sizes (1880×930, 1536×864, 1280×800, 390×844, 375×667) every title fits and --tx-fit stays 1, so they are the
+   first act's size; only a narrower desktop window can still shrink one rather than run it under the rail (one more id: wins over the above) */
+:root:not(#dm1):not(#dm2):not(#dm3):not(#dm4):not(#dm5):not(#dm6):not(#dm7):not(#dm8):not(#dm9):not(#dm10):not(#dm11):not(#dm12):not(#dm13):not(#dm14):not(#dm15):not(#dm16):not(#dm17):not(#dm18):not(#dm19):not(#dm20):not(#dm21)[data-dm-titles] body .finnovation-ui .fi-copy-panel > :is(h1, h2) {
+  font-size: calc(var(--dm-title-size) * var(--tx-fit, 1)) !important;
+}
+/* the words, letters and lines inside a title take the title's values (several sheets set them on the spans as well) */
+:root:not(#dm1):not(#dm2):not(#dm3):not(#dm4):not(#dm5):not(#dm6):not(#dm7):not(#dm8):not(#dm9):not(#dm10):not(#dm11):not(#dm12):not(#dm13):not(#dm14):not(#dm15):not(#dm16):not(#dm17):not(#dm18):not(#dm19):not(#dm20)[data-dm-titles] body :is(
+  #xs-sea .xs-sea-t,
+  .finnovation-ui .fi-copy-panel > h1, .finnovation-ui .fi-copy-panel > h2,
+  #fiWorld .fiwo-strategy-title, #fiWorld .fiw-statement, #fiWorld .fiwp-title, #fiWorld .fiw-outro-title) :is(span, em, b, .flow-copy-word, .flow-copy-ink) {
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  font-style: normal !important;
+  letter-spacing: inherit !important;
+}
+
+/* ---- the footer (KNOWLEDGE IN FLOW / CAPITAL MOVING FORWARD): at the first act's size in DM Sans its second line is wider than the room
+   left of the HUD's right column (TAIPEI · 05 / 05 · FLOW, over the footer from about 100vw − 180 px: 996 px of line for 956 px of room
+   at 1880×930, and past the screen's edge at 1280×800). On a computer the title is held to 10.2 em, so it always breaks the same way:
+   KNOWLEDGE IN FLOW / CAPITAL MOVING / FORWARD (KNOWLEDGE IN FLOW is 9.81 em), clear of the HUD at every width; leading 1.4 → 1 (the first act's title has .98), so
+   the three lines take about the room of the two before (the footer page is 18–24 px taller; landed at its end at 1280×800 the kicker,
+   the link list and BACK TO TOP above stay clear of the header bar, which 1.1 did not). On a phone (no HUD there) it simply wraps in its column, and stays two lines. */
+:root:not(#dm1):not(#dm2):not(#dm3):not(#dm4):not(#dm5):not(#dm6):not(#dm7):not(#dm8):not(#dm9):not(#dm10):not(#dm11):not(#dm12):not(#dm13):not(#dm14):not(#dm15):not(#dm16):not(#dm17):not(#dm18):not(#dm19):not(#dm20)[data-dm-titles] body #fiWorld .fiw-outro-title,
+:root:not(#dm1):not(#dm2):not(#dm3):not(#dm4):not(#dm5):not(#dm6):not(#dm7):not(#dm8):not(#dm9):not(#dm10):not(#dm11):not(#dm12):not(#dm13):not(#dm14):not(#dm15):not(#dm16):not(#dm17):not(#dm18):not(#dm19):not(#dm20)[data-dm-titles] body #fiWorld .fiw-outro-title > span { white-space: normal !important; }
+:root:not(#dm1):not(#dm2):not(#dm3):not(#dm4):not(#dm5):not(#dm6):not(#dm7):not(#dm8):not(#dm9):not(#dm10):not(#dm11):not(#dm12):not(#dm13):not(#dm14):not(#dm15):not(#dm16):not(#dm17):not(#dm18):not(#dm19):not(#dm20)[data-dm-titles] body #fiWorld .fiw-outro-title { line-height: 1 !important; }
+@media (min-width: 761px) {
+  :root:not(#dm1):not(#dm2):not(#dm3):not(#dm4):not(#dm5):not(#dm6):not(#dm7):not(#dm8):not(#dm9):not(#dm10):not(#dm11):not(#dm12):not(#dm13):not(#dm14):not(#dm15):not(#dm16):not(#dm17):not(#dm18):not(#dm19):not(#dm20)[data-dm-titles] body #fiWorld .fiw-outro-title { max-width: 10.2em !important; }
+}
+
+/* ---- the WHY sea: a one-word title (TECHNOLOGY, 6.34 em wide in DM Sans at .03em) cannot wrap; in the card's two columns (copy .96fr | photo 1fr)
+   the copy column is narrower than that at some widths (1280×800: 358 px for 438 px of TECHNOLOGY, the photo 23 px under its last letters;
+   1440×900: 10 px from it). So the copy column is at least 6.5 em of the title size; where it already is (1536×864, 1880×930) nothing moves,
+   elsewhere the photo column gives up the difference (same height, a little narrower). Two-column layout only (phones stack). */
+@media (min-width: 681px) {
+  :root:not(#dm1):not(#dm2):not(#dm3):not(#dm4):not(#dm5):not(#dm6):not(#dm7):not(#dm8):not(#dm9):not(#dm10):not(#dm11):not(#dm12):not(#dm13):not(#dm14):not(#dm15):not(#dm16):not(#dm17):not(#dm18):not(#dm19):not(#dm20)[data-dm-titles] body #fiWorld .fiwo-panel.fiwo-strategy {
+    grid-template-columns: minmax(min(calc(var(--dm-title-size) * 6.5), 58%), .96fr) minmax(0, 1fr) !important;
+  }
+}
+
+/* ---- the canyon's first title (rise.css, inside @layer rise-typography with the font shorthand) */
+@layer rise-typography {
+  :root:not(#dm1):not(#dm2):not(#dm3):not(#dm4):not(#dm5):not(#dm6):not(#dm7):not(#dm8):not(#dm9):not(#dm10):not(#dm11):not(#dm12):not(#dm13):not(#dm14):not(#dm15):not(#dm16):not(#dm17):not(#dm18):not(#dm19):not(#dm20)[data-dm-titles][data-rise] body #chapter-innovation > h2 {
+    font-family: var(--dm-title-face) !important;
+    font-size: calc(var(--dm-title-size) * var(--tx-fit, 1)) !important;
+    font-weight: var(--dm-title-weight) !important;
+    letter-spacing: var(--dm-title-track) !important;
+  }
+}

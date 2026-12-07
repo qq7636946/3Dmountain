@@ -1,0 +1,114 @@
+/* RISE END · team U (2026-12-03). Principles + footer in the -ui page's type system; rules only under html[data-rise-end]. Stub by the lead.
+   Client: 「後面會有地球的3D特效 > 訊息區塊兩塊 > footer」, pictures docs/rise-end/ref/2-principles.webp and 3-footer.png (index1-5-flow.html's
+   blocks). Their layout, spacing and colours are kept (the world's own sheets already place every part the same on both pages); what changes is
+   the face of each kind of text, to the -ui page's one system (prototypes/rise-ui/i4p1207b-rise-ui.css, docs/rise-ui/README.md):
+     title   Oswald 300 (white, as in the pictures)          label   RU Mono 400, upper case, wide tracking (numbers in the water's light blue)
+     lead    Noto Sans TC 500                                body    XS Jakarta / Plus Jakarta Sans with Noto Sans TC
+     buttons the page's split-arrow glass button (label | arrow cell), as CONTACT and the sea's cards
+   Measured on 1880 × 930 against index1-5-flow.html (2026-12-03): the -ui page's group-B sheet (flow2-type-b.css) shrinks the line heights
+   (title 96 → 82, outro 112 → 82, lead 39.6 → 35.2, card text 29.6 → 27.75) and so packs the blocks tighter than the pictures; the line
+   heights here are the pictures' again. flow2-scope.js hides every [data-world-go] on this page, the footer's two pills with them: shown here.
+   The prefix (14 ids) only adds weight: rise-ui.css uses 12–13, flow2-type-b.css 2, flow2-hud.css 3, flow2-glass-ui.css 6–8. */
+
+html[data-rise-end] {
+  --re-ink: #f1f8fa; --re-ink-2: rgb(229 239 242 / .8); --re-dim: rgb(214 236 244 / .62); --re-acc: #9fdcec; --re-rule: rgb(214 236 244 / .22);
+  --re-mono: "RU Mono", "RL Mono", "Noto Sans TC", ui-monospace, monospace;
+  --re-body: "XS Jakarta", "Plus Jakarta Sans", "Noto Sans TC", sans-serif;
+  --re-zh: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --re-title: "Oswald", "Noto Sans TC", sans-serif;
+}
+
+/* ---------------- titles: Oswald 300, the pictures' line spacing ---------------- */
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld :is(.fiwp-title, .fiw-outro-title),
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld :is(.fiwp-title, .fiw-outro-title) :is(span, .flow-copy-word, .flow-copy-ink) {
+  font-family: var(--re-title) !important; font-weight: 300 !important; letter-spacing: .02em !important;
+}
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiwp-title { line-height: 1.2 !important; }
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiw-outro-title { line-height: 1.4 !important; }
+
+/* ---------------- labels: RU Mono ---------------- */
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld :is(.fiwp-eyebrow, .fiwp-card h3, .fiwp-card h3 *, .fiwp-chapter-end span, .fiwp-bottom > span, .fiwp-progress span, .fiw-outro-kicker, .fiw-top, .fiw-top .btn-roll, .fiw-top .btn-roll-in) {
+  font-family: var(--re-mono) !important; font-weight: 400 !important; font-size: 11px !important; letter-spacing: .18em !important; line-height: 1.6 !important; text-transform: uppercase;
+}
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld :is(.fiwp-card h3, .fiwp-card h3 *) { color: rgb(235 242 245 / .78) !important; -webkit-text-fill-color: currentColor !important; }
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiwp-card h3 > span { color: var(--re-acc) !important; -webkit-text-fill-color: currentColor !important; }
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld :is(.fiwp-chapter-end span, .fiwp-bottom > span, .fiwp-eyebrow, .fiwp-progress span) { color: var(--re-dim) !important; -webkit-text-fill-color: currentColor !important; }
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiw-outro-kicker { color: var(--re-acc) !important; -webkit-text-fill-color: currentColor !important; letter-spacing: .22em !important; }
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld :is(.fiw-top, .fiw-top .btn-roll, .fiw-top .btn-roll-in) { color: var(--re-ink) !important; }
+
+/* ---------------- lead and Chinese lines: Noto Sans TC 500, the pictures' spacing ---------------- */
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiwp-title-zh { font-family: var(--re-zh) !important; line-height: 1.65 !important; letter-spacing: .04em !important; }
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiwp-lead { font-family: var(--re-zh) !important; line-height: 1.8 !important; letter-spacing: .025em !important; }
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiwp-card h4 { font-family: var(--re-zh) !important; line-height: 1.65 !important; letter-spacing: .025em !important; }
+/* the footer's menu (Chinese labels: the -ui page's Chinese label face) */
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiw-menu button {
+  font-family: var(--re-zh) !important; font-weight: 500 !important; font-size: 13px !important; letter-spacing: .14em !important; line-height: 1.5 !important; text-transform: none !important; color: var(--re-ink) !important;
+}
+
+/* ---------------- body: Jakarta with Noto Sans TC, the pictures' spacing ---------------- */
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld :is(.fiwp-card p, .fiw-outro-copy) {
+  font-family: var(--re-body) !important; font-size: 16px !important; line-height: 1.85 !important; letter-spacing: .025em !important; color: var(--re-ink-2) !important;
+}
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiw-outro-copy { line-height: 1.9 !important; letter-spacing: .04em !important; color: rgb(214 228 236 / .86) !important; }
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiwp-lead-en {
+  font-family: var(--re-body) !important; font-size: 14px !important; line-height: 1.75 !important; letter-spacing: .02em !important; color: var(--re-dim) !important;
+}
+/* the cards' rule: a straight hairline, as in the picture (flow2-hud.css rounds every card) */
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiwp-card { border-radius: 0 !important; }
+
+/* ---------------- footer: sign and legal line ---------------- */
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiw-sign strong { font-family: var(--re-title) !important; font-weight: 500 !important; font-size: 15px !important; letter-spacing: .1em !important; color: var(--re-ink) !important; }
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiw-sign span { font-family: var(--re-zh) !important; font-size: 14px !important; letter-spacing: .16em !important; color: rgb(179 198 212) !important; }
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld :is(.fiw-legalline, .fiw-legalline *) {
+  font-family: var(--re-body) !important; font-size: 12px !important; line-height: 1.85 !important; letter-spacing: .02em !important;
+}
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiw-legalline span { color: rgb(233 237 240 / .9) !important; }
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiw-legalline a { color: var(--re-dim) !important; }
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiw-legalline a:is(:hover, :focus-visible) { color: var(--re-ink) !important; }
+
+/* ---------------- the footer's two pills: shown (flow2-scope.js hides [data-world-go]), as the page's split-arrow glass button ---------------- */
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiw-outro-links button {
+  display: inline-flex !important; align-items: center !important; position: relative !important; height: 44px !important; min-height: 0 !important; padding: 0 60px 0 20px !important; gap: 0 !important;
+  border: 1px solid var(--ru-glass-rim, rgb(255 255 255 / .2)) !important; border-radius: 8px !important; background: var(--ru-glass, rgb(255 255 255 / .06)) !important; background-image: none !important; box-shadow: none !important;
+  -webkit-backdrop-filter: var(--ru-glass-fx, blur(12px)) !important; backdrop-filter: var(--ru-glass-fx, blur(12px)) !important; overflow: hidden !important; color: #fff !important; text-shadow: none !important;
+}
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiw-outro-links button:is(:hover, :focus-visible) { background: var(--ru-glass-hi, rgb(255 255 255 / .11)) !important; }
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiw-outro-links button::before { display: none !important; }
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiw-outro-links button::after {
+  content: "" !important; position: absolute !important; top: 0 !important; bottom: 0 !important; right: 44px !important; left: auto !important; width: 1px !important; height: auto !important;
+  background: var(--ru-glass-rim, rgb(255 255 255 / .2)) !important; border: 0 !important; border-radius: 0 !important; opacity: 1 !important; transform: none !important; animation: none !important;
+}
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiw-outro-links button :is(.btn-roll, .btn-roll-in) {
+  font-family: var(--re-zh) !important; font-weight: 500 !important; font-size: 13px !important; letter-spacing: .14em !important; text-transform: none !important; color: #fff !important;
+}
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiw-outro-links button > span:not(.btn-roll):not(.btn-chip) { display: none !important; }
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiw-outro-links button .btn-chip {
+  position: absolute !important; right: 0 !important; top: 0 !important; bottom: 0 !important; left: auto !important; width: 44px !important; height: auto !important; flex: none !important; margin: 0 !important;
+  border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; transform: none !important; display: grid !important; place-items: center !important; overflow: hidden !important;
+  opacity: 1 !important; visibility: visible !important; color: #fff !important;
+}
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiw-outro-links button .btn-chip svg { width: 14px !important; height: 14px !important; stroke: currentColor !important; fill: none !important; stroke-width: 1.6 !important; }
+/* THE FINNOVATION SPIRIT (to the logo seal, not wanted): stays hidden, as flow2-scope.js has it */
+
+/* ---------------- the footer's rule: one hairline (the pictures'), not the page's gradient ---------------- */
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiw-footer-line { background: var(--re-rule) !important; }
+
+/* ---------------- phone: the page's own phone sizes (flow2-type-b.css, ≤ 680 px) for running text; the shared sheets already stack the columns ---------------- */
+@media (max-width: 680px) {
+  :root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld :is(.fiwp-card p, .fiw-outro-copy) { font-size: var(--f2-size-body, 14px) !important; line-height: 1.8 !important; }
+  :root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiwp-lead-en { font-size: 13px !important; }
+  :root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiw-outro-title { line-height: 1.25 !important; }
+  :root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld :is(.fiw-legalline, .fiw-legalline *) { font-size: 11px !important; }
+}
+
+/* ---------------- the legal line (desktop): this page credits five works, not three; the line starts further left (the sign needs less room)
+   so they sit on two rows under the rule, as the picture's one row, instead of three ---------------- */
+@media (min-width: 961px) {
+  :root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiw-sign { grid-column: 3 / 8 !important; }
+  :root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiw-legalline { grid-column: 8 / 24 !important; gap: 4px 26px !important; }
+}
+
+/* the rule's warm end dot (a 5 px ::after from the page's sheets) is not in the picture */
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiw-footer-line::after { display: none !important; }
+/* 最新消息 has no section on this page (i4p1207b-rise-end-ui.js): dimmed like the rail's unavailable links */
+:root:not(#re1):not(#re2):not(#re3):not(#re4):not(#re5):not(#re6):not(#re7):not(#re8):not(#re9):not(#re10):not(#re11):not(#re12):not(#re13):not(#re14)[data-rise-end] body #fiWorld .fiw-menu button.re-off { opacity: .32 !important; cursor: default !important; }

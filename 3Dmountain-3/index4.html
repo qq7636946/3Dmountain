@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-td-tilt data-td-nosway data-rise-mark="word" data-streaks-default="off" data-rise-overlap data-rise-headwater-detail data-rise-floating-logo data-rise-studio-pbr data-rise-phone-canyon data-rise-phone-q-default="52" data-flow2-tex data-flow2-zrk-ui data-flow2-blue-ui data-flow2-aphelion data-flow2-detail-refinement data-flow2-section-wipe data-flow2-news-ticker data-flow2-reference-menu data-flow2-editorial-motion data-flow2-short-cards data-flow2-wave-rings data-flow-fast-start data-flow-ocean-sections="separate" data-site-sections="five" data-gate="off" data-copy-layout="original" data-direct-logo-zoom data-wordmark-lowered data-opening-sea-depth lang="zh-Hant" prefix="og: https://ogp.me/ns#" data-letter-direction="rising-helix" data-epilogue="world" data-landscape="1010" data-look="index1-5" data-alpine-ui>
+<html data-td-tilt data-td-nosway data-rise-mark="word" data-streaks-default="off" data-rise-overlap data-rise-headwater-detail data-rise-floating-logo data-rise-studio-pbr data-rise-phone-canyon data-rise-phone-q-default="52" data-phone-view-pic data-rise-phone-word-lite data-flow2-tex data-flow2-zrk-ui data-flow2-blue-ui data-flow2-aphelion data-flow2-detail-refinement data-flow2-section-wipe data-flow2-news-ticker data-flow2-reference-menu data-flow2-editorial-motion data-flow2-short-cards data-flow2-wave-rings data-flow-fast-start data-flow-ocean-sections="separate" data-site-sections="five" data-gate="off" data-copy-layout="original" data-direct-logo-zoom data-wordmark-lowered data-opening-sea-depth lang="zh-Hant" prefix="og: https://ogp.me/ns#" data-letter-direction="rising-helix" data-epilogue="world" data-landscape="1010" data-look="index1-5" data-alpine-ui>
 
 <head>
   <script>
@@ -36,6 +36,16 @@
   /* PHONE Q 52 (2026-12-08, client: 「手機板降低20-30%畫質 我看看會不會比較好」「直接更新 index4」): html[data-rise-phone-q-default="52"] (on the <html> tag) = phones draw at
      52 % of the desktop's budget instead of 70 % (1.15 → 0.86 px per CSS px: 448×970 → 335×726 on a 390×844 phone, −44 % pixels). ?phoneQ=70 = as before;
      ?phoneQ=56 / 60 / 49 to try. Desktop: unchanged. Read by prototypes/index1-5-flow/i4q52-flow2-quality.js (= i4p1208d-flow2-quality.js + that default). docs/phone-q/README.md */
+  /* PHONE VIEW PICTURE (2026-12-08, client: 「準備森林地景會卡住 森林地景改就一張圖」): html[data-phone-view-pic] (on the <html> tag) = on a phone the view from above is ONE
+     picture (prototypes/rise/phone-view-pic.js; flow2-forest-atlas.js then loads no 3D view, so no 「正在準備森林地景…」 wait). A phone = the screen's short side
+     ≤ 760 px, or ≤ 900 px with a touch pointer (screen, not innerWidth: before the viewport meta a phone reports 980). ?viewPic=0 = the 3D view as before;
+     ?viewPic=1 = the picture on any screen (tests). Desktop: unchanged. docs/phone-q/README.md */
+  (() => { const d = document.documentElement, v = new URLSearchParams(location.search).get('viewPic'), s = Math.min(screen.width || 1e4, screen.height || 1e4);
+    if (d.hasAttribute('data-phone-view-pic') && v !== '0' && (v === '1' || s <= 760 || (matchMedia('(pointer: coarse)').matches && s <= 900))) d.setAttribute('data-phone-view-pic-on', ''); })();
+  /* PHONE WORD LITE (2026-12-08, client: 「手機板第一幕氣泡文字不需要氣泡漂浮 因為也看不到 不用耗效能，然後字體不需要這樣出現 用比較省效能的進退場就好」):
+     html[data-rise-phone-word-lite] (on the <html> tag) = on a phone the opening's bubble word stands still (no bubbles leaving it, no drift, no gathering)
+     and fades in and out (prototypes/rise/rise-bubble-logo.js); the cover opens with a plain fade, no ink aperture (prototypes/rise/rise-ink-intro.js).
+     ?wordLite=0 = as before. Desktop: unchanged. */
   /* IDLE CAP (2026-11-16, client: 「效能幫我調整一下 現在滿號效能的」): a still page draws at about half the screen's rate; ?idle=full = always full */
   if (new URLSearchParams(location.search).get('idle') !== 'full') document.documentElement.setAttribute('data-flow2-idle-cap', '');
   /* TEXTURE TIERS (2026-11-17, client: 「能用材質的就用，這樣我之後要做降畫質的動作也比較好做」): every baked texture ships in several sizes
@@ -1991,7 +2001,8 @@ html[data-gate="enter"] .gate-choice { opacity: 0; translate: -50% -14px; filter
   <script defer src="prototypes/rise/i4p1208d-rhythm.js?v=20261126-silk1"></script>
   <script defer src="prototypes/index1-5-flow/i4p1208d-flow2-lift-cut.js?e3=1&v=18-rise-overlap-ink-silk2"></script>
   <!-- Live brush composite. The Rise flag selects Studio PBR and its lake-to-ridge arrival. -->
-  <script defer src="prototypes/index1-5-flow/i4p1208d-flow2-forest-atlas.js?v=rise-20261205-tilt4-plate1-nan1-sway0-o7i"></script>
+  <script defer src="prototypes/index1-5-flow/i4v1-flow2-forest-atlas.js?v=rise-20261205-tilt4-plate1-nan1-sway0-o7i-pv1"></script>
+  <script defer src="prototypes/rise/i4v1-phone-view-pic.js?v=2"></script>   <!-- PHONE VIEW PICTURE (2026-12-08): phones only, see the head -->
   <!-- TD TILT (2026-12-05; client: 「用「中」設成預設」, 「然後放進去山谷俯視的參數調整給我」): the view from above blurred toward the edges is ON by default (html[data-td-tilt], ?tilt=0 = off); its dials are in the 「俯視山谷 PBR」 panel (P). The sample's own panel (prototypes/rise/td-tilt-panel.js) is no longer loaded. -->
   <script>__RISE_K__.w(__RISE_K__.q.get('after') === 'lines', '<script defer src="prototypes/forest-aerial/flow2-lattice.js?v=3-relief-a1"><\/script>')</script>   <!-- K: the 3D lines are built only by ?after=lines -->
   <!-- THE DIVE (team LZ, 2026-11-17, client: 「webgl 的中心點打開的轉場還不夠好 請認真思考我之前給你的網址」 = the OceanX globe → chapter move, zoom wanted, no grid): one notch past FOUR PATHS dives into the screen centre, a soft lens circle opens on a closer render of the same spot and fills the screen, the water sinks into the next block; flow2-lake-zoom.js drives it. ?after=open = the centre-opening brush; ?after=lines = the lines version -->
@@ -2002,11 +2013,11 @@ html[data-gate="enter"] .gate-choice { opacity: 0; translate: -50% -14px; filter
   <script defer src="prototypes/rise/i4p1208d-opt2-gpu.js?v=b1-opt3r3-o7"></script>   <!-- OPT2 GPU: front-to-back terrain order & scissored half-res river mirror; ?opt2=0 / ?opt2B=0 off -->
   <script defer src="prototypes/rise/i4p1208d-o7e-canyon-release.js?v=3-1"></script>   <!-- O7E (opt 12-07, team E; docs/perf/opt-1207/E.md): phones only, the canyon GPU memory freed in the WHY sea and back before the canyon is seen; ?o7E=0 off -->
   <script defer src="prototypes/rise/i4p1208d-rise-load.js?v=2-opt2a1"></script><!-- RISE LOAD v2 (default; ?load=0 off) -->
-  <script defer src="prototypes/rise/i4p1208d-rise-ink-intro.js?v=2"></script><!-- INK SPREAD intro aperture (only with data-rise-ink-spread) -->
+  <script defer src="prototypes/rise/i4v1-rise-ink-intro.js?v=3-word-lite"></script><!-- INK SPREAD intro aperture (only with data-rise-ink-spread) -->
   <!-- RISE starts under water. It shares one reversible camera path through the canyon's water surface.
        Load before flow2-scope.js so the underwater section can handle input at the head of the canyon. -->
   <script>/* RISE PHONE · team W (2026-12-04, client: 「第一幕three.js的光幕海底特效都刪掉 只保留背景的做法」; docs/rise-phone/W.md): on phones the first act draws only its sea picture, the bubble word, its texts, the drop and the crossing (rise.js PHONE_ACT → dg-scene.js pictureOnly); ?phoneAct=0 = the old phone act; desktop unchanged */ if (new URLSearchParams(location.search).get('phoneAct') !== '0') document.documentElement.setAttribute('data-rise-phone-act', '');</script>
-  <script defer src="prototypes/rise/i4p1208d-rise.js?v=98-desk-fit"></script>
+  <script defer src="prototypes/rise/i4v1-rise.js?v=99-word-lite"></script>
   <script defer src="prototypes/index1-5-flow/i4p1208d-flow2-scope.js?v=8-silk1"></script>   <!-- the canyon and the view from above only (?scope=0 = whole page) -->
   <script defer src="prototypes/index1-5-flow/flow2-anchors.js?v=4-no-marks"></script>   <!-- round anchors + their flight to the four forest points (?anchors=0) -->
   <!-- Speed streaks (2026-11-14): while the visitor scrolls forward through the valley, thin bright streaks fly outwards from the vanishing point (client: 往前滾幫我加入這種放射狀); nothing at rest, none under reduce motion; before main.js; ?streaks=0 compares; remove this line to undo -->

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-td-tilt data-td-nosway data-rise-mark="word" data-streaks-default="off" data-rise-overlap data-rise-headwater-detail data-rise-floating-logo data-rise-studio-pbr data-rise-phone-canyon data-flow2-tex data-flow2-zrk-ui data-flow2-blue-ui data-flow2-aphelion data-flow2-detail-refinement data-flow2-section-wipe data-flow2-news-ticker data-flow2-reference-menu data-flow2-editorial-motion data-flow2-short-cards data-flow2-wave-rings data-flow-fast-start data-flow-ocean-sections="separate" data-site-sections="five" data-gate="off" data-copy-layout="original" data-direct-logo-zoom data-wordmark-lowered data-opening-sea-depth lang="zh-Hant" prefix="og: https://ogp.me/ns#" data-letter-direction="rising-helix" data-epilogue="world" data-landscape="1010" data-look="index1-5" data-alpine-ui>
+<html data-td-tilt data-td-nosway data-rise-mark="word" data-streaks-default="off" data-rise-overlap data-rise-headwater-detail data-rise-floating-logo data-rise-studio-pbr data-rise-phone-canyon data-rise-phone-q-default="52" data-flow2-tex data-flow2-zrk-ui data-flow2-blue-ui data-flow2-aphelion data-flow2-detail-refinement data-flow2-section-wipe data-flow2-news-ticker data-flow2-reference-menu data-flow2-editorial-motion data-flow2-short-cards data-flow2-wave-rings data-flow-fast-start data-flow-ocean-sections="separate" data-site-sections="five" data-gate="off" data-copy-layout="original" data-direct-logo-zoom data-wordmark-lowered data-opening-sea-depth lang="zh-Hant" prefix="og: https://ogp.me/ns#" data-letter-direction="rising-helix" data-epilogue="world" data-landscape="1010" data-look="index1-5" data-alpine-ui>
 
 <head>
   <script>
@@ -33,6 +33,9 @@
   if (new URLSearchParams(location.search).get('phone') !== 'lite') document.documentElement.setAttribute('data-flow2-phone-full', '');
   /* RISE PHONE CANYON (team S, 2026-12-04, client: 「山道畫質保持跟電腦版一樣只是山道縮短路程」): html[data-rise-phone-canyon] (on the <html> tag) = this page opts in:
      on a phone the canyon draws at the desktop's quality and takes a third of the swiping; flow2-quality.js sets it to "on" on a phone; ?phoneCanyon=0 = as before. docs/rise-phone/S.md */
+  /* PHONE Q 52 (2026-12-08, client: 「手機板降低20-30%畫質 我看看會不會比較好」「直接更新 index4」): html[data-rise-phone-q-default="52"] (on the <html> tag) = phones draw at
+     52 % of the desktop's budget instead of 70 % (1.15 → 0.86 px per CSS px: 448×970 → 335×726 on a 390×844 phone, −44 % pixels). ?phoneQ=70 = as before;
+     ?phoneQ=56 / 60 / 49 to try. Desktop: unchanged. Read by prototypes/index1-5-flow/i4q52-flow2-quality.js (= i4p1208d-flow2-quality.js + that default). docs/phone-q/README.md */
   /* IDLE CAP (2026-11-16, client: 「效能幫我調整一下 現在滿號效能的」): a still page draws at about half the screen's rate; ?idle=full = always full */
   if (new URLSearchParams(location.search).get('idle') !== 'full') document.documentElement.setAttribute('data-flow2-idle-cap', '');
   /* TEXTURE TIERS (2026-11-17, client: 「能用材質的就用，這樣我之後要做降畫質的動作也比較好做」): every baked texture ships in several sizes
@@ -1953,7 +1956,7 @@ html[data-gate="enter"] .gate-choice { opacity: 0; translate: -50% -14px; filter
   <!-- Fine picture (2026-11-11): the journey's picture drawn finer (opening screen, wordmark, canyon, four paths); must load before main.js and after the two lines above; ?fine=0 compares; remove this line to undo -->
   <script defer src="prototypes/index1-5-flow/i4p1208d-flow2-fine-journey.js?v=1-hold-o7j2"></script>
   <!-- Quality tiers (2026-11-14, client: 預留有電腦降階 降畫質的功能): high / medium / low for every module (window.__FLOW2_QUALITY__), chosen from the GPU, the address (?quality=low) or the 畫質 panel (key Q), stepping down by itself when frames keep running late; must load AFTER flow2-fine-journey.js and BEFORE the valley modules; remove this line to undo -->
-  <script defer src="prototypes/index1-5-flow/i4p1208d-flow2-quality.js?v=6-perf"></script>
+  <script defer src="prototypes/index1-5-flow/i4q52-flow2-quality.js?v=7-qdef"></script>
   <!-- Valley rock (2026-11-12): the canyon walls drawn as real stone (beds, cracks, grain, mineral colour, a wet foot at the river), in the walls' own shader; after the line above and before main.js; ?real=0 compares; remove this line to undo -->
   <script defer src="prototypes/index1-5-flow/flow2-valley-real.js?v=3"></script>
   <!-- Day (2026-11-12): the page is one day: scrolling carries the sky, the light and the water from dawn (opening) through noon (canyon) to sunset (FOUR PATHS) and dusk (WHY sea); after the valley and look lines, before main.js; ?day=0 compares (the page at noon); ?dayStrength=0..1.5; remove this line to undo -->

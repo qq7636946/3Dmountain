@@ -15,7 +15,7 @@
   
   <script>new URLSearchParams(location.search).get("phone")!=="lite"&&document.documentElement.setAttribute("data-flow2-phone-full",""),(()=>{const d=document.documentElement,v=new URLSearchParams(location.search).get("viewPic"),s=Math.min(screen.width||1e4,screen.height||1e4);d.hasAttribute("data-phone-view-pic")&&v!=="0"&&(v==="1"||s<=760||matchMedia("(pointer: coarse)").matches&&s<=900)&&d.setAttribute("data-phone-view-pic-on","")})(),new URLSearchParams(location.search).get("idle")!=="full"&&document.documentElement.setAttribute("data-flow2-idle-cap",""),window.__FLOW2_TEX_TIER__=(function(){var t=new URLSearchParams(location.search).get("texTier");t=/^(high|medium|low)$/.test(t||"")?t:"high";var scale={high:1,medium:.5,low:.25}[t];return{tier:t,scale,pick:function(map){return map&&(map[t]||map.high)||null},size:function(full,min){return Math.max(min||256,Math.round(full*scale))},url:function(base,full,ext,min){return base+"-"+Math.max(min||256,Math.round(full*scale))+"."+(ext||"webp")}}})(),new URLSearchParams(location.search).get("opt")!=="0"&&document.documentElement.setAttribute("data-flow2-opt","");</script>
   
-  <script async src="prototypes/rise/preload-lists.js?v=2deb0204"></script>
+  <script async src="prototypes/rise/preload-lists.js?v=5a9fe137"></script>
   <script>(function(){var q=new URLSearchParams(location.search),off=q.get("optK")==="0"||q.get("perf")==="0",g=q.get("gate");window.__RISE_K__={off,q,gate:g==="1"||g==="auto",w:function(cond,html){(off||cond)&&document.write(html)}},off||document.documentElement.setAttribute("data-rise-optk","")})();</script>
   <script>(function(){var q=new URLSearchParams(location.search),g=q.get("gate"),d=document.documentElement;g==="1"||g==="auto"?d.dataset.gate="hold":(q.get("load")!=="0"&&!q.has("view")&&(d.dataset.gate="load",d.dataset.riseLoad=""),!q.has("view")&&q.get("start")!=="drop"&&(d.dataset.flow2Start="valley")),q.get("copy2")!=="1"&&(window.__FLOW_COPY_ALIAS__={strategies:"perspective"})})();</script>
   <script>(function(){var q=new URLSearchParams(location.search);q.get("still")!=="1"&&q.get("opt")!=="0"||[["images/flow2/valley-start-1920.webp","(min-aspect-ratio: 4/5)"],["images/flow2/valley-start-phone.webp","(max-aspect-ratio: 4/5)"]].forEach(function(p){var l=document.createElement("link");l.rel="preload",l.as="image",l.href=p[0],l.media=p[1],l.setAttribute("fetchpriority","high"),document.head.appendChild(l)})})();</script>
@@ -244,7 +244,7 @@
   
   
   
-  <script defer src="prototypes/rise/why-sea.js?v=53-wave"></script>
+  <script defer src="prototypes/rise/why-sea.js?v=54-warm2"></script>
   <script defer src="js/p3/d6-cd94d1d7.js"></script>   
      
   
@@ -300,6 +300,7 @@
   <script>new URLSearchParams(location.search).get("bar")!=="0"&&document.documentElement.setAttribute("data-sb-demo","");</script>
   <style>html[data-sb-demo] #riseLoad .rl-edge{display:none!important}</style>
   <script defer src="prototypes/rise-ui/status-bar.js?v=7"></script>
+  <script>{const q=new URLSearchParams(location.search);if(q.get("px")==="1"&&!window.__MONTIS_DPR_CAP__){const P=window.__PXCAP__={on:!0,max:+q.get("pxMax")||4e6};window.__MONTIS_DPR_CAP__=()=>P.on?Math.max(.5,Math.min(window.devicePixelRatio||1,Math.sqrt(P.max/Math.max(1,innerWidth*innerHeight)))):0}}</script>
   <style>html[data-rise-ui] .map-annotations--site .map-callout strong{font-size:13px}html[data-rise-ui] .map-annotations--site .map-callout small{font-size:10px}</style>
   
   <script>new URLSearchParams(location.search).get("falls")==="1"&&document.documentElement.setAttribute("data-rise-falls","");</script>

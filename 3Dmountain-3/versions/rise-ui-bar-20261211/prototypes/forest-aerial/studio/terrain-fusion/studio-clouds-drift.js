@@ -26,7 +26,7 @@ import*as THREE from"three";export const BANKS=[[2.4,1.06,-2.4,3.4,.12,1.9,.22,0
     gl_Position=projectionMatrix*viewMatrix*vec4(vPlane,1.0);
     if(vStyle.y<0.001) gl_Position=vec4(2.,2.,2.,1.);
   }
-`,FRAG=`
+`,detailClouds=document.documentElement.hasAttribute("data-ridge-detail")&&document.documentElement.hasAttribute("data-valley-detail");function noiseLattice(){const values=new Uint8Array(65536),fract=v=>v-Math.floor(v);for(let y=-128;y<128;y++){const b=fract(y*.11369);for(let x=-128;x<128;x++){const a=fract(x*.1031),c=fract(x*.13787),h=a*(b+19.19)+b*(c+19.19)+c*(a+19.19);values[(y&255)*256+(x&255)]=Math.round(255*fract((a+b+2*h)*(c+h)))}}const t=new THREE.DataTexture(values,256,256,THREE.RedFormat);return t.wrapS=t.wrapT=THREE.RepeatWrapping,t.minFilter=t.magFilter=THREE.LinearFilter,t.needsUpdate=!0,t}const FRAG=`
   uniform float uTime,uArrival,uLattice;
   uniform vec3 uCloudLit,uCloudShade;
   uniform vec2 uCloudTone;
@@ -37,6 +37,13 @@ import*as THREE from"three";export const BANKS=[[2.4,1.06,-2.4,3.4,.12,1.9,.22,0
   uniform vec3 uSun;
   uniform mat4 projectionMatrix;
   varying vec3 vCenter,vRadius,vPlane,vStyle;
+  #ifdef CLOUD_LATTICE
+  uniform sampler2D tLattice;
+  float noise2(vec2 p){
+    vec2 f=fract(p);
+    return texture2D(tLattice,(floor(p)+f*f*(3.-2.*f)+.5)/256.).r;
+  }
+  #else
   float hash(vec2 p) {
     vec3 h=fract(p.xyx*vec3(0.1031,0.11369,0.13787));
     h+=dot(h,h.yzx+19.19);
@@ -46,6 +53,7 @@ import*as THREE from"three";export const BANKS=[[2.4,1.06,-2.4,3.4,.12,1.9,.22,0
     vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
     return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.0),f.x),f.y);
   }
+  #endif
   float cloudField(vec2 p) {
     mat2 rot=mat2(0.8,-0.6,0.6,0.8);
     float broad=noise2(p); p=rot*p*2.13+3.71;
@@ -99,4 +107,4 @@ import*as THREE from"three";export const BANKS=[[2.4,1.06,-2.4,3.4,.12,1.9,.22,0
     gl_FragColor=vec4(color,alpha);
     #include <colorspace_fragment>
   }
-`;export function createStudioClouds(atlas,studio){const quad=new THREE.PlaneGeometry(1,1),geometry=new THREE.InstancedBufferGeometry;geometry.setIndex(quad.index),geometry.setAttribute("position",quad.getAttribute("position"));const attr=fn=>new THREE.InstancedBufferAttribute(new Float32Array(BANKS.flatMap(fn)),3);geometry.setAttribute("aCenter",attr(b=>b.slice(0,3))),geometry.setAttribute("aRadius",attr(b=>b.slice(3,6))),geometry.setAttribute("aStyle",attr((b,i)=>[i*2.731,b[6],b[7]])),geometry.setAttribute("aLeftBank",new THREE.InstancedBufferAttribute(Float32Array.from(BANKS,(_,i)=>i===LEFT_BANK?1:0),1)),geometry.instanceCount=BANKS.length;const material=new THREE.ShaderMaterial({uniforms:{uTime:atlas.uniforms.uTime,uSun:atlas.uniforms.uSun,uLattice:atlas.uniforms.uLattice,tCanopy:atlas.uniforms.tCanopy,tWater:atlas.uniforms.tWater,uBounds:atlas.uniforms.uBounds,uYRange:atlas.uniforms.uYRange,uRelief:atlas.uniforms.uRelief,uCanopy:atlas.uniforms.uCanopy,uTributaries:studio.uTributaries,uStudioMist:studio.uStudioMist,uCloudLayer:studio.uCloudLayer,uArrival:studio.uArrival,uLeftFog:{value:new THREE.Vector3(1,1,1)},uLeftFogOffset:{value:new THREE.Vector3},uCloudLit:{value:new THREE.Vector3(.94,.93,.88)},uCloudShade:{value:new THREE.Vector3(.36,.43,.49)},uCloudTone:{value:new THREE.Vector2(1,1)},uCloudDrift:{value:new THREE.Vector4(.75,.66,0,26)}},vertexShader:VERT,fragmentShader:FRAG,transparent:!0,depthWrite:!1});material.userData.handlesArrival=!0;const mesh=new THREE.Mesh(geometry,material);return mesh.name="Highland cloud banks and valley mist",mesh.renderOrder=58,mesh.frustumCulled=!1,mesh}
+`;export function createStudioClouds(atlas,studio){const quad=new THREE.PlaneGeometry(1,1),geometry=new THREE.InstancedBufferGeometry;geometry.setIndex(quad.index),geometry.setAttribute("position",quad.getAttribute("position"));const attr=fn=>new THREE.InstancedBufferAttribute(new Float32Array(BANKS.flatMap(fn)),3);geometry.setAttribute("aCenter",attr(b=>b.slice(0,3))),geometry.setAttribute("aRadius",attr(b=>b.slice(3,6))),geometry.setAttribute("aStyle",attr((b,i)=>[i*2.731,b[6],b[7]])),geometry.setAttribute("aLeftBank",new THREE.InstancedBufferAttribute(Float32Array.from(BANKS,(_,i)=>i===LEFT_BANK?1:0),1)),geometry.instanceCount=BANKS.length;const material=new THREE.ShaderMaterial({uniforms:{uTime:atlas.uniforms.uTime,uSun:atlas.uniforms.uSun,uLattice:atlas.uniforms.uLattice,tCanopy:atlas.uniforms.tCanopy,tWater:atlas.uniforms.tWater,uBounds:atlas.uniforms.uBounds,uYRange:atlas.uniforms.uYRange,uRelief:atlas.uniforms.uRelief,uCanopy:atlas.uniforms.uCanopy,uTributaries:studio.uTributaries,uStudioMist:studio.uStudioMist,uCloudLayer:studio.uCloudLayer,uArrival:studio.uArrival,uLeftFog:{value:new THREE.Vector3(1,1,1)},uLeftFogOffset:{value:new THREE.Vector3},uCloudLit:{value:new THREE.Vector3(.94,.93,.88)},uCloudShade:{value:new THREE.Vector3(.36,.43,.49)},uCloudTone:{value:new THREE.Vector2(1,1)},uCloudDrift:{value:new THREE.Vector4(.75,.66,0,26)}},vertexShader:VERT,fragmentShader:FRAG,transparent:!0,depthWrite:!1});if(detailClouds){const tile=noiseLattice();material.defines.CLOUD_LATTICE=1,material.uniforms.tLattice={value:tile},material.addEventListener("dispose",()=>tile.dispose())}material.userData.handlesArrival=!0;const mesh=new THREE.Mesh(geometry,material);return mesh.name="Highland cloud banks and valley mist",mesh.renderOrder=58,mesh.frustumCulled=!1,mesh}

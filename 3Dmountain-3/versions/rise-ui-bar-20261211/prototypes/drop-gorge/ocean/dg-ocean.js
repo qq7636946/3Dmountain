@@ -192,6 +192,12 @@ vec3 riverbedLight(vec3 bed, float reach, float shelf, vec3 water) {
       return;
     }
     vec3 color = bgAt(gl_FragCoord.xy);
+    // Under the photographic plate, preserve the exact bed depth (occlusion)
+    // and blend out the second surface reflection only at depth.
+    float plate = 0.0;
+    #ifdef RISE_PHOTO_DEPTH
+    plate = smoothstep(.66, .855, uSeaVidReady * uSeaVidMix) * smoothstep(8., 11.5, -eye.y);
+    #endif
     float bedT = riverbedDistance(eye, ray);
     if (bedT < 112.0) {
       vec3 bed = eye + ray * bedT;
@@ -205,12 +211,12 @@ vec3 riverbedLight(vec3 bed, float reach, float shelf, vec3 water) {
         gl_FragDepth = clamp(uRiseClip.y * (1.0 - uRiseClip.x / viewZ) / (uRiseClip.y - uRiseClip.x), 0.0, 1.0);
       }
     } else if (ray.y > 0.025) {
-      color = throughSurface(eye, ray, color);
+      if (plate < 1.0) color = mix(throughSurface(eye, ray, color), color, plate);
     }
     /* sea2.mp4 Act-1 fusion: aspect-matched real underwater ocean & coral reef graded into Finnovation's ocean palette,
        layered with live 3D caustics & surface highlights, fading smoothly into deep blue as the lens ascends toward the canyon. */
     if (uSeaVidReady > 0.001 && uSeaVidMix > 0.001) {
-      float depthFade = smoothstep(-1.4, -7.8, eye.y);
+      float depthFade = smoothstep(1.4, 7.8, -eye.y);
       float vMix = uSeaVidReady * uSeaVidMix * depthFade;
       if (vMix > 0.001) {
         vec2 scr = gl_FragCoord.xy / uRes;
@@ -233,11 +239,19 @@ vec3 riverbedLight(vec3 bed, float reach, float shelf, vec3 water) {
         float topZone = smoothstep(0.55, 0.95, scr.y);
         vec3 procLift = max(color - uBgMid * 0.55, vec3(0.0));
         fused += procLift * topZone * 0.22;
-        float titleZone = (1.0 - smoothstep(0.06, 0.42, scr.y)) * exp(-pow((scr.x - 0.5) / 0.36, 2.0));
-        float topNavVeil = smoothstep(0.86, 1.0, scr.y) * exp(-pow((scr.x - 0.5) / 0.28, 2.0)) * 0.18;
+        float titleZone = (1.0 - smoothstep(0.06, 0.42, scr.y)) * exp(-pow(abs(scr.x - 0.5) / 0.36, 2.0));
+        float topNavVeil = smoothstep(0.86, 1.0, scr.y) * exp(-pow(abs(scr.x - 0.5) / 0.28, 2.0)) * 0.18;
         fused = mix(fused, uBgLow * 0.85 + uBgMid * 0.14, 0.14 * (1.0 - scr.y) + 0.34 * titleZone);
         fused = mix(fused, uBgMid * 0.72, topNavVeil);
-        color = mix(color, fused, vMix);
+        #ifdef RISE_PHOTO_DEPTH
+        // A cleaner surface reflection and fine caustics from the existing pair
+        // of moving channels. No new map or post-processing pass.
+        float detail = smoothstep(.22, .9, vl);
+        float lace = smoothstep(.13, .51, causNet) * reefZone * uRiseCausticStrength;
+        fused *= 1. + plate * (.23 * (detail - .99) * smoothstep(.07, .31, vl) + .23 * lace);
+        vMix += .02 * plate * topZone * (1. - smoothstep(.88, 1., vMix));
+        #endif
+        color = mix(color, fused, min(vMix,1.));
       }
     }
     gl_FragColor = vec4(toSRGB(color), 1.0);

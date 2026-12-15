@@ -1,1 +1,0 @@
-export function mountWorld(){return{open:!1,seaLeg:!1,covering:!1,leg:"",scope:"canyon-forest",ready:new Promise(()=>{}),enter(){},close(){},take(){return!1},scrollTo(){},dispose(){},targetOf(){return null},next(){}}}

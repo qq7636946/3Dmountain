@@ -1,0 +1,1 @@
+export*from"../../vendor/three@0.170.0/build/three.module.min.js";export{WebGLRenderer}from"./smooth-gl.js?v=g1-1";

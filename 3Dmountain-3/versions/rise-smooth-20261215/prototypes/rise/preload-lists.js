@@ -74,7 +74,7 @@
     ["images/news-thumbs/news-4-560.webp",10546],
     ["prototypes/forest-aerial/studio/studio-strategy-beacons.js?v=20261125-idle2",10576],
     ["prototypes/rise/why-road.css?v=7-date",11406],
-    ["prototypes/rise/rise-bubble-logo.js?v=18-centre",11609],
+    ["prototypes/rise/rise-bubble-logo.js?v=18-centre-w11",11609],
     ["prototypes/forest-aerial/studio/terrain-fusion/lake-logo-video.js?v=f10-1",12522],
     ["prototypes/index1-5-flow/assets/baked/cliff-color-256.webp",13706],
     ["prototypes/rise-ui/rise-ui.js?v=6-end1-nav2",14644],

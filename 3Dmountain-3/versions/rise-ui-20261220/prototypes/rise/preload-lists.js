@@ -68,7 +68,7 @@
     ["prototypes/rise/waterline.js?v=15-bubble-anchor-r13",10051],
     ["prototypes/forest-aerial/studio/studio-strategy-beacons.js?v=20261125-idle2",10576],
     ["prototypes/rise/why-road.css?v=7-date",11406],
-    ["prototypes/rise/rise-bubble-logo.js?v=18-centre",11609],
+    ["prototypes/rise/rise-bubble-logo.js?v=18-centre-w11",11609],
     ["prototypes/forest-aerial/studio/terrain-fusion/lake-logo-video.js?v=f10-1",12522],
     ["prototypes/forest-aerial/studio/studio-tributary-network.js?v=meadow-riffles1-optR",14824],
     ["prototypes/forest-aerial/flow2-scene-birds.js?v=timed-passes2",15281],

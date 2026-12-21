@@ -1,0 +1,527 @@
+/* 03 PARTNERSHIP → 海面圓窗 → 04 最新消息 → 05 全球布局。?newsEarth=0 保留舊卡片。
+   2026-12-21 客戶「按鈕拿掉 往下滾就是 打開 出現文字 再到地球」：EXPLORE NEWS 按鈕拿掉；在 PARTNERSHIP 往下滾（滾輪／觸控上滑／↓ PageDown 空白鍵）
+   就一路打開海面 → 出現最新消息文字（中間不再停在 SCROLL TO DISCOVER）；再往下滾到地球。往回滾：地球 → 文字 → 關回 PARTNERSHIP。
+   備份：_archive/backups/20261221/scroll-open/
+   2026-12-21 晚，客戶「打開是轉場不是地球」：打開改成海面本身的轉場：圓照片變成一面水的透鏡，從照片的大小一路張開到滿版（只有俯視的海，
+   看不到地球）；開到底後海退成深藍，地球與 LATEST NEWS 才一起浮現。?neOpen=old ＝ 原本「圓裡看到地球、地球放大」的打開。 */
+(() => {
+  "use strict";
+  const html = document.documentElement,
+    Q = new URLSearchParams(location.search);
+  if (Q.get("newsEarth") === "0" || Q.get("set") === "old" || window.__NEWS_EARTH__) return;
+  const SEA_OPEN = Q.get("neOpen") !== "old"; // 2026-12-21 eve: the opening is the sea's own transition, the globe only after it
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches,
+    clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
+    mix = (a, b, t) => a + (b - a) * t,
+    smooth = (a, b, x) => {
+      const t = clamp((x - a) / (b - a));
+      return t * t * (3 - 2 * t);
+    },
+    world = () => window.__FLOW2_NEXT__?.world,
+    TARGET = { lon: 124, lat: 22.5 }, // facing the sea east of Taiwan, so the glide into 05 is short
+    OPEN_MS = 2600, ZOOM_MS = 1850, // 12-21 「整體地球動態速度快一點」 (was 3200 / 2300 / 2000)
+      // PARTNERSHIP → open ocean → news words, one move (was 2080 + a stop + 1460)
+    CLOSE_MS = 1650,  // news words → back to PARTNERSHIP (was 1460 + 1320)
+    READY_HOLD = 450, // a scroll that is still running when PARTNERSHIP settles opens it only after this beat, so the card is seen
+    COPY = {
+      zh: "最新消息",
+      body: "分享公司動態、產業觀察與公益實踐，持續了解恒灝的思考與行動。",
+      btn: "查看最新消息",
+      href: "#news",
+    };
+
+  // where the globe sits while the news is open: centred, behind the words
+  const comp = (W, H) =>
+    W < H * 0.9 ? { R: Math.min(0.3 * H, 0.46 * W), cx: W * 0.5, cy: H * 0.5 } : { R: Math.min(0.41 * H, 0.31 * W), cx: W * 0.5, cy: H * 0.52 };
+
+
+  // P = 0 centered photograph, 1 open ocean, 2 news, 3 live global view.
+  let P=0, ready=false, active=false, motion=null, frame=0, preloaded=false, readyAt=0;
+  const ST=window.__EARTH_STAGE__={
+    on:false, deep:0, draw: drawAperture,
+    get(base,W,H){
+      const c=comp(W,H);
+      if(P<=2&&SEA_OPEN){
+        // 12-21 「打開時候就要看到地球慢慢進場」: the globe comes in during the opening, small and deep,
+        // turning and rising into its place as the water clears
+        const come=smooth(.1,2,P);
+        ST.radius=Math.min(76,H*.14)/H; // the aperture starts at the round photo
+        const R=c.R*mix(.9,1,come),cy=c.cy+H*.015*(1-come); // 12-21 「打開時候已經是90% 再慢慢放大到100%」
+        ST.globe=[c.cx/W,cy/H,R/H];
+        return {R,cx:c.cx,cy,lon:mix(TARGET.lon-12,TARGET.lon,come),lat:mix(TARGET.lat+3,TARGET.lat,come),k:1};
+      }
+      if(P<=2){
+        const pull=smooth(1,2,P);
+        const open=clamp(P);
+        const start=Math.min(76,H*.14), large=Math.min(1.12*H,1.16*W);
+        const radius=mix(start,large,open*(.48+.52*open));
+        ST.radius=mix(radius,c.R,pull)/H;
+        return {R:ST.radius*H,cx:W*.5,cy:mix(H*.5,c.cy,pull),lon:mix(mix(72,87,open),TARGET.lon,pull),lat:mix(4,TARGET.lat,pull),k:1};
+      }
+      const k=clamp(3-P);
+      // 12-21 「地球到放大這裡轉場很不順暢絲滑」: zoom about the one point both framings share, at an even
+      // rate in scale (the centre used to slide in a straight line while the size grew exponentially:
+      // slow, then a rush, then a hard stop)
+      const R0=c.R,R1=Math.max(1,base.R),R=Math.exp(mix(Math.log(R1),Math.log(R0),k));
+      let cx=mix(base.cx,c.cx,k),cy=mix(base.cy,c.cy,k);
+      if(Math.abs(R1-R0)>1){
+        const ux=(c.cx-base.cx)/(R1-R0),uy=(c.cy-base.cy)/(R1-R0),fx=c.cx+R0*ux,fy=c.cy+R0*uy;
+        cx=fx-R*ux;cy=fy-R*uy;
+      }
+      return {R,cx,cy,lon:mix(base.lon,TARGET.lon,k),lat:mix(base.lat,TARGET.lat,k),k};
+    }
+  };
+
+  // Only the opening needs a second pass. Reuse the world's renderer, ocean, islands and flock.
+  let pass=null;
+  function makePass(T){
+    const size=new T.Vector2();
+    const rt=new T.WebGLRenderTarget(1,1,{depthBuffer:false,generateMipmaps:false});
+    const uniforms={sea:{value:rt.texture},aspect:{value:1},radius:{value:0},progress:{value:0},clock:{value:0},globe:{value:new T.Vector3()}};
+    const mesh=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+      transparent:true,depthTest:false,depthWrite:false,toneMapped:false,uniforms,
+      vertexShader:`varying vec2 vUv;
+        void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+      fragmentShader:SEA_OPEN?`
+        varying vec2 vUv;
+        uniform sampler2D sea;
+        uniform float aspect,radius,progress,clock;
+        uniform vec3 globe;
+        float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+        float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+          return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+        void main(){
+          vec2 q=(vUv-.5)*vec2(aspect,1.);
+          float r=length(q), p=progress, o=clamp(p,0.,1.);
+          float live=1.-smoothstep(.88,1.,o);
+          // 2026-12-21 client (OceanX stills): a round opening whose edge is a little sharp but broken up:
+          // grit and blocks, the water's glints leaking out first, and water rings on the edge.
+          float ang=atan(q.y,q.x);
+          float n=.5*sin(ang*2.+clock*.31)+.3*sin(ang*3.-clock*.23+1.3)+.2*sin(ang*5.+clock*.41+2.1);
+          float ring=sin(r*80.-clock*2.6);
+          float rr=r*(1.+.07*n)+.006*ring*live;
+          float cover=.5*sqrt(aspect*aspect+1.);
+          float fw=mix(.03,.06,o);
+          float ap=mix(radius*1.15,cover*1.09+fw*1.9+.02,pow(o,1.45));
+          float band=exp(-abs(rr-ap)/(fw*1.6))*live;
+          // inside: the same sea, gently refracted and sinking, deeper, with its glints kept bright
+          float z=sqrt(max(.06,1.-(r*r)/max(.0004,ap*ap)));
+          float bulge=mix(.5,.15,o);
+          float dive=mix(.9,.72,o)*(1.-.10*smoothstep(1.,1.85,p));
+          vec2 uvL=.5+(vUv-.5)*dive*(1.+bulge*(2./(1.+z)-1.));
+          vec3 lens=texture2D(sea,clamp(uvL,.002,.998)).rgb;
+          float white=dot(lens,vec3(.24,.57,.19));
+          float glint=smoothstep(.42,.9,white);
+          // outside: the sea, rippled by the rings near the edge
+          vec2 ofs=(q/max(r,.001))*ring*.006*band/vec2(aspect,1.);
+          vec3 raw=texture2D(sea,clamp(vUv+ofs,.002,.998)).rgb;
+          // the mask: distance to the edge, broken by fine grit, small blocks and the glints (bright water arrives first)
+          float grit=vnoise(q*38.+vec2(0.,clock*.5))*.65+vnoise(q*120.-vec2(clock*.4,0.))*.35;
+          float blk=hash(floor(q*260.));
+          float m=(ap-rr)/fw+(grit-.5)*1.1+(blk-.5)*.22+glint*.6;
+          float inner=smoothstep(0.,1.,m);
+          vec3 navy=vec3(.002,.046,.116);
+          vec3 deep=lens*vec3(.64,.68,.75); // 12-21: the sea's own steel blue, darker (「比這個暗一點」, then 「打開的可以再深一點」)
+          deep+=vec3(.75,.88,1.)*pow(smoothstep(.48,.85,white),2.2);
+          deep*=mix(.92,1.,smoothstep(0.,1.,r/max(.001,ap)))*mix(1.,.96,o);
+          vec3 col=mix(raw,deep,inner);
+          // glints and a few specks sparkle in the edge itself
+          float edgeZone=inner*(1.-inner)*4.;
+          // the sea's own whitecaps light up as the edge passes them (no random dots)
+          float rawW=dot(raw,vec3(.24,.57,.19));
+          float caps=pow(smoothstep(.5,.85,rawW),2.)*band*(1.-inner);
+          // fine glitter on those whitecaps near the edge, and faint light on the water rings
+          float glit=step(.982,hash(floor(q*340.)+floor(clock*2.5)*7.1))*smoothstep(.28,.55,rawW)*band;
+          float rings=max(0.,ring)*band*(1.-inner);
+          col+=vec3(.70,.86,1.)*(glint*glint*edgeZone*.8+caps*.7+glit*.85+rings*.06);
+          // then the deep water clears to the night blue, and the globe and the words come up
+          float clear=smoothstep(1.,1.8,p);
+          // (no navy any more: the stage behind is 05's steel-blue sky)
+          // the globe shows through the deep water inside the opening, slowly (its disk and glow only)
+          float gm=1.-smoothstep(globe.z*.97,globe.z*1.12,length(q-globe.xy));
+          float see=smoothstep(.05,.8,p)*.85;
+          gl_FragColor=vec4(col,(1.-clear)*(1.-inner*gm*see));
+        }`:`
+        varying vec2 vUv;
+        uniform sampler2D sea;
+        uniform float aspect,radius,progress,clock;
+        void main(){
+          vec2 q=(vUv-.5)*vec2(aspect,1.);
+          float r=length(q), p=progress;
+          float dissolve=smoothstep(.04,.54,p);
+          float stillSea=(1.-dissolve)*smoothstep(radius-.014,radius+.005,r);
+          float fill=smoothstep(.28,1.,p)*(1.-smoothstep(1.,1.87,p));
+          float aperture=fill*min(.625,.424*aspect);
+          float wave=sin(q.y*31.+clock*.47)*sin(q.x*22.-clock*.65)+.48*sin(q.x*68.+q.y*54.+clock);
+          float edge=r+wave*.012*fill;
+          float feather=.016+.105*fill;
+          float inner=(1.-smoothstep(aperture-feather,aperture+feather,edge))*smoothstep(0.,.1,fill);
+          // The water inside the lens is sampled in spherical coordinates. No grid or hard rim.
+          float z=sqrt(max(.08,1.-dot(q,q)/max(.01,radius*radius)));
+          vec2 uv=.5+(vUv-.5)*mix(1.34,.90,fill)*(2./(1.+z));
+          vec3 raw=texture2D(sea,mix(vUv,clamp(uv,.002,.998),inner)).rgb;
+          float white=dot(raw,vec3(.24,.57,.19));
+          vec3 ocean=raw*vec3(.32,.55,.80)+vec3(.006,.022,.055);
+          ocean+=vec3(.68,.83,1.)*pow(smoothstep(.39,.92,white),2.);
+          float light=exp(-abs(edge-aperture)*24.)*.065*fill;
+          vec3 photo=mix(raw,ocean,inner)+vec3(.38,.72,1.)*light;
+          float mask=max(stillSea,inner);
+          float veil=(.17+.18*smoothstep(.35,1.2,r))*(1.-smoothstep(1.,1.94,p));
+          float a=mask+veil*(1.-mask);
+          vec3 col=mix(vec3(.002,.046,.116),photo,mask/max(.0001,a));
+          gl_FragColor=vec4(col,a);
+        }`
+    }));
+    mesh.frustumCulled=false;
+    return {rt,mesh,uniforms,size};
+  }
+  function release(){
+    if(!pass)return;
+    pass.rt.dispose();pass.mesh.geometry.dispose();pass.mesh.material.dispose();pass=null;
+  }
+  function drawAperture(T,renderer,scene,camera,earth,background,time,updateOcean){
+    if(!earth?.visible){updateOcean();renderer.render(scene,camera);return}
+    const {rt,mesh,uniforms:u,size}=pass??=makePass(T);
+    renderer.getDrawingBufferSize(size);
+    rt.setSize(size.x,size.y);
+    u.aspect.value=size.x/size.y;u.progress.value=P;u.radius.value=ST.radius;u.clock.value=time;
+    if(ST.globe)u.globe.value.set((ST.globe[0]-.5)*u.aspect.value,.5-ST.globe[1],ST.globe[2]);
+    const prev=renderer.getRenderTarget(),clear=renderer.autoClear;
+    try{
+      if(P<1.87){
+        updateOcean();
+        earth.visible=false;
+        renderer.setRenderTarget(rt);
+        renderer.render(scene,camera);
+        renderer.setRenderTarget(prev);
+        earth.visible=true;
+      }
+      renderer.render(background,camera);
+      renderer.autoClear=false;
+      if(!SEA_OPEN||P>.2)renderer.render(earth,camera);
+      renderer.render(mesh,camera);
+    }finally{
+      renderer.autoClear=clear;
+      earth.visible=true;
+      if(renderer.getRenderTarget()!==prev)renderer.setRenderTarget(prev);
+    }
+  }
+
+let root,copyEl,btn,scrim,openButton,scrollButton;
+  function borrowType() {
+    // the news column uses 05's own type, read from the live page
+    const pick = (sel, el, props) => {
+      const src = document.querySelector(sel);
+      if (!src || !el) return;
+      const cs = getComputedStyle(src);
+      for (const p of props) el.style[p] = cs[p];
+    };
+    pick("#fiwGlobalTitle", copyEl.querySelector(".ne-en"), ["fontFamily", "fontWeight", "letterSpacing", "textTransform", "fontSize", "lineHeight"]); // 12-21 「標題大小跟前面統一」: same size as 05
+    pick(".flow-global-title-zh", copyEl.querySelector(".ne-zh"), ["fontFamily", "fontWeight", "letterSpacing", "color"]);
+    pick(".flow-global-description", copyEl.querySelector(".ne-body"), ["fontFamily", "fontWeight", "letterSpacing", "color"]);
+  }
+  function build() {
+    if (root) return !0;
+    const fw = document.getElementById("fiWorld");
+    if (!fw) return !1;
+    const st = document.createElement("style");
+    st.id = "news-earth-style";
+    st.textContent = `
+#news-earth{position:fixed;inset:0;z-index:7;pointer-events:none;visibility:hidden}
+#news-earth.is-on{visibility:visible}
+#news-earth .ne-scrim{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 46% 52% at 50% 52%,rgba(4,12,24,.5) 0,rgba(4,12,24,.4) 55%,rgba(4,12,24,.12) 100%)}
+#news-earth .ne-copy{position:absolute;left:50%;top:52%;width:min(86vw,980px);transform:translate(-50%,-50%);color:#f5f2ea;text-align:center;text-shadow:0 2px 28px rgba(2,8,18,.45)}
+#news-earth .ne-l{display:block;overflow:hidden;padding:.06em 0 .12em}
+#news-earth .ne-l>span{display:block;transform:translate3d(0,112%,0);opacity:0;transition:transform .5s cubic-bezier(.55,0,.8,.35),opacity .4s ease}
+#news-earth .ne-cta .ne-l{overflow:visible;padding:0}
+#news-earth .ne-cta .ne-l>span{transform:translate3d(0,26px,0)}
+#news-earth.is-copy .ne-l>span{transform:none;opacity:1;transition:transform 1.2s cubic-bezier(.16,.84,.24,1) calc(var(--i)*90ms + 60ms),opacity .95s ease calc(var(--i)*90ms + 60ms)}
+#news-earth .ne-en{margin:0;font-size:clamp(34px,3.35vw,64px);line-height:1.08;font-weight:400;letter-spacing:.01em;text-transform:uppercase;white-space:nowrap}
+#news-earth .ne-zh{margin:clamp(18px,2.4vh,26px) 0 0;font-size:clamp(20px,1.4vw,25px);font-weight:500;line-height:1.6;letter-spacing:.09em;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+#news-earth .ne-body .nw{display:inline-block}
+#news-earth .ne-body{margin:14px auto 0;max-width:32em;font-size:clamp(14px,.95vw,16px);line-height:1.95;letter-spacing:.035em;color:#dee8ef;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+#news-earth .ne-cta{margin-top:clamp(28px,4vh,44px)}
+#news-earth .ne-btn{text-shadow:none;display:inline-flex;align-items:center;gap:.85em;padding:1.1em 1.5em 1.1em 1.7em;border-radius:999px;background:rgb(255 255 255 / .1);border:1px solid rgb(255 255 255 / .28);-webkit-backdrop-filter:blur(14px) saturate(125%);backdrop-filter:blur(14px) saturate(125%);color:#fff;text-decoration:none;font:600 clamp(12px,.8vw,14px)/1 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:.16em;box-shadow:0 10px 28px rgba(2,10,22,.18);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,background .25s}
+#news-earth.is-copy .ne-btn{pointer-events:auto}
+#news-earth .ne-btn:hover,#news-earth .ne-btn:focus-visible{transform:translateY(-2px);background:rgb(255 255 255 / .17);box-shadow:0 14px 34px rgba(2,10,22,.26)}
+#news-earth .ne-btn:focus-visible{outline:2px solid #7fd0ff;outline-offset:4px}
+#news-earth .ne-btn i{display:none} /* 12-21 「前面不用點」 */
+#news-earth .ne-btn i::after{content:"";position:absolute;inset:-.45em;border-radius:50%;border:1px solid rgba(255,106,61,.5);animation:ne-ping 2.4s ease-out infinite}
+#news-earth .ne-btn svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s}
+#news-earth .ne-btn:hover svg{transform:translateX(3px)}
+@keyframes ne-ping{0%{transform:scale(.6);opacity:.9}80%,100%{transform:scale(1.6);opacity:0}}
+html[data-news-earth] #fiWorld :is(.fiw-viewport,.fiw-pins,.fiw-chapters){opacity:0!important;pointer-events:none!important;transition:opacity .35s}
+html[data-news-earth="reveal"] #fiWorld :is(.fiw-viewport,.fiw-pins,.fiw-chapters){opacity:1!important;transition:opacity .9s ease}
+@media (max-width:760px),(max-aspect-ratio:9/10){#news-earth .ne-copy{top:50%;width:88vw}#news-earth .ne-en{font-size:clamp(34px,11vw,60px)}#news-earth .ne-cta{margin-top:22px}}
+
+/* The final node alone docks. Keep the other three nodes on their original track. */
+html[data-why-road] #fiWorld .wr-node:last-child .wr-text {
+  width:min(410px,84vw); left:calc(-64px + 64px * var(--ne-land,0));
+}
+html[data-why-road] #fiWorld .wr-node:last-child .wr-row {
+  width:max-content;max-width:100%;transform:translateX(calc(-50% * var(--ne-land,0)));
+}
+html[data-why-road] #fiWorld .wr-node:last-child .wr-row:not(.wr-num-row){margin-left:calc(22px * (1 - var(--ne-land,0)))}
+html[data-why-road] #fiWorld .wr-node:last-child .wr-text{bottom:110px}
+@media(max-height:760px){
+ html[data-why-road] #fiWorld .wr-node:last-child .wr-row{margin-bottom:6px}
+ html[data-why-road] #fiWorld .wr-node:last-child .wr-title{font-size:30px}
+}
+#news-earth .ne-open,#news-earth .ne-scroll{
+  position:absolute;left:50%;display:flex;align-items:center;justify-content:center;
+  background:none;border:none;padding:0;color:white;cursor:pointer!important;pointer-events:none;
+  font:600 12px/1.2 "Noto Sans TC",sans-serif;letter-spacing:.15em;white-space:nowrap;
+  opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;touch-action:manipulation
+}
+#news-earth .ne-open{top:50%;width:196px;height:196px;border-radius:50%;transform:translate(-50%,-50%)}
+#news-earth .ne-open .ne-btn{position:absolute;top:calc(100% + 21px);padding:15px 21px;gap:14px;transition:transform .5s,opacity .35s;transform:translateY(10px)}
+#news-earth.is-ready .ne-open,#news-earth.is-open .ne-scroll{opacity:1;visibility:visible;pointer-events:auto}
+#news-earth.is-ready .ne-open .ne-btn{transform:translateY(0)}
+#news-earth .ne-open:hover .ne-btn{transform:translateY(-3px)}
+#news-earth .ne-open:hover svg{transform:translateX(4px)}
+#news-earth .ne-open:focus-visible,#news-earth .ne-scroll:focus-visible{outline:2px solid white;outline-offset:5px}
+#news-earth .ne-scroll{bottom:max(10vh,62px);transform:translateX(-50%);gap:10px;padding:16px;text-shadow:0 2px 6px #051d36}
+#news-earth .ne-scroll:before{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-2px) rotate(45deg)}
+#news-earth .ne-scroll:hover{color:#b6eaff}
+html[data-news-earth] #fiWorld .wr-node:last-child .wr-visual,
+html[data-news-earth] #fiWorld .ne-phone-disc{scale:var(--ne-scale,1)}
+html[data-news-earth] #fiWorld .wr-node:last-child .wr-ring{scale:var(--ne-scale,1)}
+html[data-news-earth] #fiWorld .fiw-viewport{transition:none;opacity:var(--ne-road,0)!important}
+html[data-news-earth="reveal"] #fiWorld .fiw-viewport{opacity:1!important;transition:opacity .75s}
+html:not([data-why-road]) #fiWorld [data-strategy="04"] :is(.fiwo-strategy-visual,.fiwo-pill){display:none!important}
+/* 2026-12-21: the panel is a grid, and the copy's own grid row made that row (the lower half) its box, so on phones the words sat on the photo.
+   grid-area:auto puts the words back on the whole panel, above the round photo. */
+html:not([data-why-road]) #fiWorld [data-strategy="04"] .fiwo-strategy-copy{
+  grid-area:auto!important;position:absolute!important;left:50%!important;top:auto!important;bottom:calc(50% + 112px)!important;
+  width:min(84vw,430px)!important;max-width:none!important;align-items:center!important;
+  transform:translateX(-50%)!important;text-align:center!important;padding:0!important;margin:0!important
+}
+html:not([data-why-road]) #fiWorld [data-strategy="04"] .fiwo-strategy-copy>*{margin:5px auto!important;text-align:center!important;justify-content:center!important}
+#fiWorld .ne-phone-disc{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:152px;height:152px;
+  border-radius:50%;object-fit:cover;outline:1px dotted #e2f5ff99;outline-offset:20px;box-shadow:0 14px 38px #03172d66;
+}
+@media(max-height:650px){
+ #fiWorld .wr-node:last-child :is(.wr-body-row,.wr-keys-row), #fiWorld [data-strategy="04"] :is(.fiwo-strategy-en,.fiwo-strategy-body){display:none!important}
+ #news-earth .ne-open .ne-btn{top:calc(100% + 8px)}
+}
+@media(max-height:450px){
+ #fiWorld .wr-node:last-child .wr-text,#fiWorld [data-strategy="04"] .fiwo-strategy-copy{display:none!important}
+ #news-earth .ne-open .ne-btn{top:calc(50% + 45px)}
+ #news-earth .ne-en{font-size:36px}#news-earth .ne-cta,#news-earth .ne-zh{margin-top:8px}
+}
+
+
+@media (prefers-reduced-motion:reduce){#news-earth .ne-l>span,#news-earth.is-copy .ne-l>span{transition-duration:.01s!important;transition-delay:0s!important}}`;
+    document.head.append(st);
+    root = document.createElement("div");
+    root.id = "news-earth";
+    root.setAttribute("aria-hidden", "true");
+    const line = (inner, i) => `<span class="ne-l" style="--i:${i}"><span>${inner}</span></span>`,
+      body = COPY.body.replace(/([^，]+，)(.+)/, '<span class="nw">$1</span><span class="nw">$2</span>');
+    copyEl = document.createElement("section");
+    copyEl.className = "ne-copy";
+    copyEl.setAttribute("aria-label", COPY.zh);
+    copyEl.innerHTML =
+      `<h2 class="ne-en" lang="en">${line("LATEST NEWS", 0)}</h2>` +
+      `<p class="ne-zh" lang="zh-Hant">${line(COPY.zh, 1)}</p>` +
+      `<p class="ne-body" lang="zh-Hant">${line(body, 2)}</p>` +
+      `<div class="ne-cta">${line(`<a class="ne-btn" href="${COPY.href}" tabindex="-1" data-news-link><i aria-hidden="true"></i>${COPY.btn}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>`, 3)}</div>`;
+    btn = copyEl.querySelector(".ne-btn");
+    // darkens the globe just behind the words
+    scrim = document.createElement("div");
+    scrim.className = "ne-scrim";
+
+    openButton=document.createElement("button");
+    openButton.className="ne-open";openButton.type="button";openButton.tabIndex=-1;
+    openButton.setAttribute("aria-label","開啟最新消息");
+    openButton.innerHTML=''; // 2026-12-21: EXPLORE NEWS pill removed; scrolling opens it
+    openButton.addEventListener("click",begin);
+    scrollButton=document.createElement("button");
+    scrollButton.className="ne-scroll";scrollButton.tabIndex=-1;
+    scrollButton.type="button";scrollButton.textContent="SCROLL TO DISCOVER";
+    scrollButton.setAttribute("aria-label","顯示最新消息");
+    scrollButton.addEventListener("click",()=>step(1));
+    root.append(scrim,copyEl,openButton,scrollButton);
+    fw.after(root);
+    borrowType();
+    return true;
+  }
+  function phonePhoto(){
+    if(html.hasAttribute('data-why-road'))return;
+    const panel=document.querySelector('#fiWorld .fiwo-panel[data-strategy="04"]');
+    if(!panel||panel.querySelector('.ne-phone-disc'))return;
+    const photo=document.createElement("img");
+    photo.alt="";photo.className="ne-phone-disc";
+    photo.src="prototypes/index1-5/assets/ocean/strategy-derivatives-480.webp";
+    panel.append(photo);
+  }
+  let lastYt=null, lastWheel=0, ty=null, keyFocus=false;
+  function ui(){
+    if(!root)return;
+    const copy=active&&P>.55&&P<2.2, // 12-21 「文字同步出現」: the words rise with the globe (was P>1.62)
+         hold=active&&P===1&&!motion;
+    root.classList.toggle("is-on",ready||active);
+    root.classList.toggle("is-ready",ready);
+    root.classList.toggle("is-open",hold);
+    root.setAttribute("aria-hidden",String(!ready&&!active));
+    if(copy&&!root.classList.contains("is-copy"))borrowType();
+    root.classList.toggle("is-copy",copy);
+    copyEl.setAttribute("aria-hidden",String(!copy));
+    btn.tabIndex=copy?0:-1;
+    scrollButton.tabIndex=hold?0:-1;
+    openButton.tabIndex=ready?0:-1;
+    scrim.style.opacity=active?(smooth(.5,1.3,P)*(1-smooth(2,2.48,P))).toFixed(3):"0";
+    ST.deep=0; // 2026-12-21 client: the news stage keeps 05's own steel-blue sky (was navy: active?clamp(3-P):0)
+    if(active){
+      const state=P>2.6?"reveal":"stage"; // 05 copy fades in as the zoom settles (was 2.48)
+      if(html.dataset.newsEarth!==state)html.dataset.newsEarth=state;
+      if(P<.32 || html.style.getPropertyValue("--ne-road")!=="0.000"){
+        html.style.setProperty('--ne-road',(1-smooth(0,.27,P)).toFixed(3));
+        html.style.setProperty('--ne-scale',(1+Math.min(.3,P)*4.8).toFixed(3));
+      }
+    }else{
+      delete html.dataset.newsEarth;
+      html.style.removeProperty('--ne-road');html.style.removeProperty('--ne-scale');
+    }
+    if(keyFocus&&!motion){
+      const target=ready?openButton:hold?scrollButton:copy?btn:null;
+      if(target)target.focus({preventScroll:true});
+      keyFocus=false;
+    }
+  }
+  function leave(){
+    if(!active&&!ready)return;
+    motion=null;ready=active=ST.on=false;ty=lastYt=null;
+    P=0;release();ui();
+  }
+  function move(to){
+    const w=world();
+    if(!w?.riseEnd||motion||P===to)return;
+    if(P===2&&to<2)goLeg(w,"sea-last");
+    if(root.contains(document.activeElement)){
+      keyFocus=document.activeElement.matches(":focus-visible");
+      document.activeElement.blur();
+    }
+    ready=false;active=ST.on=true;
+    motion={from:P,to,start:performance.now(),duration:reduced?100:P===0&&to===2?OPEN_MS:P===2&&to===0?CLOSE_MS:Math.max(P,to)===3?ZOOM_MS:1460};
+    ui();kick();
+  }
+  function begin(){
+    if(!ready||active)return;
+    world()?.riseEnd?.loadEarth?.();
+    move(2);
+  }
+  function step(dir){
+    if(!active||motion)return;
+    let to=clamp(P+Math.sign(dir),0,3);
+    if(to===1)to=dir>0?2:0; // no stop on the open ocean
+    move(to);
+  }
+  function show(){
+    const w=world();
+    if(!w?.riseEnd||!build())return false;
+    w.riseEnd.loadEarth?.();release();
+    motion=null;ready=false;active=ST.on=true;P=2;ui();
+    goLeg(w,"global");kick();return true;
+  }
+  function backToNews(w){
+    if(!build())return;
+    P=3;goLeg(w,"global");move(2);
+  }
+  // 2026-12-21 「轉場到地球那個轉場畫面會跳一下」: a leg swap hides the world canvas until the world's next draw,
+  // so one frame showed the grey page under it. The canvas still holds the same picture: keep it shown.
+  function goLeg(w,name){
+    w.riseEnd.go(name,true);
+    const c=document.querySelector("#fiWorld .fiw-canvas");
+    if(c&&c.style.visibility==="hidden")c.style.visibility="";
+  }
+  function kick(){if(!frame)frame=requestAnimationFrame(tick)}
+  function tick(now){
+    frame=0;
+    const w=world(),busy=window.__RISE_NAV__?.state?.busy;
+    if(html.dataset.flow2After!=="in"&&!busy){leave();return}
+    kick();
+    if(!w?.open||!w.riseEnd){if(!busy)leave();return}
+    if(!root&&!build())return;
+    if(active){
+      if(!motion)return;
+      const {from,to,start,duration}=motion;
+      const t=clamp((now-start)/duration);
+      P=mix(from,to,smooth(0,1,t));
+      if(t===1){
+        P=to;motion=null;
+        if(to===2&&w.leg==="sea"){goLeg(w,"global");release()}
+        if(to===3||to===0){leave();return}
+      }
+      ui();return;
+    }
+    const sea=w.leg==="sea";
+    if(sea&&!preloaded&&w.yt>w.seaMax-3*innerHeight){
+      w.riseEnd.loadEarth?.();preloaded=true;
+    }
+    if(sea&&!html.hasAttribute('data-why-road')&&w.yt>w.seaMax-2*innerHeight)phonePhoto();
+    const canOpen=!busy&&sea&&w.yt>=w.seaMax-.5&&Math.abs(w.y-w.seaMax)<2;
+    if(canOpen!==ready){ready=canOpen;if(ready)readyAt=performance.now();ui()}
+    if(w.leg==="sky"&&!busy){
+      const tg=w.targetOf?.("global");
+      if(lastYt!=null&&w.yt<lastYt-.5&&w.yt<tg-30&&w.y>tg-innerHeight)backToNews(w);
+    }
+    lastYt=w.leg==="sky"?w.yt:null;
+  }
+  new MutationObserver(kick).observe(html,{attributes:true,attributeFilter:["data-flow2-after"]});
+
+  function wheel(e){
+    if(e.ctrlKey||e.__ne||!e.deltaY)return false;
+    e.__ne=1;
+    const d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
+    const now=performance.now(),fresh=now-lastWheel>145;
+    if(!active){
+      const w=world();
+      if(html.dataset.flow2After!=="in"||!w?.open||!w.riseEnd||window.__RISE_NAV__?.state?.busy)return false;
+      if(d<0&&w.leg==="sky"&&w.yt<=w.targetOf("global")+Math.abs(d)+2&&w.y>=w.targetOf("global")-innerHeight)backToNews(w);
+      else if(d>0&&w.leg==="sea"&&w.yt>=w.seaMax-.5){if(ready&&(fresh||now-readyAt>READY_HOLD))begin()}
+      else return false;
+    }else if(fresh)step(d);
+    lastWheel=now;
+    e.preventDefault();e.stopImmediatePropagation();return true;
+  }
+  addEventListener("wheel",wheel,{capture:true,passive:false});
+  addEventListener("touchstart",e=>{
+    ty=(active&&!motion)||(ready&&!active)?e.touches[0]?.clientY:null;
+  },{capture:true,passive:true});
+  addEventListener("touchmove",e=>{
+    if(!active){
+      if(!ready||ty==null||!e.touches.length)return;
+      const d=ty-e.touches[0].clientY;
+      if(d>22){ty=null;if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();begin()}
+      return;
+    }
+    if(e.cancelable)e.preventDefault();
+    e.stopImmediatePropagation();
+    if(ty==null||!e.touches.length)return;
+    const d=ty-e.touches[0].clientY;
+    if(Math.abs(d)>22){ty=null;step(d)}
+  },{capture:true,passive:false});
+  addEventListener("keydown",e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
+    if(ready&&e.key==="Enter"&&!e.target.closest?.("button,a")){e.preventDefault();begin();return}
+    if(e.key===" "&&e.target.closest?.("a,button"))return;
+    const dir=["ArrowDown","PageDown"," "].includes(e.key)?1:["ArrowUp","PageUp","Escape"].includes(e.key)?-1:0;
+    if(!active){
+      if(ready&&dir>0){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)begin()}
+      return;
+    }
+    if(!dir)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    if(!e.repeat)step(dir);
+  },true);
+  window.__NEWS_EARTH__={
+    wheel,show,leave,forward:()=>step(1),back:()=>step(-1),
+    section:()=>!active?null:P<1.2?2:P<2.48?3:4,
+    get mode(){return active?"run":ready?"ready":"idle"},
+    get state(){return {active,ready,P,locked:!!motion}}
+  };
+  kick();
+})();
+

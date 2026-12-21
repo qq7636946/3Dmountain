@@ -37,9 +37,21 @@
 
   // P = 0 centered photograph, 1 open ocean, 2 news, 3 live global view.
   let P=0, ready=false, active=false, motion=null, frame=0, preloaded=false, readyAt=0;
+  // 12-21 night 「全部圓形打開的轉場都改成這種」: why-sea's valley → sea dive hands its round opening here
+  // (ST.setHole each frame, canvas-relative [cx,cy,r,u]); while it is fresh the world calls ST.draw and the
+  // opening is drawn in the sea's own canvas with this same water edge. ?seaEdge=0 keeps the old ink spread.
+  const holeLive=()=>!!ST.hole&&performance.now()-ST.holeAt<160;
+  let holeT=0, warmReq=false;
   const ST=window.__EARTH_STAGE__={
-    on:false, deep:0, draw: drawAperture,
+    _on:false, deep:0, draw: drawAperture, hole:null, holeAt:0,
+    get on(){return this._on||holeLive()||warmReq},
+    set on(v){this._on=!!v},
+    holeOK:SEA_OPEN,
+    setHole(h){if(h&&SEA_OPEN){ST.hole=h;ST.holeAt=performance.now()}else ST.hole=null},
+    warm(){if(SEA_OPEN&&!pass?.ready)warmReq=true},
     get(base,W,H){
+      // the dive: keep the globe out of sight (the world frames it whenever the stage is on)
+      if(!ST._on&&(holeLive()||warmReq))return {R:1,cx:-4*W,cy:-4*H,lon:base.lon,lat:base.lat,k:0};
       const c=comp(W,H);
       if(P<=2&&SEA_OPEN){
         // 12-21 「打開時候就要看到地球慢慢進場」: the globe comes in during the opening, small and deep,
@@ -77,7 +89,7 @@
   function makePass(T){
     const size=new T.Vector2();
     const rt=new T.WebGLRenderTarget(1,1,{depthBuffer:false,generateMipmaps:false});
-    const uniforms={sea:{value:rt.texture},aspect:{value:1},radius:{value:0},progress:{value:0},clock:{value:0},globe:{value:new T.Vector3()}};
+    const uniforms={sea:{value:rt.texture},aspect:{value:1},radius:{value:0},progress:{value:0},clock:{value:0},globe:{value:new T.Vector3()},mode:{value:0},hole:{value:new T.Vector3()}};
     const mesh=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
       transparent:true,depthTest:false,depthWrite:false,toneMapped:false,uniforms,
       vertexShader:`varying vec2 vUv;
@@ -85,58 +97,99 @@
       fragmentShader:SEA_OPEN?`
         varying vec2 vUv;
         uniform sampler2D sea;
-        uniform float aspect,radius,progress,clock;
-        uniform vec3 globe;
+        uniform float aspect,radius,progress,clock,mode;
+        uniform vec3 globe,hole;
         float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
         float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
           return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+        // 12-21 night 「邊緣的水波反光感覺要更好」 (client crops of the OceanX edge): sunlight glittering on the
+        // wavelets: sharp little streaks, taller than wide and leaning a little, that twinkle and crowd on the
+        // wave crests, with a soft sheen under them (was random square specks)
+        float spark(vec2 q,float t,vec2 sc,float seed){
+          vec2 g=q*sc; g.x+=g.y*.3;
+          vec2 id=floor(g), f=fract(g)-.5;
+          float h=hash(id+seed);
+          vec2 o=(vec2(hash(id+seed+3.1),hash(id+seed+7.7))-.5)*.5;
+          vec2 d=(f-o)/vec2(.16,.3);
+          float tw=pow(max(0.,sin(t*(1.7+2.6*h)+h*41.)),3.);
+          return exp(-dot(d,d))*tw*step(.42,h);
+        }
+        // a few rounder, softer flashes among the streaks (light caught by a whole wavelet)
+        float blob(vec2 q,float t,vec2 sc,float seed){
+          vec2 g=q*sc; vec2 id=floor(g), f=fract(g)-.5;
+          float h=hash(id+seed);
+          vec2 o=(vec2(hash(id+seed+2.3),hash(id+seed+5.9))-.5)*.45;
+          vec2 d=(f-o)/vec2(.11,.15);
+          float tw=pow(max(0.,sin(t*(1.2+1.8*h)+h*23.)),3.);
+          return exp(-dot(d,d))*tw*step(.7,h);
+        }
         void main(){
-          vec2 q=(vUv-.5)*vec2(aspect,1.);
-          float r=length(q), p=progress, o=clamp(p,0.,1.);
+          bool dv=mode>.5;
+          vec2 asp=vec2(aspect,1.);
+          vec2 q=(vUv-.5)*asp;
+          vec2 c=dv?hole.xy:vec2(0.);
+          vec2 cu=.5+c/asp;
+          vec2 qc=q-c;
+          float r=length(qc), p=progress, o=clamp(p,0.,1.);
           float live=1.-smoothstep(.88,1.,o);
           // 2026-12-21 client (OceanX stills): a round opening whose edge is a little sharp but broken up:
-          // grit and blocks, the water's glints leaking out first, and water rings on the edge.
-          float ang=atan(q.y,q.x);
+          // grit, the water's glints leaking out first, and water rings on the edge.
+          float ang=atan(qc.y,qc.x);
           float n=.5*sin(ang*2.+clock*.31)+.3*sin(ang*3.-clock*.23+1.3)+.2*sin(ang*5.+clock*.41+2.1);
           float ring=sin(r*80.-clock*2.6);
           float rr=r*(1.+.07*n)+.006*ring*live;
           float cover=.5*sqrt(aspect*aspect+1.);
           float fw=mix(.03,.06,o);
-          float ap=mix(radius*1.15,cover*1.09+fw*1.9+.02,pow(o,1.45));
+          float ap=dv?max(hole.z,mix(hole.z,cover*1.09+fw*1.9+.02+length(c),smoothstep(.72,.97,o))):mix(radius*1.15,cover*1.09+fw*1.9+.02,pow(o,1.45));
           float band=exp(-abs(rr-ap)/(fw*1.6))*live;
-          // inside: the same sea, gently refracted and sinking, deeper, with its glints kept bright
+          // the wavelets: one slow crest field (where the light gathers) and a small wobble that bends the water
+          float cr=vnoise(q*vec2(22.,14.)+vec2(clock*.2,-clock*.3))*.6+vnoise(q*vec2(55.,34.)-vec2(clock*.45,clock*.15))*.4;
+          vec2 wn=vec2(vnoise(q*28.+vec2(clock*.35,0.)),vnoise(q*28.+vec2(4.7,clock*.3)))-.5;
+          // inside: the same sea, gently refracted (and, for the news, sinking and deeper), its glints kept bright
           float z=sqrt(max(.06,1.-(r*r)/max(.0004,ap*ap)));
-          float bulge=mix(.5,.15,o);
-          float dive=mix(.9,.72,o)*(1.-.10*smoothstep(1.,1.85,p));
-          vec2 uvL=.5+(vUv-.5)*dive*(1.+bulge*(2./(1.+z)-1.));
+          float bulge=dv?mix(.22,0.,o):mix(.5,.15,o);
+          float dive=dv?1.:mix(.9,.72,o)*(1.-.10*smoothstep(1.,1.85,p));
+          vec2 uvL=cu+(vUv-cu)*dive*(1.+bulge*(2./(1.+z)-1.))+wn*.012*band/asp;
           vec3 lens=texture2D(sea,clamp(uvL,.002,.998)).rgb;
           float white=dot(lens,vec3(.24,.57,.19));
           float glint=smoothstep(.42,.9,white);
-          // outside: the sea, rippled by the rings near the edge
-          vec2 ofs=(q/max(r,.001))*ring*.006*band/vec2(aspect,1.);
+          // outside: the sea, rippled by the rings and the wavelets near the edge
+          vec2 ofs=(qc/max(r,.001))*ring*.006*band/asp+wn*.016*band/asp;
           vec3 raw=texture2D(sea,clamp(vUv+ofs,.002,.998)).rgb;
-          // the mask: distance to the edge, broken by fine grit, small blocks and the glints (bright water arrives first)
+          // the mask: distance to the edge, broken by fine grit and the glints (bright water arrives first)
           float grit=vnoise(q*38.+vec2(0.,clock*.5))*.65+vnoise(q*120.-vec2(clock*.4,0.))*.35;
-          float blk=hash(floor(q*260.));
-          float m=(ap-rr)/fw+(grit-.5)*1.1+(blk-.5)*.22+glint*.6;
+          float m=(ap-rr)/fw+(grit-.5)*1.1+(hash(floor(q*260.))-.5)*.12+glint*.6+(cr-.5)*.5;
           float inner=smoothstep(0.,1.,m);
-          vec3 navy=vec3(.002,.046,.116);
+          float edgeZone=inner*(1.-inner)*4.;
+          // the light on the water at the edge: glitter on the crests, a soft sheen, broken bright lips
+          float crestM=smoothstep(.44,.72,cr+.22*max(0.,ring)*band);
+          // mostly on the water side of the edge (light on the surface, not spray over the land)
+          float zone=band*(.25+.75*inner)+edgeZone*.9;
+          float sp=(spark(q,clock,vec2(150.,50.),0.)+.75*spark(q,clock*1.27,vec2(235.,78.),17.)+.6*blob(q,clock*.9,vec2(70.,46.),29.))*crestM*zone;
+          float sheen=smoothstep(.42,.82,cr)*band*.13;
+          float lip=edgeZone*smoothstep(.6,.85,cr)*.32;
+          float rings=max(0.,ring)*band*(1.-inner);
+          vec3 lightC=vec3(.80,.90,1.);
+          if(dv){
+            // valley → sea: outside is the valley in its own canvas, so only light (and a faint wet shade)
+            // is laid over it; inside is the sea as it is
+            float L=sp*2.+sheen+lip+glint*glint*edgeZone*.6+rings*.08;
+            float sh=band*(1.-inner)*.2;
+            vec3 pm=lens*inner+lightC*L;
+            float a=clamp(inner+(L+sh)*(1.-inner),0.,1.);
+            gl_FragColor=vec4(min(pm/max(a,.001),vec3(1.6)),a);
+            return;
+          }
           vec3 deep=lens*vec3(.64,.68,.75); // 12-21: the sea's own steel blue, darker (「比這個暗一點」, then 「打開的可以再深一點」)
           deep+=vec3(.75,.88,1.)*pow(smoothstep(.48,.85,white),2.2);
           deep*=mix(.92,1.,smoothstep(0.,1.,r/max(.001,ap)))*mix(1.,.96,o);
           vec3 col=mix(raw,deep,inner);
-          // glints and a few specks sparkle in the edge itself
-          float edgeZone=inner*(1.-inner)*4.;
-          // the sea's own whitecaps light up as the edge passes them (no random dots)
+          // the sea's own whitecaps light up as the edge passes them
           float rawW=dot(raw,vec3(.24,.57,.19));
           float caps=pow(smoothstep(.5,.85,rawW),2.)*band*(1.-inner);
-          // fine glitter on those whitecaps near the edge, and faint light on the water rings
-          float glit=step(.982,hash(floor(q*340.)+floor(clock*2.5)*7.1))*smoothstep(.28,.55,rawW)*band;
-          float rings=max(0.,ring)*band*(1.-inner);
-          col+=vec3(.70,.86,1.)*(glint*glint*edgeZone*.8+caps*.7+glit*.85+rings*.06);
-          // then the deep water clears to the night blue, and the globe and the words come up
+          col+=lightC*(glint*glint*edgeZone*.8+caps*.7+rings*.06+sp*1.9+sheen+lip);
+          // then the deep water clears, and the globe and the words come up
           float clear=smoothstep(1.,1.8,p);
-          // (no navy any more: the stage behind is 05's steel-blue sky)
           // the globe shows through the deep water inside the opening, slowly (its disk and glow only)
           float gm=1.-smoothstep(globe.z*.97,globe.z*1.12,length(q-globe.xy));
           float see=smoothstep(.05,.8,p)*.85;
@@ -176,11 +229,57 @@
     return {rt,mesh,uniforms,size};
   }
   function release(){
+    // 12-21 night: keep the compiled shader (compiling it again costs ~60 ms in one frame); free the picture only
     if(!pass)return;
-    pass.rt.dispose();pass.mesh.geometry.dispose();pass.mesh.material.dispose();pass=null;
+    pass.rt.setSize(1,1);
+  }
+  // the pass's shader compiles in the background (parallel compile); until it is ready the sea is drawn plainly
+  function passReady(T,renderer,camera){
+    const ps=pass??=makePass(T);
+    if(ps.ready)return true;
+    if(!ps.asked){
+      ps.asked=true;
+      const done=()=>{ps.ready=true};
+      try{(renderer.compileAsync?renderer.compileAsync(ps.mesh,camera):Promise.resolve(renderer.compile(ps.mesh,camera))).then(done,done)}catch{done()}
+    }
+    return false;
+  }
+  function drawPlain(renderer,scene,camera,earth,updateOcean){
+    updateOcean();
+    const v=!!earth?.visible;
+    if(earth)earth.visible=false;
+    renderer.render(scene,camera);
+    if(earth)earth.visible=v;
+  }
+  function drawHole(T,renderer,scene,camera,earth,time,updateOcean){
+    if(!passReady(T,renderer,camera)){drawPlain(renderer,scene,camera,earth,updateOcean);return} // why-sea's soft round mask shows it meanwhile
+    const {rt,mesh,uniforms:u,size}=pass;
+    renderer.getDrawingBufferSize(size);
+    rt.setSize(size.x,size.y);
+    const h=ST.hole,a=size.x/size.y;
+    u.aspect.value=a;u.mode.value=1;u.progress.value=h[3];u.clock.value=time;
+    u.hole.value.set((h[0]-.5)*a,.5-h[1],h[2]);
+    const prev=renderer.getRenderTarget(),vis=!!earth?.visible;
+    try{
+      updateOcean();
+      if(earth)earth.visible=false;
+      renderer.setRenderTarget(rt);
+      renderer.render(scene,camera);
+      renderer.setRenderTarget(prev);
+      renderer.render(mesh,camera);
+    }finally{
+      if(earth)earth.visible=vis;
+      u.mode.value=0;
+      if(renderer.getRenderTarget()!==prev)renderer.setRenderTarget(prev);
+    }
+    clearTimeout(holeT);
+    holeT=setTimeout(()=>{if(!ST._on&&!holeLive())release()},1500);
   }
   function drawAperture(T,renderer,scene,camera,earth,background,time,updateOcean){
+    if(!ST._on&&holeLive()&&SEA_OPEN){drawHole(T,renderer,scene,camera,earth,time,updateOcean);return}
+    if(!ST._on&&warmReq){warmReq=false;passReady(T,renderer,camera);drawPlain(renderer,scene,camera,earth,updateOcean);return}
     if(!earth?.visible){updateOcean();renderer.render(scene,camera);return}
+    if(SEA_OPEN&&!passReady(T,renderer,camera)){drawPlain(renderer,scene,camera,earth,updateOcean);return}
     const {rt,mesh,uniforms:u,size}=pass??=makePass(T);
     renderer.getDrawingBufferSize(size);
     rt.setSize(size.x,size.y);
@@ -462,7 +561,7 @@ html:not([data-why-road]) #fiWorld [data-strategy="04"] .fiwo-strategy-copy>*{ma
     }
     if(sea&&!html.hasAttribute('data-why-road')&&w.yt>w.seaMax-2*innerHeight)phonePhoto();
     const canOpen=!busy&&sea&&w.yt>=w.seaMax-.5&&Math.abs(w.y-w.seaMax)<2;
-    if(canOpen!==ready){ready=canOpen;if(ready)readyAt=performance.now();ui()}
+    if(canOpen!==ready){ready=canOpen;if(ready){readyAt=performance.now();ST.warm()}ui()}
     if(w.leg==="sky"&&!busy){
       const tg=w.targetOf?.("global");
       if(lastYt!=null&&w.yt<lastYt-.5&&w.yt<tg-30&&w.y>tg-innerHeight)backToNews(w);

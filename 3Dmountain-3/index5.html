@@ -298,7 +298,7 @@
   
   
   
-  <script defer src="prototypes/index1-5-flow/flow2-forest-atlas.js?v=rise-20261205-tilt4-plate1-nan1-sway0-o7i-pv1-river1-u12c3-valley1-r13-ramp4-blue-v13p-u14g-u14d-an8q-clr2"></script>
+  <script defer src="prototypes/index1-5-flow/flow2-forest-atlas.js?v=rise-20261205-tilt4-plate1-nan1-sway0-o7i-pv1-river1-u12c3-valley1-r13-ramp4-blue-v13p-u14g-u14d-an8q-clr2-we1"></script>
   <script defer src="js/p3/d6-9f0a8bac.js"></script>   
   
   <script>__RISE_K__.w(__RISE_K__.q.get("after")==="lines",'<script defer src="prototypes/forest-aerial/flow2-lattice.js?v=3-relief-a1"><\/script>');</script>   
@@ -306,12 +306,12 @@
   
   
   
-  <script defer src="prototypes/rise/why-sea.js?v=57-set-tf1-ps1-earth84-u14a-u14k-sx1-an4"></script>
+  <script defer src="prototypes/rise/why-sea.js?v=57-set-tf1-ps1-earth84-u14a-u14k-sx1-an4-we1"></script>
   
   <script>__RISE_K__.q.get("beam")==="dots"&&document.write('<script src="prototypes/rise-ui/river-dots.js?v=4"><\/script>');</script>
   
   <script>__RISE_K__.q.get("road")!=="0"&&__RISE_K__.q.get("set")!=="old"&&innerWidth>=761&&(document.documentElement.setAttribute("data-why-road",""),document.write('<link rel="stylesheet" href="prototypes/rise/why-road.css?v=8-flock"><script defer src="prototypes/rise/why-road.js?v=19-ripple4"><\/script>'));</script>
-  <script defer src="prototypes/rise/news-earth.js?v=33-faster"></script>
+  <script defer src="prototypes/rise/news-earth.js?v=34-water-edge"></script>
   <script defer src="js/p3/d7-ce3ea8f1.js"></script>   
      
   
@@ -406,6 +406,10 @@
   <style id="home-trim-20261221">.ru-foot,#xs-sea .xs-sea-k,.xs-sea-k{display:none!important}</style>
 <!-- 2026-12-21 客戶：「這種方弧形的都改成圓弧形」：右上 CONTACT、選單鍵、INDEX/音效鍵的 hover 底、海上 NEXT／LATEST NEWS 按鈕、TAIPEI HQ 標籤改成全圓弧；晚間又拿掉標題前的「FINNOVATION」小標（05 全球布局等處同一個小標），再拿掉 05 的「GLOBAL PRESENCE / 全球布局」整行（只加這段覆蓋，不改原檔）。備份：_archive/backups/20261221/scroll-open/index-before-round.html -->
   <style id="home-round-20261221">:root:not(#hr1):not(#hr2):not(#hr3):not(#hr4):not(#hr5):not(#hr6):not(#hr7):not(#hr8):not(#hr9):not(#hr10):not(#hr11):not(#hr12):not(#hr13) body #ru-chrome :is(.ru-btn,.ru-burger,.ru-index-btn,.ru-sound){border-radius:999px!important}:root:not(#hr1):not(#hr2):not(#hr3):not(#hr4):not(#hr5):not(#hr6):not(#hr7):not(#hr8):not(#hr9):not(#hr10):not(#hr11):not(#hr12):not(#hr13) body #ru-chrome .ru-btn span{padding-left:22px!important}:root:not(#hr1):not(#hr2):not(#hr3):not(#hr4):not(#hr5):not(#hr6):not(#hr7):not(#hr8):not(#hr9):not(#hr10):not(#hr11):not(#hr12):not(#hr13) body #ru-chrome .ru-btn i{width:46px!important;padding-right:4px!important;box-sizing:border-box!important}:root:not(#hr1):not(#hr2):not(#hr3):not(#hr4):not(#hr5):not(#hr6):not(#hr7):not(#hr8):not(#hr9):not(#hr10):not(#hr11):not(#hr12):not(#hr13)[data-rise-ui] body :is(.finnovation-ui .fi-copy-action,#fiWorld .fiwo-pill){border-radius:999px!important;padding-left:24px!important}:root:not(#hr1):not(#hr2):not(#hr3):not(#hr4):not(#hr5):not(#hr6):not(#hr7):not(#hr8):not(#hr9):not(#hr10):not(#hr11):not(#hr12):not(#hr13) body #fiWorld .fiw-pin.is-home>span{border-radius:999px!important;padding-inline:18px!important}:root:not(#hr1):not(#hr2):not(#hr3):not(#hr4):not(#hr5):not(#hr6):not(#hr7):not(#hr8):not(#hr9):not(#hr10):not(#hr11):not(#hr12):not(#hr13)[data-flow2-zrk-ui] body :is(.finnovation-ui .fi-copy-panel>.fi-copy-kicker,#fiWorld .flow-why-eyebrow,.finnovation-ui #latest-news>.site-section-eyebrow,#fiWorld .fiw-global>.fiw-kicker)::before{display:none!important}:root:not(#hr1):not(#hr2):not(#hr3):not(#hr4):not(#hr5):not(#hr6):not(#hr7):not(#hr8):not(#hr9):not(#hr10):not(#hr11):not(#hr12):not(#hr13) body #fiWorld .fiw-global>.fiw-kicker{display:none!important}</style>
+
+  <!-- 2026-12-22 客戶：「全部圓形打開的轉場都改成這種 但是邊緣的水波反光感覺要更好」：俯視山谷 → 海（原本藍色水墨煙霧暈開）改成和 PARTNERSHIP → 最新消息同一種水面圓窗（邊緣有顆粒、水紋、反光），兩處邊緣都加上陽光在小波浪上的閃光細條紋（news-earth.js 畫，why-sea.js 交給它開口大小；新效果在背景先編譯，不卡頓）。?seaEdge=0 ＝ 原本的煙霧暈開。備份：_archive/backups/20261221/scroll-open/（why-sea-before-water-edge.js、news-earth-v33-faster.js、index-before-water-edge.html） -->
+
+  <!-- 2026-12-22 客戶：「山道打開時候也是要改那個轉場」：山道（CAPITAL FLOWS FORWARD）→ 俯視山谷的圓形打開（原本藍色水墨煙霧暈開）也改成同一種水面圓窗：邊緣顆粒、兩側水波折射、陽光閃光細條紋（flow2-forest-atlas.js 合成裡的 rWaterEval）。?seaEdge=0 三段一起回到原本的煙霧。手機是每段一張畫面的淡入淡出，沒有圓形打開，不受影響。備份：_archive/backups/20261221/scroll-open/flow2-forest-atlas-before-water-edge.js -->
 </head>
 
 <body>

@@ -1,4 +1,4 @@
-const Q=new URLSearchParams(location.search),num=(k,d)=>{const v=parseFloat(Q.get(k));return Number.isFinite(v)?v:d};export const VERSION="6",waterlineGLSL=`
+/* H12 dive (2026-12-22): crisper rock, a caustic net that lies over the stones, finer ray edges; ?h12dive=0 = as before */const H12_DIVE=(()=>{try{return document.documentElement.hasAttribute("data-home12")&&!matchMedia("(max-width: 720px), (pointer: coarse)").matches&&new URLSearchParams(location.search).get("h12dive")!=="0"}catch{return!1}})();const Q=new URLSearchParams(location.search),num=(k,d)=>{const v=parseFloat(Q.get(k));return Number.isFinite(v)?v:d};export const VERSION="6",waterlineGLSL=`
 float waterPortDistance(float height, vec3 ray, vec3 cameraUp, float tanHalfFov, float rayLength, float time) {
   float x = ray.x;
   float ripple = 0.012 * sin(x * 5.7 + time * 0.76)
@@ -70,7 +70,10 @@ float waterShafts(vec3 eye, vec3 ray) {
   float broad = texture2D(tNoise, vec2(across * 0.19 - uRiseRayTime * 0.011, 0.41)).r;
   float fine = texture2D(tNoise, vec2(across * 0.67 + uRiseRayTime * 0.020, 0.18)).r;
   float strands = 0.72 + 0.57 * smoothstep(0.29, 0.71, broad * 0.68 + fine * 0.32);
-  vec3 weights = vec3(1.10, 1.34, 1.07) * (1.0 + 0.41 * wave);
+${H12_DIVE?`  float h12Fine = texture2D(tNoise, vec2(across * 1.9 - uRiseRayTime * 0.016, 0.73)).r;
+  strands *= 0.80 + 0.42 * smoothstep(0.40, 0.62, h12Fine * 0.6 + fine * 0.4);   /* H12: narrow filaments inside the beams, crisp at the edge */
+  strands *= 0.90;   /* client 12-22: these beams, 10 % less */
+`:""}  vec3 weights = vec3(1.10, 1.34, 1.07) * (1.0 + 0.41 * wave);
   float angle = max(0.0, dot(ray, uRiseLightDir));
   return dot(vec3(left, mid, right), weights) * strands * (0.52 + 0.48 * angle * angle)
     * exp(-max(-eye.y, 0.0) * uRiseFogDensity * 0.57) * uRiseSunAmount * uRiseRayStrength;
@@ -226,7 +229,11 @@ vec3 riverbedLight(vec3 bed, float reach, float shelf, vec3 water) {
         vUv.y = clamp(vUv.y + uSeaVidShift, 0.004, 0.996);
         vec2 wRip = (texture2D(tOcF, scr * vec2(1.5, 1.1) + vec2(uRiseSurfaceTime * 0.015, -uRiseSurfaceTime * 0.010)).rg - 0.5) * 0.0042;
         vec3 raw = texture2D(tSeaVid, clamp(vUv + wRip, 0.002, 0.998)).rgb;
-        vec3 vLin = raw * (raw * (raw * 0.305306011 + 0.682171111) + 0.012522878);
+${H12_DIVE?`        /* H12: the picture's own fine relief, a little louder (two diagonal neighbours), on the stones more than in the open water */
+        vec2 h12Px = vec2(1.35, 1.35) / vec2(textureSize(tSeaVid, 0));
+        vec3 h12Soft = 0.5 * (texture2D(tSeaVid, clamp(vUv + wRip + h12Px, 0.002, 0.998)).rgb + texture2D(tSeaVid, clamp(vUv + wRip - h12Px, 0.002, 0.998)).rgb);
+        raw = clamp(raw + clamp(raw - h12Soft, -0.09, 0.09) * mix(0.5, 1.0, 1.0 - smoothstep(0.40, 0.70, scr.y)), 0.0, 1.0);
+`:""}        vec3 vLin = raw * (raw * (raw * 0.305306011 + 0.682171111) + 0.012522878);
         float vl = dot(vLin, vec3(0.2126, 0.7152, 0.0722));
         vec3 oceanTint = mix(uBgLow * 1.12, mix(uBgMid * 1.12, uRiseWindowColor * 0.95, smoothstep(0.46, 0.94, scr.y)), smoothstep(0.0, 0.72, pow(max(vl, 0.0), 0.78)));
         vec3 coolGrade = oceanTint * (0.46 + 1.48 * vl);
@@ -235,7 +242,8 @@ vec3 riverbedLight(vec3 bed, float reach, float shelf, vec3 water) {
         float reefZone = 1.0 - smoothstep(0.36, 0.62, scr.y);
         float causNet = texture2D(tCaus, vUv * vec2(2.6, 1.9) + vec2(uRiseCausticTime * 0.014, uRiseCausticTime * 0.008)).r
                       * texture2D(tCaus, vUv * vec2(3.3, 2.5) + vec2(-uRiseCausticTime * 0.011, uRiseCausticTime * 0.013) + 0.31).g;
-        fused += uRiseCausticColor * smoothstep(0.18, 0.75, causNet) * reefZone * (0.14 + 0.36 * vl) * uRiseCausticStrength * 0.42;
+${H12_DIVE?`        causNet *= smoothstep(0.04, 0.30, vl) * 1.25;   /* H12: the net lies on the lit stone only, not across the open water */
+`:""}        fused += uRiseCausticColor * smoothstep(0.18, 0.75, causNet) * reefZone * (0.14 + 0.36 * vl) * uRiseCausticStrength * 0.42;
         float topZone = smoothstep(0.55, 0.95, scr.y);
         vec3 procLift = max(color - uBgMid * 0.55, vec3(0.0));
         fused += procLift * topZone * 0.22;

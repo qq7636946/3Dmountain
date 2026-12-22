@@ -410,6 +410,18 @@ html:not([data-why-road]) #fiWorld [data-strategy="04"] .fiwo-strategy-copy>*{ma
  #news-earth .ne-en{font-size:36px}#news-earth .ne-cta,#news-earth .ne-zh{margin-top:8px}
 }
 
+/* H12: the hand-over between the news words and 05 (see hand12) */
+html[data-h12m] #news-earth .ne-l>span{transition:transform .46s cubic-bezier(.5,0,.75,.4) calc(var(--i)*35ms),opacity .36s linear calc(var(--i)*35ms)}
+html[data-h12m] #news-earth.is-past .ne-l>span{transform:translate3d(0,-70%,0)}
+html[data-h12m] #news-earth.is-past .ne-cta .ne-l>span{transform:translate3d(0,-22px,0)}
+html[data-h12m] #news-earth.is-copy .ne-l>span{transform:none;transition:transform 1.1s cubic-bezier(.16,1,.3,1) calc(var(--i)*80ms),opacity .8s ease-out calc(var(--i)*80ms)}
+html[data-h12m][data-news-earth="reveal"] #fiWorld[data-h12g] .fiw-viewport{transition:none}
+html[data-h12m] #fiWorld[data-h12g] .fiw-global[data-flow-editorial]>:is(h2,p){opacity:0!important;translate:0 24px;transition:opacity .34s linear,translate .46s cubic-bezier(.5,0,.75,.4)!important}
+html[data-h12m] #fiWorld[data-h12g="in"] .fiw-global[data-flow-editorial]>:is(h2,p){opacity:1!important;translate:0 0;transition:opacity .9s ease-out var(--h12d,0s),translate 1.1s cubic-bezier(.16,1,.3,1) var(--h12d,0s)!important}
+html[data-h12m] #fiWorld[data-h12g] .fiw-global[data-flow-editorial]>.flow-global-title-zh{--h12d:.13s}
+html[data-h12m] #fiWorld[data-h12g] .fiw-global[data-flow-editorial]>.flow-global-description{--h12d:.24s}
+html[data-h12m][data-news-earth] #fiWorld[data-h12g] :is(.fiw-pins,.fiw-chapters){opacity:0!important;transition:opacity .3s linear}
+html[data-h12m] #fiWorld[data-h12g="in"] :is(.fiw-pins,.fiw-chapters),html[data-h12m][data-news-earth] #fiWorld[data-h12g="in"] :is(.fiw-pins,.fiw-chapters){opacity:1!important;transition:opacity .8s ease-out .75s}
 
 @media (prefers-reduced-motion:reduce){#news-earth .ne-l>span,#news-earth.is-copy .ne-l>span{transition-duration:.01s!important;transition-delay:0s!important}}`;
     document.head.append(st);
@@ -456,15 +468,58 @@ html:not([data-why-road]) #fiWorld [data-strategy="04"] .fiwo-strategy-copy>*{ma
     panel.append(photo);
   }
   let lastYt=null, lastWheel=0, ty=null, keyFocus=false;
+  /* H12 (?h12news=0 = as before). No notch is lost any more: the timeline has a damped, signed rate (a further notch makes it faster,
+     the other way turns it round from where it is), a notch in its last part is kept for the next step, and a notch that arrives while
+     PARTNERSHIP is still gliding into place opens the news as soon as it is there (it used to be swallowed for about a second). */
+  let asked=0, landedAt=0;
+  const h12=()=>{const m=window.__H12M__;return m&&!reduced&&m.on("news")?m:null},
+    // soft start that already moves in the first frames, soft end
+    paceEase=t=>{t=clamp(t);return t*t*(3-2*t)+.42*t*(1-t)*(1-t)};
+  /* H12, client 12-22 「最新消息的地球到布局…怎麼進退場完美」: news globe <-> 05 is ONE camera move with the two texts handed over inside it.
+     The words leave with the first frames, the way the page moves; the globe glides in on a long tail; 05's lines arrive one after the other
+     while it is still settling; the city pins come last. The way back is the same film backwards. */
+  const ZOOM_H12=2300,
+    zoomEase=(()=>{let f=null;return t=>{f=f||window.__H12M__?.ease?.zoom;return f?f(clamp(t)):paceEase(t)}})(),
+    heading=()=>!motion?0:Math.sign(motion.to-motion.from)*(motion.pace?motion.pace.dir:1),
+    zooming=()=>!!motion&&Math.min(motion.from,motion.to)===2;
+  let g12="",g12T=0;
+  function hand12(v){ // "" | "hold" (05's text waits, below) | "in"
+    clearTimeout(g12T);
+    if(v===g12)return;
+    g12=v;const f=document.getElementById("fiWorld");if(!f)return;
+    if(v)f.dataset.h12g=v;else delete f.dataset.h12g;
+  }
+  function ask(d,fresh,now){
+    const dir=Math.sign(d),p=motion.pace,up=motion.to>motion.from?1:-1,same=dir===up*p.dir;
+    if(same){
+      p.notch(Math.abs(d));
+      if(fresh&&p.dir>0&&p.tau>.8)asked=dir;
+    }else if(fresh||(motion.turn=(motion.turn||0)+Math.abs(d))>=80){motion.turn=0;asked=0;p.dir=-p.dir;p.boost=1}
+  }
+  function land(at,w){
+    P=at;motion=null;landedAt=performance.now();
+    const next=asked;asked=0;
+    if(at===2&&w.leg==="sea"){goLeg(w,"global");release()}
+    if(at===3||at===0){
+      const late=at===3&&g12==="in";
+      leave();
+      if(late){hand12("in");g12T=setTimeout(()=>hand12(""),900)}
+      if(next&&at===3)window.__FLOW2_NEXT__?.take?.(100*next);
+      return;
+    }
+    ui();if(next)step(next);
+  }
   function ui(){
     if(!root)return;
-    const copy=active&&P>.55&&P<2.2, // 12-21 「文字同步出現」: the words rise with the globe (was P>1.62)
+    const z=h12()&&active&&P>=2,dir=z?heading():0,
+         copy=active&&P>.55&&(z?(dir>0?P<2.012:dir<0?P<2.34:P<2.2):P<2.2), // 12-21 「文字同步出現」: the words rise with the globe (was P>1.62)
          hold=active&&P===1&&!motion;
     root.classList.toggle("is-on",ready||active);
     root.classList.toggle("is-ready",ready);
     root.classList.toggle("is-open",hold);
     root.setAttribute("aria-hidden",String(!ready&&!active));
     if(copy&&!root.classList.contains("is-copy"))borrowType();
+    if(h12())root.classList.toggle("is-past",active&&P>2); // where the hidden words wait: above once the page has gone on, below before
     root.classList.toggle("is-copy",copy);
     copyEl.setAttribute("aria-hidden",String(!copy));
     btn.tabIndex=copy?0:-1;
@@ -473,14 +528,15 @@ html:not([data-why-road]) #fiWorld [data-strategy="04"] .fiwo-strategy-copy>*{ma
     scrim.style.opacity=active?(smooth(.5,1.3,P)*(1-smooth(2,2.48,P))).toFixed(3):"0";
     ST.deep=0; // 2026-12-21 client: the news stage keeps 05's own steel-blue sky (was navy: active?clamp(3-P):0)
     if(active){
-      const state=P>2.6?"reveal":"stage"; // 05 copy fades in as the zoom settles (was 2.48)
+      const state=(z?P>2:P>2.6)?"reveal":"stage"; // 05 copy fades in as the zoom settles (was 2.48)
+      if(z)hand12((dir>0?P>2.52:dir<0?P>2.965:P>2.5)?"in":"hold");else if(g12)hand12("");
       if(html.dataset.newsEarth!==state)html.dataset.newsEarth=state;
       if(P<.32 || html.style.getPropertyValue("--ne-road")!=="0.000"){
         html.style.setProperty('--ne-road',(1-smooth(0,.27,P)).toFixed(3));
         html.style.setProperty('--ne-scale',(1+Math.min(.3,P)*4.8).toFixed(3));
       }
     }else{
-      delete html.dataset.newsEarth;
+      delete html.dataset.newsEarth;hand12("");
       html.style.removeProperty('--ne-road');html.style.removeProperty('--ne-scale');
     }
     if(keyFocus&&!motion){
@@ -491,7 +547,7 @@ html:not([data-why-road]) #fiWorld [data-strategy="04"] .fiwo-strategy-copy>*{ma
   }
   function leave(){
     if(!active&&!ready)return;
-    motion=null;ready=active=ST.on=false;ty=lastYt=null;
+    motion=null;asked=0;ready=active=ST.on=false;ty=lastYt=null;
     P=0;release();ui();
   }
   function move(to){
@@ -504,6 +560,7 @@ html:not([data-why-road]) #fiWorld [data-strategy="04"] .fiwo-strategy-copy>*{ma
     }
     ready=false;active=ST.on=true;
     motion={from:P,to,start:performance.now(),duration:reduced?100:P===0&&to===2?OPEN_MS:P===2&&to===0?CLOSE_MS:Math.max(P,to)===3?ZOOM_MS:1460};
+    const m=h12();if(m){motion.pace=m.pacer();motion.last=0;motion.duration=P===0&&to===2?2500:Math.min(P,to)===2?ZOOM_H12:motion.duration}
     ui();kick();
   }
   function begin(){
@@ -512,6 +569,7 @@ html:not([data-why-road]) #fiWorld [data-strategy="04"] .fiwo-strategy-copy>*{ma
     move(2);
   }
   function step(dir){
+    if(active&&motion?.pace){ask(100*dir,true);return}
     if(!active||motion)return;
     let to=clamp(P+Math.sign(dir),0,3);
     if(to===1)to=dir>0?2:0; // no stop on the open ocean
@@ -545,7 +603,13 @@ html:not([data-why-road]) #fiWorld [data-strategy="04"] .fiwo-strategy-copy>*{ma
     if(!root&&!build())return;
     if(active){
       if(!motion)return;
-      const {from,to,start,duration}=motion;
+      const {from,to,start,duration,pace}=motion;
+      if(pace){
+        const e=pace.step(motion.last?(now-motion.last)/1e3:1/60,duration/1e3);motion.last=now;
+        if(e>=1){land(to,w);return}
+        if(e<=0&&pace.dir<0){land(from,w);return}
+        P=mix(from,to,(zooming()?zoomEase:paceEase)(e));ui();return;
+      }
       const t=clamp((now-start)/duration);
       P=mix(from,to,smooth(0,1,t));
       if(t===1){
@@ -560,8 +624,9 @@ html:not([data-why-road]) #fiWorld [data-strategy="04"] .fiwo-strategy-copy>*{ma
       w.riseEnd.loadEarth?.();preloaded=true;
     }
     if(sea&&!html.hasAttribute('data-why-road')&&w.yt>w.seaMax-2*innerHeight)phonePhoto();
-    const canOpen=!busy&&sea&&w.yt>=w.seaMax-.5&&Math.abs(w.y-w.seaMax)<2;
-    if(canOpen!==ready){ready=canOpen;if(ready){readyAt=performance.now();ST.warm()}ui()}
+    const canOpen=!busy&&sea&&w.yt>=w.seaMax-.5&&Math.abs(w.y-w.seaMax)<(h12()?14:2);
+    if(canOpen!==ready){ready=canOpen;if(ready){readyAt=performance.now();ST.warm()}ui();if(ready&&asked>0&&h12()){asked=0;begin()}}
+    if(asked&&!active&&(!sea||w.yt<w.seaMax-.5))asked=0;
     if(w.leg==="sky"&&!busy){
       const tg=w.targetOf?.("global");
       if(lastYt!=null&&w.yt<lastYt-.5&&w.yt<tg-30&&w.y>tg-innerHeight)backToNews(w);
@@ -579,9 +644,10 @@ html:not([data-why-road]) #fiWorld [data-strategy="04"] .fiwo-strategy-copy>*{ma
       const w=world();
       if(html.dataset.flow2After!=="in"||!w?.open||!w.riseEnd||window.__RISE_NAV__?.state?.busy)return false;
       if(d<0&&w.leg==="sky"&&w.yt<=w.targetOf("global")+Math.abs(d)+2&&w.y>=w.targetOf("global")-innerHeight)backToNews(w);
-      else if(d>0&&w.leg==="sea"&&w.yt>=w.seaMax-.5){if(ready&&(fresh||now-readyAt>READY_HOLD))begin()}
+      else if(d>0&&w.leg==="sea"&&w.yt>=w.seaMax-.5){if(ready&&(fresh||now-readyAt>READY_HOLD))begin();else if(h12()&&fresh&&!ready)asked=1}
       else return false;
-    }else if(fresh)step(d);
+    }else if(motion?.pace)ask(d,fresh,now);
+    else if(fresh||(h12()&&Math.abs(d)>=40&&now-landedAt>READY_HOLD))step(d);
     lastWheel=now;
     e.preventDefault();e.stopImmediatePropagation();return true;
   }

@@ -72,7 +72,11 @@ const vec4 V5TR[5]=vec4[5](${glslTrains});
           float v5br=seaNoise(v5q*1.7+vec2(3.7,1.1))*.6+seaNoise(v5q*4.3+vec2(9.2,5.5))*.4;
           float v5edge=(1.-smoothstep(0.,.55+.5*v5br,vShore.y-max(v5hb,0.)*1.4))*smoothstep(.36,.62,v5br)*(.45+.55*smoothstep(-.05,.2,v5hb));
           float v5cap=smoothstep(.34,.6,v5st)*vV5G.y*smoothstep(.55,.8,v5br)*smoothstep(.08,.2,v5hb);
-          float v5f=clamp(v5edge*uV5W3.w+v5cap*uV5F.z,0.,.75)*v5vis;
+          float v5f=clamp(v5edge*uV5W3.w+v5cap*uV5F.z,0.,.75)*v5vis;${document.documentElement.hasAttribute("data-home12")&&!matchMedia("(max-width: 720px), (pointer: coarse)").matches&&new URLSearchParams(location.search).get("h12river")!=="0"?`
+          /* H12 river: broken foam right at the bank, finer than the lace above; ?h12river=0 = as before */
+          float h12n=seaNoise(v5q*7.9+vec2(1.3,8.8));
+          float h12e=(1.-smoothstep(.02,.16+.5*v5br,vShore.y-max(v5hb,0.)*1.4))*smoothstep(.43,.60,v5br*.55+h12n*.45);
+          v5f=max(v5f,h12e*.58*v5vis);`:""}
           vec3 v5fc=uShoreFoamColor*mix(.45,1.,smoothstep(.2,.7,dot(uF2Fog.rgb,vec3(.33))))*V5SUN;
           col=mix(col,v5fc,v5f);
         }

@@ -6,6 +6,7 @@
   "use strict";
   const html = document.documentElement, Q = new URLSearchParams(location.search);
   if (!html.hasAttribute("data-home12")) return;
+  if (Q.get("phoneLate") === "0") html.setAttribute("data-phone-late-off", ""); // phone, second half: ?phoneLate=0 = before (home-ui.src.css, @late)
   if (Q.get("h12ui") === "0") { html.setAttribute("data-h12ui-off", ""); return; }
 
   /* go: what rise-nav understands (2, 3 = chapters, "view" = the four strategies from above, "contact" = the last screen); old = the chapter used on phones */

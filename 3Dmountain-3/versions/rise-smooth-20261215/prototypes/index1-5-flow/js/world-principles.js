@@ -1,4 +1,4 @@
-import*as THREE from"three";const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),smooth=(a,b,v)=>{const t=clamp((v-a)/Math.max(.001,b-a));return t*t*(3-2*t)},VERTEX="varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}",FRAGMENT=`
+import*as THREE from"three";const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),smooth=(a,b,v)=>{const t=clamp((v-a)/Math.max(.001,b-a));return t*t*(3-2*t)},H13P=(()=>{try{return document.documentElement.hasAttribute("data-h13")&&new URLSearchParams(location.search).get("h13princ")!=="0"}catch{return!1}})()/* H13: the water lens bends the globe only along the moving water edge, and not at the picture border (it used to wobble the whole globe and smear the top rows) */,VERTEX="varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}",FRAGMENT=`
 uniform sampler2D uOld;
 uniform vec2 uRes;
 uniform float uTime,uEnter,uSceneMix,uMotion;
@@ -20,7 +20,7 @@ void main(){
  float glow=exp(-length((uv-vec2(.70,.85))*vec2(1.15,1.))*2.9);
  c+=vec3(.07,.105,.13)*glow;
  if(uEnter<.9999){
-  vec2 lens=vec2(sin(uv.y*9.+n*3.),cos(uv.x*7.-n*4.))*.012*s*uMotion;
+  vec2 lens=vec2(sin(uv.y*9.+n*3.),cos(uv.x*7.-n*4.))*.012*s*uMotion;${H13P?`float fq=front/.15;lens*=exp(-fq*fq)*smoothstep(0.,.035,min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y)));`:``}
   c=mix(texture2D(uOld,clamp(uv-lens,.001,.999)).rgb,c,mask);
  }
  c+=vec3(.10,.17,.21)*exp(-pow(front/.10,2.))*.10*s*uMotion;

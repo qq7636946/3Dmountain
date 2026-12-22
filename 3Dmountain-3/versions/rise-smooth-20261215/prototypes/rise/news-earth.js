@@ -93,6 +93,8 @@
     }
   };
 
+  /* H13 dive (?h13dive=0): the lens eases out toward the frame's edge, where it read outside the picture and smeared the border row into bars; what is left is mirrored, the glitter lies with the wind */
+  const H13D=(document.documentElement.hasAttribute("data-h13")&&new URLSearchParams(location.search).get("h13dive")!=="0");
   // Only the opening needs a second pass. Reuse the world's renderer, ocean, islands and flock.
   let pass=null;
   function makePass(T){
@@ -115,11 +117,11 @@
         // wavelets: sharp little streaks, taller than wide and leaning a little, that twinkle and crowd on the
         // wave crests, with a soft sheen under them (was random square specks)
         float spark(vec2 q,float t,vec2 sc,float seed){
-          vec2 g=q*sc; g.x+=g.y*.3;
+          ${H13D?"q=mat2(.819,.574,-.574,.819)*q;":""}vec2 g=q*sc; g.x+=g.y*.3;
           vec2 id=floor(g), f=fract(g)-.5;
           float h=hash(id+seed);
           vec2 o=(vec2(hash(id+seed+3.1),hash(id+seed+7.7))-.5)*.5;
-          vec2 d=(f-o)/vec2(.16,.3);
+          vec2 d=(f-o)/vec2(${H13D?".17,.19+.14*h":".16,.3"});
           float tw=pow(max(0.,sin(t*(1.7+2.6*h)+h*41.)),3.);
           return exp(-dot(d,d))*tw*step(.42,h);
         }
@@ -156,9 +158,9 @@
           vec2 wn=vec2(vnoise(q*28.+vec2(clock*.35,0.)),vnoise(q*28.+vec2(4.7,clock*.3)))-.5;
           // inside: the same sea, gently refracted (and, for the news, sinking and deeper), its glints kept bright
           float z=sqrt(max(.06,1.-(r*r)/max(.0004,ap*ap)));
-          float bulge=dv?mix(.22,0.,o):mix(.5,.15,o);
+          float bulge=dv?mix(.22,0.,o):mix(.5,.15,o);${H13D?"vec2 fe=abs(vUv-.5);bulge*=smoothstep(0.,.15,.5-max(fe.x,fe.y));":""}
           float dive=dv?1.:mix(.9,.72,o)*(1.-.10*smoothstep(1.,1.85,p));
-          vec2 uvL=cu+(vUv-cu)*dive*(1.+bulge*(2./(1.+z)-1.))+wn*.012*band/asp;
+          vec2 uvL=cu+(vUv-cu)*dive*(1.+bulge*(2./(1.+z)-1.))+wn*.012*band/asp;${H13D?"uvL=1.-abs(1.-abs(uvL));":""}
           vec3 lens=texture2D(sea,clamp(uvL,.002,.998)).rgb;
           float white=dot(lens,vec3(.24,.57,.19));
           float glint=smoothstep(.42,.9,white);
@@ -324,6 +326,12 @@
   }
 
 let root,copyEl,btn,scrim,openButton,scrollButton;
+  /* H13 open (?h13open=0): the full-window shade behind the words was painted for the first time in the middle of the clouds' move (one frame of 42-58 ms).
+     Under half a level it is on while PARTNERSHIP rests, so it is painted then. */
+  const H13U=(document.documentElement.hasAttribute("data-h13")&&new URLSearchParams(location.search).get("h13up")!=="0"),UPNEAR=Math.min(1,Math.max(.01,parseFloat(new URLSearchParams(location.search).get("h13upnear"))||.4));let back=false;
+  const H13F=(document.documentElement.hasAttribute("data-h13")&&new URLSearchParams(location.search).get("h13flash")!=="0");
+  const H13S=(document.documentElement.hasAttribute("data-h13")&&new URLSearchParams(location.search).get("h13open")!=="0");
+  const H13T=(document.documentElement.hasAttribute("data-h13")&&new URLSearchParams(location.search).get("h13read")!=="0");let neBox=null;
   function borrowType() {
     // the news column uses 05's own type, read from the live page
     const pick = (sel, el, props) => {
@@ -481,7 +489,7 @@ html[data-h12m] #fiWorld[data-h12g="in"] :is(.fiw-pins,.fiw-chapters),html[data-
     if(!panel||panel.querySelector('.ne-phone-disc'))return;
     const photo=document.createElement("img");
     photo.alt="";photo.className="ne-phone-disc";
-    photo.src="prototypes/index1-5/assets/ocean/strategy-derivatives-480.webp";
+    photo.src="prototypes/index1-5/assets/ocean/strategy-derivatives-"+(/* H13 phones: 152 px on a 3x screen */html.hasAttribute("data-phone-pics-on")&&!html.hasAttribute("data-phone-late-off")?800:480)+".webp";
     panel.append(photo);
   }
   let lastYt=null, lastWheel=0, ty=null, keyFocus=false;
@@ -547,7 +555,11 @@ html[data-h12m] #fiWorld[data-h12g="in"] :is(.fiw-pins,.fiw-chapters),html[data-
     btn.tabIndex=copy?0:-1;
     scrollButton.tabIndex=hold?0:-1;
     openButton.tabIndex=ready?0:-1;
-    scrim.style.opacity=!active?"0":CLOUD?(.62*smooth(.9,1.8,P)*(1-smooth(2,2.3,P))).toFixed(3):(smooth(.5,1.3,P)*(1-smooth(2,2.48,P))).toFixed(3);
+    if(H13T){ // H13 read: where the words are and how visible, for the gulls (world-ocean.js): measured while the page rests, not in the move
+      if((ready||active)&&(!neBox||neBox.w!==innerWidth||neBox.h!==innerHeight)){const r=copyEl.getBoundingClientRect();r.width>1&&(neBox={w:innerWidth,h:innerHeight,b:[r.left,r.top,r.right,r.bottom,0]})}
+      const v=active&&CLOUD?smooth(.7,1.5,P)*(1-smooth(2,2.3,P)):0;neBox&&(neBox.b[4]=v);window.__NEWS_TEXT__=v>.001&&neBox?neBox.b:null;
+    }
+    scrim.style.opacity=!active?(/* painted once while PARTNERSHIP arrives, then off again: no extra layer at rest */H13S&&CLOUD&&ready&&performance.now()-readyAt<600?".004":"0"):CLOUD?Math.max(H13S&&P<1?.004:0,.62*smooth(.9,1.8,P)*(1-smooth(2,2.3,P))).toFixed(3):(smooth(.5,1.3,P)*(1-smooth(2,2.48,P))).toFixed(3);
     ST.deep=0; // 2026-12-21 client: the news stage keeps 05's own steel-blue sky (was navy: active?clamp(3-P):0)
     if(active){
       const state=(CLOUD?P>CL.CUT:z?P>2:P>2.6)?"reveal":"stage"; // 05 copy fades in as the zoom settles (was 2.48)
@@ -573,7 +585,7 @@ html[data-h12m] #fiWorld[data-h12g="in"] :is(.fiw-pins,.fiw-chapters),html[data-
   }
   function leave(){
     if(!active&&!ready)return;
-    motion=null;asked=0;ready=active=ST.on=false;ty=lastYt=null;
+    motion=null;asked=0;back=false;ready=active=ST.on=false;ty=lastYt=null;
     P=0;release();ui();
   }
   function move(to){
@@ -610,14 +622,29 @@ html[data-h12m] #fiWorld[data-h12g="in"] :is(.fiw-pins,.fiw-chapters),html[data-
   }
   function backToNews(w){
     if(!build())return;
+    // H13 up (?h13up=0), client 12-22 「這裡往上會跳一下」: scrolled up from the principles, the page was put on the globe's stop in one frame
+    // although it was still gliding there. Now it glides on (the globe's pose is read live), and the clouds start when it is nearly there.
+    if(H13U){
+      const tg=w.targetOf("global");
+      w.scrollTo(tg);
+      if(w.y-tg>innerHeight*UPNEAR){back=true;return}
+      back=false;P=3;move(2);return;
+    }
     P=3;goLeg(w,"global");move(2);
   }
   // 2026-12-21 「轉場到地球那個轉場畫面會跳一下」: a leg swap hides the world canvas until the world's next draw,
   // so one frame showed the grey page under it. The canvas still holds the same picture: keep it shown.
   function goLeg(w,name){
+    // H13 phones (?phoneLate=0 = before): the switch takes body.is-world away until the next frame, and with it the dark foot of the screen:
+    // the lower 110 px flashed light for a frame or two in the middle of the clouds, both ways. The two classes stay on over the switch.
+    const b=document.body.classList,held=html.hasAttribute("data-phone-pics-on")&&!html.hasAttribute("data-phone-late-off")?["is-world","is-world-dark"].filter(k=>b.contains(k)):[];
     w.riseEnd.go(name,true);
+    if(held.length)b.add(...held);
     const c=document.querySelector("#fiWorld .fiw-canvas");
     if(c&&c.style.visibility==="hidden")c.style.visibility="";
+    // H13 flash (?h13flash=0): entering the sea leg also set the canvas to opacity 0 until its next draw: on the way back from the globe
+    // two dark frames flashed in the middle of the clouds. The picture on the canvas is still the full cloud: keep it.
+    if(H13F&&c&&c.style.opacity==="0")c.style.opacity="";
   }
   // clouds: the sea's leg below them, the globe's above; the change is made while they fill the frame
   function legFor(w){
@@ -657,11 +684,12 @@ html[data-h12m] #fiWorld[data-h12g="in"] :is(.fiw-pins,.fiw-chapters),html[data-
     }
     if(sea&&!html.hasAttribute('data-why-road')&&w.yt>w.seaMax-2*innerHeight)phonePhoto();
     const canOpen=!busy&&sea&&w.yt>=w.seaMax-.5&&Math.abs(w.y-w.seaMax)<(h12()?14:2);
-    if(canOpen!==ready){ready=canOpen;if(ready){readyAt=performance.now();CLOUD?ST.warmClouds():ST.warm()}ui();if(ready&&asked>0&&h12()){asked=0;begin()}}
+    if(canOpen!==ready){ready=canOpen;if(ready){readyAt=performance.now();H13S&&CLOUD&&setTimeout(ui,700);CLOUD?ST.warmClouds():ST.warm()}ui();if(ready&&asked>0&&h12()){asked=0;begin()}}
     if(asked&&!active&&(!sea||w.yt<w.seaMax-.5))asked=0;
     if(w.leg==="sky"&&!busy){
       const tg=w.targetOf?.("global");
-      if(lastYt!=null&&w.yt<lastYt-.5&&w.yt<tg-30&&w.y>tg-innerHeight)backToNews(w);
+      if(back){if(w.yt>tg+2)back=false;else if(w.y-tg<=innerHeight*UPNEAR)backToNews(w)}
+      else if(lastYt!=null&&w.yt<lastYt-.5&&w.yt<tg-30&&w.y>tg-innerHeight)backToNews(w);
     }
     lastYt=w.leg==="sky"?w.yt:null;
   }
@@ -685,7 +713,8 @@ html[data-h12m] #fiWorld[data-h12g="in"] :is(.fiw-pins,.fiw-chapters),html[data-
   }
   addEventListener("wheel",wheel,{capture:true,passive:false});
   addEventListener("touchstart",e=>{
-    ty=(active&&!motion)||(ready&&!active)?e.touches[0]?.clientY:null;
+    // 12-23 phones: a swipe while the clouds or the globe still move was thrown away; now it does what a wheel notch does (quicker, the next stop, or back)
+    ty=(active&&(!motion||motion.pace))||(ready&&!active)?e.touches[0]?.clientY:null;
   },{capture:true,passive:true});
   addEventListener("touchmove",e=>{
     if(!active){

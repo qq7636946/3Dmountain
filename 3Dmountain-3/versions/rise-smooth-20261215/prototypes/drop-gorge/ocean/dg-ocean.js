@@ -1,4 +1,4 @@
-/* H12 dive (2026-12-22): crisper rock, a caustic net that lies over the stones, finer ray edges; ?h12dive=0 = as before */const H12_DIVE=(()=>{try{return document.documentElement.hasAttribute("data-home12")&&!matchMedia("(max-width: 720px), (pointer: coarse)").matches&&new URLSearchParams(location.search).get("h12dive")!=="0"}catch{return!1}})();const Q=new URLSearchParams(location.search),num=(k,d)=>{const v=parseFloat(Q.get(k));return Number.isFinite(v)?v:d};export const VERSION="6",waterlineGLSL=`
+/* H12 dive (2026-12-22): crisper rock, a caustic net that lies over the stones, finer ray edges; ?h12dive=0 = as before */const H12_DIVE=(()=>{try{return document.documentElement.hasAttribute("data-home12")&&!matchMedia("(max-width: 720px), (pointer: coarse)").matches&&new URLSearchParams(location.search).get("h12dive")!=="0"}catch{return!1}})();/* H13 (2026-12-22): plate = detail lives in the picture (no run-time sharpen), rip = stones sway as one; ?h13plate=0 / ?h13rip=0 = as before */const h13On=n=>{try{return document.documentElement.hasAttribute("data-h13")&&new URLSearchParams(location.search).get(n)!=="0"}catch{return!1}},H13PLATE=innerWidth>=760&&h13On("h13plate"),H13RIP=h13On("h13rip");const Q=new URLSearchParams(location.search),num=(k,d)=>{const v=parseFloat(Q.get(k));return Number.isFinite(v)?v:d};export const VERSION="6",waterlineGLSL=`
 float waterPortDistance(float height, vec3 ray, vec3 cameraUp, float tanHalfFov, float rayLength, float time) {
   float x = ray.x;
   float ripple = 0.012 * sin(x * 5.7 + time * 0.76)
@@ -227,9 +227,10 @@ vec3 riverbedLight(vec3 bed, float reach, float shelf, vec3 water) {
         vec2 cover = scrAsp > uSeaVidAspect ? vec2(1.0, uSeaVidAspect / scrAsp) : vec2(scrAsp / uSeaVidAspect, 1.0);
         vec2 vUv = (scr - 0.5) * cover * 0.92 + 0.5;
         vUv.y = clamp(vUv.y + uSeaVidShift, 0.004, 0.996);
-        vec2 wRip = (texture2D(tOcF, scr * vec2(1.5, 1.1) + vec2(uRiseSurfaceTime * 0.015, -uRiseSurfaceTime * 0.010)).rg - 0.5) * 0.0042;
-        vec3 raw = texture2D(tSeaVid, clamp(vUv + wRip, 0.002, 0.998)).rgb;
-${H12_DIVE?`        /* H12: the picture's own fine relief, a little louder (two diagonal neighbours), on the stones more than in the open water */
+${H13RIP?`        vec2 wRip = (textureLod(tOcF, scr * vec2(1.5, 1.1) + vec2(uRiseSurfaceTime * 0.015, -uRiseSurfaceTime * 0.010), 3.8).rg - 0.5) * mix(0.0034, 0.0100, smoothstep(0.52, 0.86, scr.y));   /* H13 rip: broad swell only */
+`:`        vec2 wRip = (texture2D(tOcF, scr * vec2(1.5, 1.1) + vec2(uRiseSurfaceTime * 0.015, -uRiseSurfaceTime * 0.010)).rg - 0.5) * 0.0042;
+`}        vec3 raw = texture2D(tSeaVid, clamp(vUv + wRip, 0.002, 0.998)).rgb;
+${H12_DIVE&&!H13PLATE?`        /* H12: the picture's own fine relief, a little louder (two diagonal neighbours), on the stones more than in the open water */
         vec2 h12Px = vec2(1.35, 1.35) / vec2(textureSize(tSeaVid, 0));
         vec3 h12Soft = 0.5 * (texture2D(tSeaVid, clamp(vUv + wRip + h12Px, 0.002, 0.998)).rgb + texture2D(tSeaVid, clamp(vUv + wRip - h12Px, 0.002, 0.998)).rgb);
         raw = clamp(raw + clamp(raw - h12Soft, -0.09, 0.09) * mix(0.5, 1.0, 1.0 - smoothstep(0.40, 0.70, scr.y)), 0.0, 1.0);

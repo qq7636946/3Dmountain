@@ -29,7 +29,7 @@ uniform sampler2D uAlpFloor;
     gl_FragColor.rgb = mix( gl_FragColor.rgb, alpCol, alpAmt );
   }
 #endif`,SKY_VERTEX=`varying vec3 vDirection;
-void main(){vDirection=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}`,SKY_FRAGMENT=`uniform vec3 zenith,horizon,uMid,uSunDir,uSunCol,uCloudLit,uCloudShade,uFogColor;
+void main(){vDirection=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}`,H13_CIR=/* H13 cirrus: no lens line and no star over the sun */typeof document=="object"&&document.documentElement.hasAttribute("data-h13")&&new URLSearchParams(location.search).get("h13cirrus")!=="0",SKY_FRAGMENT=`uniform vec3 zenith,horizon,uMid,uSunDir,uSunCol,uCloudLit,uCloudShade,uFogColor;
 uniform float uHaze,uSunSize,uGlowSize,uGlow,uFlare,uGrain,uTime,uSkyClouds,uCloudSea,uBright,uDrift,uSunEnergy,uTwilight;
 uniform sampler2D uNoise;
 varying vec3 vDirection;
@@ -94,7 +94,7 @@ void main(){
   // The terrain depth-occludes this dome; its clouds and the geometric horizon also veil the sun.
   float horizonVis=smoothstep(-.006,.006,y);
   col+=haloCol*(disc*36.*uSunEnergy+halo*uGlow*uTwilight)*horizonVis*sunThroughCloud;
-  vec3 vd=(viewMatrix*vec4(d,0.)).xyz,vs=(viewMatrix*vec4(sd,0.)).xyz;
+${H13_CIR?"":`  vec3 vd=(viewMatrix*vec4(d,0.)).xyz,vs=(viewMatrix*vec4(sd,0.)).xyz;
   if(vs.z<-.05&&vd.z<-.05&&uFlare>.001){
     // Screen-proportional offsets from the sun (tangent plane), so the streak is resolution independent.
     vec2 o=vd.xy/-vd.z-vs.xy/-vs.z;
@@ -102,7 +102,7 @@ void main(){
     float star=exp(-abs(o.y)/.011)*exp(-abs(o.x)/.09);
     col+=uSunCol*(streak*1.2+star*.45)*uFlare*uSunEnergy*horizonVis*sunThroughCloud;
   }
-  // Fine film grain, strongest in the deep blue.
+`}  // Fine film grain, strongest in the deep blue.
   float g1=skyHash(gl_FragCoord.xy+fract(uTime*7.31)*vec2(91.7,37.3)),g2=skyHash(gl_FragCoord.yx*1.37+fract(uTime*3.17)*vec2(13.1,71.9));
   col*=1.+(g1+g2-1.)*uGrain*.055*(1.-band*.6);
   gl_FragColor=vec4(max(col,vec3(0.))*uBright,1.);

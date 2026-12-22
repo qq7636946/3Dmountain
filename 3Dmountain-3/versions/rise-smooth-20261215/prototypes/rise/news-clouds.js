@@ -34,6 +34,9 @@ void main(){
   float di=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;
   gl_FragColor=clamp(vec4(r,mix(bl,g,.45),ws*.5+.5*g,cv)+di,0.,1.);
 }`;
+  /* H13 cloud (?h13cloud=0): the same six cloud reads and one sea read. The wide shade and the shadow on the sea share one read; the one set free is the
+     same picture 2.7 times finer, which breaks the edges and gives the billows their relief. Light through a soft knee, so nothing is cut flat. */
+  const H13C = (document.documentElement.hasAttribute("data-h13")&&new URLSearchParams(location.search).get("h13cloud")!=="0");
   const FRAG = `
 varying vec2 vUv;
 uniform sampler2D sea,cl;
@@ -59,23 +62,31 @@ void main(){
   // far sheet: the body of the cloud. near sheet: softer, larger, moving faster under the camera
   vec2 u1=q/uZ.z+vec2(.37,.22)+dr;
   vec2 u2=q/uZ.y+vec2(.71,.58)+dr*1.9;
-  float d1=dens(u1,cv,0.),s1=dens(u1+SUN*.018,cv,1.6),s1b=dens(u1+SUN*.05,cv,3.);
+${H13C ? `  vec4 fi=texture2D(cl,mat2(.8253,.5646,-.5646,.8253)*u1*2.7+vec2(.13,.31));
+  float fd=(fi.g-.5)*.166+(fi.r-.5)*.036;
+  float d1=dens(u1,cv,0.),s1=dens(u1+SUN*.018,cv,1.6),s1b=dens(u1+SUN*.066,cv,2.6);
+  float d2=dens(u2,cv-.05,.3)+fd*.4,s2=dens(u2+SUN*.03,cv-.05,2.8);
+  d1+=fd*(1.-.65*smoothstep(.1,.8,d1));
+  float o1=smoothstep(0.,uC.z,d1),o2=smoothstep(0.,uC.z*1.35,d2);
+` : `  float d1=dens(u1,cv,0.),s1=dens(u1+SUN*.018,cv,1.6),s1b=dens(u1+SUN*.05,cv,3.);
   float d2=dens(u2,cv-.05,1.2),s2=dens(u2+SUN*.03,cv-.05,2.6);
   float o1=smoothstep(0.,uC.z,d1),o2=smoothstep(0.,uC.z*1.5,d2);
-  // light from the upper left: a side that faces it is lit, the side behind a taller part falls into shade
-  float l1=clamp(.52+(d1-s1)*1.55+(d1-s1b)*.75,0.,1.);
+`}  // light from the upper left: a side that faces it is lit, the side behind a taller part falls into shade
+${H13C ? `  float x1=(d1-s1)*2.6+(d1-s1b)*1.7+(fi.g-.5)*.14,l1=.50+x1/(1.+abs(x1));
+  float x2=(d2-s2)*2.9+(fi.g-.5)*.1,l2=.54+x2/(1.+abs(x2));
+` : `  float l1=clamp(.52+(d1-s1)*1.55+(d1-s1b)*.75,0.,1.);
   float l2=clamp(.56+(d2-s2)*1.5,0.,1.);
-  vec3 c1=mix(mix(cShade,cMid,smoothstep(0.,.55,l1)),cLit,smoothstep(.5,1.,l1));
+`}  vec3 c1=mix(mix(cShade,cMid,smoothstep(0.,.55,l1)),cLit,smoothstep(.5,1.,l1));
   vec3 c2=mix(mix(cShade,cMid,smoothstep(0.,.55,l2)),cLit,smoothstep(.5,1.,l2));
-  c1=mix(c1,cMid,.25*smoothstep(.35,.9,d1));
-  float A1=o1*uC.w,A2=o2*uC.w*.72;
+${H13C ? "" : `  c1=mix(c1,cMid,.25*smoothstep(.35,.9,d1));
+`}  float A1=o1*uC.w,A2=o2*uC.w*${H13C ? ".68" : ".72"};
   vec3 C=c1*A1;float A=A1;
   C=C*(1.-A2)+c2*A2;A=A+A2-A*A2;
   float gr=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;
   if(over>.5){gl_FragColor=vec4(C/max(A,.001)+gr,A);return;}
   // the same coast, far below: air lies over it, and the clouds' shade
   vec3 S=texture2D(sea,vUv).rgb;
-  float sh=smoothstep(0.,uC.z*1.6,dens(u1+SUN*vec2(1.,1.)*.085,cv,2.4))*uC.w;
+  float sh=smoothstep(0.,uC.z*1.6,${H13C ? "s1b" : "dens(u1+SUN*vec2(1.,1.)*.085,cv,2.4)"})*uC.w;
   S*=1.-.34*sh*(1.-o1);
   S=mix(S,mix(vec3(dot(S,vec3(.3,.59,.11))),S,.6)*.82+cMid*.17,uZ.w);
   gl_FragColor=vec4(S*(1.-A)+C+gr,1.);

@@ -85,7 +85,7 @@
     ["prototypes/forest-aerial/studio/studio-3d-lines.js?v=ridge-banks1-fast1-falls2-redo1",15726],
     ["images/alpine/snow-512.webp",15822],
     ["prototypes/index1-5/assets/ocean/responsibility-team-480.webp",17020],
-    ["prototypes/rise/why-road.js?v=19-ripple4-h12c-h13b",20686],
+    ["prototypes/rise/why-road.js?v=19-ripple4-h12c-h13b-o1",20686],
     ["prototypes/rise/news-clouds.js?v=2-h13b",4000],
     ["prototypes/rise/news-earth.js?v=34-water-edge-h12e-h13b",22348],
     ["prototypes/forest-aerial/studio/terrain-fusion/lake-confluence-core.js?v=lc2-r13-blue",19014],

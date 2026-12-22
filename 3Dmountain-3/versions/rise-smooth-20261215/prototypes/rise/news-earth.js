@@ -3,12 +3,18 @@
    就一路打開海面 → 出現最新消息文字（中間不再停在 SCROLL TO DISCOVER）；再往下滾到地球。往回滾：地球 → 文字 → 關回 PARTNERSHIP。
    備份：_archive/backups/20261221/scroll-open/
    2026-12-21 晚，客戶「打開是轉場不是地球」：打開改成海面本身的轉場：圓照片變成一面水的透鏡，從照片的大小一路張開到滿版（只有俯視的海，
-   看不到地球）；開到底後海退成深藍，地球與 LATEST NEWS 才一起浮現。?neOpen=old ＝ 原本「圓裡看到地球、地球放大」的打開。 */
+   看不到地球）；開到底後海退成深藍，地球與 LATEST NEWS 才一起浮現。?neOpen=old ＝ 原本「圓裡看到地球、地球放大」的打開。
+   2026-12-22 客戶「同心圓打開轉場取消，往下滾一樣是俯視海岸礁石然後雲層進場，上方是最新消息的文案跟按鈕，再接地球」：
+   PARTNERSHIP 往下滾：同一片海岸，雲層從四周進場，文案浮在雲上；再往下滾：升過雲層，雲散開就是全球布局。雲在 news-clouds.js。
+   ?neOpen=ring ＝ 前一版水面圓窗。備份：_archive/backups/20261222/news-clouds/ */
 (() => {
   "use strict";
   const html = document.documentElement,
     Q = new URLSearchParams(location.search);
   if (Q.get("newsEarth") === "0" || Q.get("set") === "old" || window.__NEWS_EARTH__) return;
+  const CL = window.__NEWS_CLOUDS__, CLOUD = !!CL && html.hasAttribute("data-home12") && !["ring", "old"].includes(Q.get("neOpen"));
+  // phones: PARTNERSHIP has the round photo only. Hidden from the start, before the sea measures its photos, or the wide one is drawn behind the words
+  if (CLOUD) { const st = document.createElement("style"); st.textContent = 'html:not([data-why-road]) #fiWorld [data-strategy="04"] .fiwo-strategy-visual{display:none!important}'; document.head.append(st); }
   const SEA_OPEN = Q.get("neOpen") !== "old"; // 2026-12-21 eve: the opening is the sea's own transition, the globe only after it
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches,
     clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
@@ -41,17 +47,20 @@
   // (ST.setHole each frame, canvas-relative [cx,cy,r,u]); while it is fresh the world calls ST.draw and the
   // opening is drawn in the sea's own canvas with this same water edge. ?seaEdge=0 keeps the old ink spread.
   const holeLive=()=>!!ST.hole&&performance.now()-ST.holeAt<160;
-  let holeT=0, warmReq=false;
+  let holeT=0, warmReq=false, cloudReq=false;
   const ST=window.__EARTH_STAGE__={
     _on:false, deep:0, draw: drawAperture, hole:null, holeAt:0,
-    get on(){return this._on||holeLive()||warmReq},
+    get on(){return this._on||holeLive()||warmReq||cloudReq},
+    get veil(){return CLOUD&&this._on}, // the clouds also lie over 05 while they clear
     set on(v){this._on=!!v},
     holeOK:SEA_OPEN,
     setHole(h){if(h&&SEA_OPEN){ST.hole=h;ST.holeAt=performance.now()}else ST.hole=null},
     warm(){if(SEA_OPEN&&!pass?.ready)warmReq=true},
+    warmClouds(){if(CLOUD&&!CL.ready)cloudReq=true},
     get(base,W,H){
       // the dive: keep the globe out of sight (the world frames it whenever the stage is on)
-      if(!ST._on&&(holeLive()||warmReq))return {R:1,cx:-4*W,cy:-4*H,lon:base.lon,lat:base.lat,k:0};
+      if(CLOUD&&ST._on&&P>CL.CUT)return CL.globe(base,P,W,H);
+      if(CLOUD&&ST._on||!ST._on&&(holeLive()||warmReq||cloudReq))return {R:1,cx:-4*W,cy:-4*H,lon:base.lon,lat:base.lat,k:0};
       const c=comp(W,H);
       if(P<=2&&SEA_OPEN){
         // 12-21 「打開時候就要看到地球慢慢進場」: the globe comes in during the opening, small and deep,
@@ -230,6 +239,7 @@
   }
   function release(){
     // 12-21 night: keep the compiled shader (compiling it again costs ~60 ms in one frame); free the picture only
+    if(CLOUD)CL.release();
     if(!pass)return;
     pass.rt.setSize(1,1);
   }
@@ -277,6 +287,13 @@
   }
   function drawAperture(T,renderer,scene,camera,earth,background,time,updateOcean){
     if(!ST._on&&holeLive()&&SEA_OPEN){drawHole(T,renderer,scene,camera,earth,time,updateOcean);return}
+    if(CLOUD&&ST._on){
+      if(CL.prepare(T,renderer,true))CL.draw(T,renderer,scene,camera,earth,time,P,updateOcean);
+      else if(P>CL.CUT){updateOcean();renderer.render(scene,camera)}
+      else drawPlain(renderer,scene,camera,earth,updateOcean);
+      return;
+    }
+    if(cloudReq&&!warmReq){if(CL.prepare(T,renderer,false))cloudReq=false;drawPlain(renderer,scene,camera,earth,updateOcean);return}
     if(!ST._on&&warmReq){warmReq=false;passReady(T,renderer,camera);drawPlain(renderer,scene,camera,earth,updateOcean);return}
     if(!earth?.visible){updateOcean();renderer.render(scene,camera);return}
     if(SEA_OPEN&&!passReady(T,renderer,camera)){drawPlain(renderer,scene,camera,earth,updateOcean);return}
@@ -482,12 +499,17 @@ html[data-h12m] #fiWorld[data-h12g="in"] :is(.fiw-pins,.fiw-chapters),html[data-
     zoomEase=(()=>{let f=null;return t=>{f=f||window.__H12M__?.ease?.zoom;return f?f(clamp(t)):paceEase(t)}})(),
     heading=()=>!motion?0:Math.sign(motion.to-motion.from)*(motion.pace?motion.pace.dir:1),
     zooming=()=>!!motion&&Math.min(motion.from,motion.to)===2;
-  let g12="",g12T=0;
+  let g12="",g12T=0,road12="";
   function hand12(v){ // "" | "hold" (05's text waits, below) | "in"
     clearTimeout(g12T);
     if(v===g12)return;
     g12=v;const f=document.getElementById("fiWorld");if(!f)return;
     if(v)f.dataset.h12g=v;else delete f.dataset.h12g;
+  }
+  function roadFade(o){
+    if(o===road12)return;
+    const v=document.querySelector("#fiWorld .fiw-viewport");if(!v)return;
+    road12=o;if(o==="")v.style.removeProperty("opacity");else v.style.setProperty("opacity",o,"important");
   }
   function ask(d,fresh,now){
     const dir=Math.sign(d),p=motion.pace,up=motion.to>motion.from?1:-1,same=dir===up*p.dir;
@@ -499,7 +521,7 @@ html[data-h12m] #fiWorld[data-h12g="in"] :is(.fiw-pins,.fiw-chapters),html[data-
   function land(at,w){
     P=at;motion=null;landedAt=performance.now();
     const next=asked;asked=0;
-    if(at===2&&w.leg==="sea"){goLeg(w,"global");release()}
+    if(at===2&&w.leg==="sea"&&!CLOUD){goLeg(w,"global");release()}
     if(at===3||at===0){
       const late=at===3&&g12==="in";
       leave();
@@ -512,7 +534,7 @@ html[data-h12m] #fiWorld[data-h12g="in"] :is(.fiw-pins,.fiw-chapters),html[data-
   function ui(){
     if(!root)return;
     const z=h12()&&active&&P>=2,dir=z?heading():0,
-         copy=active&&P>.55&&(z?(dir>0?P<2.012:dir<0?P<2.34:P<2.2):P<2.2), // 12-21 「文字同步出現」: the words rise with the globe (was P>1.62)
+         copy=active&&(CLOUD&&P<2?(heading()<0?P>1.9:P>1.12):P>.55)&&(z?(dir>0?P<2.012:dir<0?P<(CLOUD?2.2:2.34):P<2.2):P<2.2), // 12-21 「文字同步出現」: the words rise with the globe (was P>1.62)
          hold=active&&P===1&&!motion;
     root.classList.toggle("is-on",ready||active);
     root.classList.toggle("is-ready",ready);
@@ -525,18 +547,22 @@ html[data-h12m] #fiWorld[data-h12g="in"] :is(.fiw-pins,.fiw-chapters),html[data-
     btn.tabIndex=copy?0:-1;
     scrollButton.tabIndex=hold?0:-1;
     openButton.tabIndex=ready?0:-1;
-    scrim.style.opacity=active?(smooth(.5,1.3,P)*(1-smooth(2,2.48,P))).toFixed(3):"0";
+    scrim.style.opacity=!active?"0":CLOUD?(.62*smooth(.9,1.8,P)*(1-smooth(2,2.3,P))).toFixed(3):(smooth(.5,1.3,P)*(1-smooth(2,2.48,P))).toFixed(3);
     ST.deep=0; // 2026-12-21 client: the news stage keeps 05's own steel-blue sky (was navy: active?clamp(3-P):0)
     if(active){
-      const state=(z?P>2:P>2.6)?"reveal":"stage"; // 05 copy fades in as the zoom settles (was 2.48)
-      if(z)hand12((dir>0?P>2.52:dir<0?P>2.965:P>2.5)?"in":"hold");else if(g12)hand12("");
+      const state=(CLOUD?P>CL.CUT:z?P>2:P>2.6)?"reveal":"stage"; // 05 copy fades in as the zoom settles (was 2.48)
+      if(z)hand12((dir>0?P>(CLOUD?2.74:2.52):dir<0?P>2.965:P>2.5)?"in":"hold");else if(g12)hand12("");
       if(html.dataset.newsEarth!==state)html.dataset.newsEarth=state;
-      if(P<.32 || html.style.getPropertyValue("--ne-road")!=="0.000"){
+      if(CLOUD){
+        // PARTNERSHIP stays on the water it lies on, and goes as the first clouds come in
+        // written on that one layer: a variable on <html> made the browser restyle the whole page in every frame (40 ms, 150+ on a slow computer)
+        roadFade(P>CL.CUT?"":(1-smooth(.02,.66,P)).toFixed(3));
+      }else if(P<.32 || html.style.getPropertyValue("--ne-road")!=="0.000"){
         html.style.setProperty('--ne-road',(1-smooth(0,.27,P)).toFixed(3));
         html.style.setProperty('--ne-scale',(1+Math.min(.3,P)*4.8).toFixed(3));
       }
     }else{
-      delete html.dataset.newsEarth;hand12("");
+      delete html.dataset.newsEarth;hand12("");roadFade("");
       html.style.removeProperty('--ne-road');html.style.removeProperty('--ne-scale');
     }
     if(keyFocus&&!motion){
@@ -553,14 +579,14 @@ html[data-h12m] #fiWorld[data-h12g="in"] :is(.fiw-pins,.fiw-chapters),html[data-
   function move(to){
     const w=world();
     if(!w?.riseEnd||motion||P===to)return;
-    if(P===2&&to<2)goLeg(w,"sea-last");
+    if(P===2&&to<2&&!(CLOUD&&w.leg==="sea"))goLeg(w,"sea-last");
     if(root.contains(document.activeElement)){
       keyFocus=document.activeElement.matches(":focus-visible");
       document.activeElement.blur();
     }
     ready=false;active=ST.on=true;
     motion={from:P,to,start:performance.now(),duration:reduced?100:P===0&&to===2?OPEN_MS:P===2&&to===0?CLOSE_MS:Math.max(P,to)===3?ZOOM_MS:1460};
-    const m=h12();if(m){motion.pace=m.pacer();motion.last=0;motion.duration=P===0&&to===2?2500:Math.min(P,to)===2?ZOOM_H12:motion.duration}
+    const m=h12();if(m){motion.pace=m.pacer();motion.last=0;motion.duration=P===0&&to===2?(CLOUD?2900:2500):Math.min(P,to)===2?(CLOUD?2700:ZOOM_H12):CLOUD?2200:motion.duration}
     ui();kick();
   }
   function begin(){
@@ -580,7 +606,7 @@ html[data-h12m] #fiWorld[data-h12g="in"] :is(.fiw-pins,.fiw-chapters),html[data-
     if(!w?.riseEnd||!build())return false;
     w.riseEnd.loadEarth?.();release();
     motion=null;ready=false;active=ST.on=true;P=2;ui();
-    goLeg(w,"global");kick();return true;
+    goLeg(w,CLOUD?"sea-last":"global");kick();return true;
   }
   function backToNews(w){
     if(!build())return;
@@ -592,6 +618,11 @@ html[data-h12m] #fiWorld[data-h12g="in"] :is(.fiw-pins,.fiw-chapters),html[data-
     w.riseEnd.go(name,true);
     const c=document.querySelector("#fiWorld .fiw-canvas");
     if(c&&c.style.visibility==="hidden")c.style.visibility="";
+  }
+  // clouds: the sea's leg below them, the globe's above; the change is made while they fill the frame
+  function legFor(w){
+    const sky=P>CL.CUT;
+    if((w.leg==="sky")!==sky)goLeg(w,sky?"global":"sea-last");
   }
   function kick(){if(!frame)frame=requestAnimationFrame(tick)}
   function tick(now){
@@ -608,24 +639,25 @@ html[data-h12m] #fiWorld[data-h12g="in"] :is(.fiw-pins,.fiw-chapters),html[data-
         const e=pace.step(motion.last?(now-motion.last)/1e3:1/60,duration/1e3);motion.last=now;
         if(e>=1){land(to,w);return}
         if(e<=0&&pace.dir<0){land(from,w);return}
-        P=mix(from,to,(zooming()?zoomEase:paceEase)(e));ui();return;
+        P=mix(from,to,(zooming()?zoomEase:paceEase)(e));if(CLOUD)legFor(w);ui();return;
       }
       const t=clamp((now-start)/duration);
-      P=mix(from,to,smooth(0,1,t));
+      P=mix(from,to,smooth(0,1,t));if(CLOUD&&t<1)legFor(w);
       if(t===1){
         P=to;motion=null;
-        if(to===2&&w.leg==="sea"){goLeg(w,"global");release()}
+        if(CLOUD)legFor(w);
+        else if(to===2&&w.leg==="sea"){goLeg(w,"global");release()}
         if(to===3||to===0){leave();return}
       }
       ui();return;
     }
     const sea=w.leg==="sea";
     if(sea&&!preloaded&&w.yt>w.seaMax-3*innerHeight){
-      w.riseEnd.loadEarth?.();preloaded=true;
+      w.riseEnd.loadEarth?.();preloaded=true;ST.warmClouds();
     }
     if(sea&&!html.hasAttribute('data-why-road')&&w.yt>w.seaMax-2*innerHeight)phonePhoto();
     const canOpen=!busy&&sea&&w.yt>=w.seaMax-.5&&Math.abs(w.y-w.seaMax)<(h12()?14:2);
-    if(canOpen!==ready){ready=canOpen;if(ready){readyAt=performance.now();ST.warm()}ui();if(ready&&asked>0&&h12()){asked=0;begin()}}
+    if(canOpen!==ready){ready=canOpen;if(ready){readyAt=performance.now();CLOUD?ST.warmClouds():ST.warm()}ui();if(ready&&asked>0&&h12()){asked=0;begin()}}
     if(asked&&!active&&(!sea||w.yt<w.seaMax-.5))asked=0;
     if(w.leg==="sky"&&!busy){
       const tg=w.targetOf?.("global");

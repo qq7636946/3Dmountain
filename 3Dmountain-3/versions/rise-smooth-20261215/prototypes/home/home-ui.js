@@ -104,7 +104,7 @@
     if ("IntersectionObserver" in window) {
       box.classList.add("is-armed");
       const main = box.querySelector(".hf-main"), side = document.querySelector("#fiWorld .fiwp-progress"); // "OUR PRINCIPLES" hangs below its section
-      new IntersectionObserver(es => { const r = es[es.length - 1].intersectionRatio; box.classList.toggle("is-in", r > .35); document.getElementById("sb-bar")?.classList.toggle("hf-away", r > .2); side?.classList.toggle("hf-away", r > .02); if (window.__CURSOR_ALL__) window.__CURSOR_ALL__.calm = r > .35 ? 0 : 1; if (r < .05) show(false); }, { threshold: [0, .02, .03, .05, .2, .21, .35, .36, .6] }).observe(main);
+      new IntersectionObserver(es => { const r = es[es.length - 1].intersectionRatio; box.classList.toggle("is-in", r > .35); for (const e of document.querySelectorAll("#sb-bar, #ru-chrome .ru-sound")) e.classList.toggle("hf-away", r > .2); side?.classList.toggle("hf-away", r > .02); if (window.__CURSOR_ALL__) window.__CURSOR_ALL__.calm = r > .35 ? 0 : 1; if (r < .05) show(false); }, { threshold: [0, .02, .03, .05, .2, .21, .35, .36, .6] }).observe(main);
     }
   }
 

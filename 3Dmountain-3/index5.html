@@ -445,8 +445,10 @@
        海 follow 滾動起步與停下（?h13lead= 手感）／road 虛線路／coast 島邊黑條／seapic 高解析靜止海面／read 海鷗避開文字／gsky 天空色階；
        最新消息與地球 dive 圓窗邊緣／open 打開時的頓一下／earth 台灣周邊海面色塊／cloud 雲的層次／princ 地球到理念的輪廓；flash 往回滾時兩個閃一下（圓窗關上後俯視畫面又跳回來、地球回最新消息時雲裡一格全黑）；up 從理念往上滾回地球時畫面瞬間跳到定位（現在是滑過去）；cur 滑鼠水滴在畫面邊緣。
        說明與數字：../3Dmountain-3/docs/home-h13-1222.md。備份：_archive/backups/20261222/h13/ -->
-  <link rel="stylesheet" href="prototypes/home/home-ui.css?v=8-h13b">
-  <script defer fetchpriority="high" src="prototypes/home/home-ui.js?v=8-h13b"></script>
+  <!-- 2026-12-23 客戶：「下底線都拿掉」「文字系統 UI系統 統一」「加個白色邊框」「聲音這顆放到圖四下方」：home-ui.src.css 最後一段；?u3=0 = 原本 -->
+  <script>new URLSearchParams(location.search).get("u3")!=="0"&&document.documentElement.setAttribute("data-u3","")</script>
+  <link rel="stylesheet" href="prototypes/home/home-ui.css?v=9-u3">
+  <script defer fetchpriority="high" src="prototypes/home/home-ui.js?v=9-u3"></script>
   <script defer fetchpriority="high" src="prototypes/home/home-motion.js?v=1-h12g"></script>
 </head>
 

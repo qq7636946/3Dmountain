@@ -52,6 +52,15 @@
 </script>
 <script>new URLSearchParams(location.search).get("home12")!=="0"&&document.documentElement.setAttribute("data-home12","");</script>
 <script>new URLSearchParams(location.search).get("h13")!=="0"&&document.documentElement.setAttribute("data-h13","");</script>
+<script>if(new URLSearchParams(location.search).get("turn")!=="0"){document.documentElement.setAttribute("data-page-turn","home");document.head.appendChild(document.createElement("style")).textContent="@view-transition{navigation:auto}";addEventListener("pagereveal",function(e){var v=e.viewTransition,k=window.__TURN_IN__;if(v){v.ready.catch(function(){});try{k=JSON.parse(sessionStorage.getItem("fi-turn"))||k}catch(x){}if(!k||!k.b)v.skipTransition()}})}</script>
+<script>/* 換頁轉場（prototypes/home/page-turn.js）：上一頁交過來的水面，第一個畫面就是它。貼在 <head> 裡、page-turn.js 那一行的前面（放在 <body> 裡會先閃一格底色）*/
+(function(d,w){var h=d.documentElement,k,i;try{k=JSON.parse(sessionStorage.getItem("fi-turn"));sessionStorage.removeItem("fi-turn")}catch(e){}
+if(!k||!h.hasAttribute("data-page-turn")||/[?&]turn=0(&|$)/.test(location.search)||Date.now()-k.t>15e3||k.from===(location.pathname.split("/").pop()||"index.html"))return;
+w.__TURN_IN__=k;i=d.createElement("img");i.id="turn-still";i.alt="";i.decoding="sync";if(k.s)i.src=k.s;
+i.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;max-width:none;margin:0;object-fit:cover;background:#0b2033;z-index:2147483646;pointer-events:none";
+(d.body||h).appendChild(i);
+if(h.getAttribute("data-page-turn")==="home"&&i.animate)i.animate({opacity:[1,0]},{duration:600,delay:300,fill:"forwards",easing:"ease-in-out"}).onfinish=function(){i.remove()}})(document,window)</script>
+<script defer fetchpriority="high" src="prototypes/home/page-turn.js?v=1"></script>
 <meta name="montis-env" content="production">
 <style>html[data-rise-published] :is(#tuner,.f2p,[data-flow2-panel],.letters-panel,.fi-grade,.tdt,#perf-tag){display:none!important}</style>
   <script>!/[?&](road=0|set=old)(&|$)/.test(location.search)&&innerWidth>=761&&addEventListener("wheel",e=>{const f=window.__WHY_ROAD_WHEEL__;f&&f(e)},{capture:!0,passive:!1});</script>
@@ -448,6 +457,8 @@
        最新消息與地球 dive 圓窗邊緣／open 打開時的頓一下／earth 台灣周邊海面色塊／cloud 雲的層次／princ 地球到理念的輪廓；flash 往回滾時兩個閃一下（圓窗關上後俯視畫面又跳回來、地球回最新消息時雲裡一格全黑）；up 從理念往上滾回地球時畫面瞬間跳到定位（現在是滑過去）；cur 滑鼠水滴在畫面邊緣。
        說明與數字：../3Dmountain-3/docs/home-h13-1222.md。備份：_archive/backups/20261222/h13/ -->
   <!-- 2026-12-23 客戶：「連過去」：NEWS 段「查看最新消息」連到同資料夾的 news.html（玻璃卡片輪播，由 lumenfield-cards 改成；news-earth.js 的 COPY.href） -->
+  <!-- 2026-12-23 客戶：「然後首頁到分頁要轉場進退場動畫特效阿」：首頁 ⇄ 分頁（目前是 news.html）換頁時，文字先收起，從按下的按鈕張開一圈水面（和俯視海、最新消息同一條邊：顆粒、水紋、陽光閃點），蓋滿才換頁；
+       分頁第一個畫面就是同一片水，不閃白不閃黑；回來時停在原來的地方，水面從同一點打開、文字再回來。瀏覽器的上一頁、下一頁也一樣。檔案 prototypes/home/page-turn.js，<head> 裡 page-turn.js 前面那一小段放交接的水面。?turn=0 = 一般連結 -->
   <!-- 2026-12-23 客戶：「下底線都拿掉」「文字系統 UI系統 統一」「加個白色邊框」「聲音這顆放到圖四下方」：home-ui.src.css 最後一段；?u3=0 = 原本 -->
   <script>new URLSearchParams(location.search).get("u3")!=="0"&&document.documentElement.setAttribute("data-u3","")</script>
   <link rel="stylesheet" href="prototypes/home/home-ui.css?v=10-u3">

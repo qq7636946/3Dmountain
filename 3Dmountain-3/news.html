@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>最新消息 · FINNOVATION 恒灝創新</title>
+<link rel="icon" href="images/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap">
+<link rel="preload" as="image" href="images/news/sea.webp" crossorigin>
+<!-- NEWS 頁 · 2026-12-23
+     客戶：「背景那個3D LOGO不要了，依據我這news的特效，先不管顏色，幫我製作跟我首頁有相輔合的風格，輪播這個玻璃感要出現，這html名稱改成news」
+     特效沿用 lumenfield-cards（玻璃卡片環形輪播、兩層折射、切換時的文字殘影）；底圖、字體、按鈕、白框、左側章節條沿用首頁。
+     玻璃：整片煙燻霧面、後面的光被抹開透過來、圖片印在玻璃裡、蝕刻處破開、薄邊、標題置中。背後是水珠微粒，沒有 3D 物件。
+     要換內容：改下面 NEWS 這一段就好。three.js 用首頁同一份，不必另外下載。 -->
+<script type="importmap">{ "imports": { "three": "./versions/rise-smooth-20261215/vendor/three@0.170.0/build/three.module.min.js" } }</script>
+<style>
+  @font-face { font-family: "RU Mono"; src: url(versions/rise-smooth-20261215/prototypes/drop-gorge/assets/fonts/Cousine-rise-subset.ttf) format("truetype"); font-display: swap; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { /* the homepage's tokens (prototypes/home/home-ui.src.css) */
+    --ink: #f1f8fa; --ink-2: rgb(226 238 245 / .84); --ink-3: rgb(222 238 246 / .82); --acc: #9fdcec; --deep: #17324a;
+    --title: "DM Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; --mono: "RU Mono", "Noto Sans TC", ui-monospace, monospace;
+    --lead: clamp(17px, 1.29vw, 22px); --body: clamp(14px, .88vw, 15px);
+    --fill: rgb(188 206 222 / .17); --fill-hi: rgb(206 222 236 / .29); --panel: rgb(152 174 196 / .2); --row-hi: rgb(255 255 255 / .16);
+    --line: rgb(255 255 255 / .46); --line-hi: rgb(255 255 255 / .9);
+    --fx: blur(20px) saturate(140%) brightness(.86); --fx-panel: blur(34px) saturate(145%) brightness(.68);
+    --out: cubic-bezier(.16, 1, .3, 1); --soft: cubic-bezier(.22, .61, .36, 1); --ctl: 48px;
+  }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0d1b29; color: var(--ink); font-family: var(--title); -webkit-font-smoothing: antialiased; user-select: none; touch-action: none; }
+  [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+
+  /* controls: one button, one round button, as on the homepage */
+  .btn, .ico { position: relative; height: var(--ctl); border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); -webkit-backdrop-filter: var(--fx); backdrop-filter: var(--fx); pointer-events: auto;
+    transition: transform .6s var(--out), background-color .36s var(--soft), box-shadow .36s var(--soft), opacity .36s var(--soft); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 14px; padding: 0 22px 0 26px; font: 500 13px/1.5 var(--title); letter-spacing: .12em; white-space: nowrap; }
+  .ico { width: var(--ctl); display: inline-grid; place-items: center; }
+  .btn svg, .ico svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .6s var(--out); }
+  .btn:active, .ico:active { transform: scale(.965); transition-duration: .14s; }
+  .ico[disabled] { opacity: .38; pointer-events: none; }
+  @media (hover: hover) { .btn:hover, .ico:hover { background: var(--fill-hi); box-shadow: inset 0 0 0 1px var(--line-hi); } .btn:hover svg { transform: translateX(3px); } .btn.is-back:hover svg { transform: translateX(-3px); } }
+  :focus-visible { outline: 1.5px solid var(--acc); outline-offset: 3px; }
+
+  .hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+  .fi-brand { position: absolute; left: 44px; top: 36px; width: 150px; pointer-events: auto; color: #fff; }
+  .fi-brand svg { display: block; width: 100%; height: auto; }
+  .top-right { position: absolute; right: 46px; top: 34px; display: flex; gap: 10px; }
+
+  .head { position: absolute; left: 0; right: 0; top: clamp(76px, 9.4vh, 104px); text-align: center; text-shadow: 0 2px 28px rgb(2 8 18 / .45); }
+  .head h1 { font: 300 clamp(34px, min(3.35vw, 6.6vh), 64px)/1.12 var(--title); letter-spacing: .03em; }
+  .head p { margin-top: clamp(4px, .9vh, 10px); font-size: var(--lead); font-weight: 500; line-height: 1.65; letter-spacing: .05em; }
+  .l { display: block; overflow: hidden; }
+  .l > span { display: block; transform: translate3d(0, 112%, 0); opacity: 0; transition: transform 1.2s cubic-bezier(.16, .84, .24, 1) calc(var(--i, 0) * 90ms + 60ms), opacity .95s ease calc(var(--i, 0) * 90ms + 60ms); }
+  .is-in .l > span { transform: none; opacity: 1; }
+
+  .foot { position: absolute; left: 0; right: 0; bottom: 28px; display: flex; flex-direction: column; align-items: center; opacity: 0; transform: translate3d(0, 18px, 0); transition: opacity .9s ease .5s, transform 1.2s var(--out) .5s; }
+  .is-in .foot { opacity: 1; transform: none; }
+  .excerpt { max-width: min(86vw, 40em); min-height: 1.8em; margin-bottom: 16px; text-align: center; font-size: var(--body); line-height: 1.8; letter-spacing: .03em; color: var(--ink-2); text-shadow: 0 1px 14px rgb(2 8 18 / .5); text-wrap: pretty; transition: opacity .3s ease, transform .5s var(--out); }
+  .excerpt.is-off { opacity: 0; transform: translate3d(0, 8px, 0); transition-duration: .16s; }
+  .pager { display: flex; gap: 10px; }
+  .cats { display: flex; gap: 2px; margin-top: 18px; padding: 5px; height: var(--ctl); border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); -webkit-backdrop-filter: var(--fx); backdrop-filter: var(--fx); pointer-events: auto; }
+  .cats button { height: 38px; padding: 0 18px; border-radius: 999px; font: 500 13px/1 var(--title); letter-spacing: .08em; color: var(--ink-3); white-space: nowrap; transition: background-color .36s var(--soft), color .36s var(--soft), box-shadow .36s var(--soft); }
+  .cats button[aria-pressed="true"] { color: var(--ink); background: var(--row-hi); box-shadow: inset 0 0 0 1px var(--line); }
+  @media (hover: hover) { .cats button:hover { color: var(--ink); background: rgb(255 255 255 / .1); } }
+
+  /* the chapter bar of the homepage, counting the news */
+  .bar { position: absolute; left: 24px; top: 50%; width: 40px; height: clamp(260px, 46vh, 380px); transform: translateY(-50%); border-radius: 999px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); -webkit-backdrop-filter: var(--fx-panel); backdrop-filter: var(--fx-panel); pointer-events: auto; opacity: 0; transition: opacity .9s ease .5s; }
+  .is-in .bar { opacity: 1; }
+  .bar .num { position: absolute; left: 2px; top: 2px; width: 36px; height: 36px; font: 400 11px/36px var(--mono); letter-spacing: .04em; text-align: center; }
+  .bar .num svg { position: absolute; inset: 0; width: 36px; height: 36px; transform: rotate(-90deg); fill: none; stroke-width: 1.4; }
+  .bar .num .bg { stroke: rgb(255 255 255 / .2); } .bar .num .fg { stroke: var(--acc); stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .7s var(--out); }
+  .bar .rail { position: absolute; left: 0; right: 0; top: 60px; bottom: 26px; }
+  .bar .rail::before { content: ""; position: absolute; left: 19.5px; top: 0; bottom: 0; width: 1px; background: linear-gradient(180deg, rgb(255 255 255 / .34), rgb(255 255 255 / .16)); }
+  .bar .dot { position: absolute; left: 10px; width: 20px; height: 20px; margin-top: -10px; display: grid; place-items: center; }
+  .bar .dot b { width: 4px; height: 4px; border-radius: 50%; background: rgb(236 247 253 / .82); transition: transform .6s var(--out); }
+  .bar .dot:hover b { transform: scale(1.7); }
+  .bar .cap { position: absolute; left: 7px; width: 26px; height: 40px; margin-top: -20px; border-radius: 13px; background: #17324a center / cover; box-shadow: 0 0 0 1px rgb(255 255 255 / .62); transition: top .7s var(--out); pointer-events: none; }
+
+  /* one article: the homepage's frosted panel */
+  .sheet { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 24px; background: rgb(8 22 36 / .34); opacity: 0; visibility: hidden; transition: opacity .5s var(--soft), visibility 0s .5s; }
+  .sheet.is-open { opacity: 1; visibility: visible; transition: opacity .5s var(--soft), visibility 0s; }
+  .sheet-card { position: relative; width: min(980px, 100%); max-height: min(640px, calc(100svh - 48px)); display: grid; grid-template-columns: 46% 1fr; border-radius: 20px; overflow: hidden; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line), 0 24px 60px -34px rgb(2 12 26 / .55); -webkit-backdrop-filter: var(--fx-panel); backdrop-filter: var(--fx-panel); transform: translate3d(0, 22px, 0); transition: transform .9s var(--out); }
+  .sheet.is-open .sheet-card { transform: none; }
+  .sheet-pic { margin: 12px 0 12px 12px; border-radius: 12px; background: #17324a center / cover; min-height: 420px; }
+  .sheet-text { padding: 44px 44px 40px; overflow: auto; touch-action: pan-y; user-select: text; }
+  .sheet-text small { display: block; font: 400 11px/1.6 var(--mono); letter-spacing: .14em; color: var(--acc); }
+  .sheet-text h2 { margin: 14px 0 18px; font-size: clamp(22px, 1.7vw, 30px); font-weight: 500; line-height: 1.5; letter-spacing: .04em; text-wrap: pretty; }
+  .sheet-text p { font-size: var(--body); line-height: 1.9; letter-spacing: .03em; color: var(--ink-2); white-space: pre-line; }
+  .sheet-text p + p { margin-top: 14px; }
+  .sheet-text .btn { margin-top: 28px; }
+  .sheet .ico { position: absolute; right: 16px; top: 16px; z-index: 2; }
+
+  @media (max-height: 820px) and (min-width: 761px) { .excerpt { display: none; } .foot { bottom: 22px; } .cats { margin-top: 12px; } }
+  @media (max-width: 760px) {
+    .fi-brand { left: 20px; top: 24px; width: 118px; } .top-right { right: 16px; top: 16px; } .top-right .btn { width: var(--ctl); padding: 0; } .top-right .btn span { display: none; }
+    .bar { display: none; } .head { top: clamp(78px, 11vh, 100px); } .head h1 { font-size: clamp(30px, 9.4vw, 40px); } .head p { font-size: clamp(15px, 4.4vw, 18px); }
+    .foot { bottom: max(18px, env(safe-area-inset-bottom)); } .excerpt { padding: 0 6px; min-height: 3.6em; margin-bottom: 12px; }
+    .cats { margin-top: 12px; max-width: calc(100vw - 32px); overflow-x: auto; scrollbar-width: none; touch-action: pan-x; } .cats::-webkit-scrollbar { display: none; } .cats button { padding: 0 15px; }
+    .sheet { padding: 14px; } .sheet-card { grid-template-columns: 1fr; grid-template-rows: auto 1fr; max-height: calc(100svh - 28px); overflow: auto; touch-action: pan-y; } .sheet-pic { min-height: 0; height: 32svh; margin: 10px 10px 0; } .sheet-text { padding: 26px 24px 28px; overflow: visible; }
+  }
+  @media (max-width: 760px) and (max-height: 700px) { .excerpt { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .l > span, .foot, .bar, .sheet, .sheet-card, .excerpt { transition-duration: .01s !important; transition-delay: 0s !important; } }
+  @media (prefers-reduced-transparency: reduce) { .btn, .ico, .cats, .bar, .sheet-card { background: rgb(16 38 58 / .94); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<div class="hud" id="hud">
+  <a class="fi-brand" href="index.html" aria-label="恒灝創新，回到首頁"><svg class="fi-brand-art" data-source="logo3.svg" viewBox="70 295 645 190" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" focusable="false">
+  <defs>
+    <style>.fb3-cls-1{fill:url(#fb3-\672a\547d\540d\6f38\5c64_11)}.fb3-cls-2{fill:currentColor}.fb3-cls-3{fill:url(#fb3-\672a\547d\540d\6f38\5c64_11-2)}.fb3-cls-4{fill:url(#fb3-\672a\547d\540d\6f38\5c64_11-3)}</style>
+    <linearGradient id="fb3-未命名漸層_11" x1="75.071" y1="295.151" x2="142.712" y2="295.151" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00538e"/>
+      <stop offset="0.1328" stop-color="#007bc0" data-vc-midpoint="0.2683"/>
+      <stop offset="0.4949" stop-color="#00a3f1"/>
+      <stop offset="1" stop-color="#00538e"/>
+    </linearGradient>
+    <linearGradient id="fb3-未命名漸層_11-2" x1="282.123" y1="443.552" x2="294.391" y2="443.552" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00538e"/>
+      <stop offset="0.1328" stop-color="#007bc0" data-vc-midpoint="0.2683"/>
+      <stop offset="0.4949" stop-color="#00a3f1"/>
+      <stop offset="1" stop-color="#00538e"/>
+    </linearGradient>
+    <linearGradient id="fb3-未命名漸層_11-3" x1="311.076" y1="355.197" x2="334.313" y2="355.197" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00538e"/>
+      <stop offset="0.1328" stop-color="#007bc0" data-vc-midpoint="0.2683"/>
+      <stop offset="0.4949" stop-color="#00a3f1"/>
+      <stop offset="1" stop-color="#00538e"/>
+    </linearGradient>
+  </defs>
+  <title>logo2svg</title>
+  <g id="fb3-圖層_1">
+    <g>
+      <g>
+        <path d="M142.712 303.572 L142.712 330.76 C142.712 330.76 83.795 336.06 75.472 395.997 C75.472 395.997 65.689 316.056 142.712 303.572 Z" class="fb3-cls-1"/>
+        <path d="M142.712 330.803 C142.712 330.803 142.712 348.974 142.711 348.981 C109.074 353.114 78.326 384.714 79.743 420.145 C80.085 428.706 82.537 437.056 86.614 444.574 C90.035 450.881 94.519 456.581 99.627 461.604 C103.051 464.972 106.763 468.072 110.732 470.779 C119.253 476.591 129.736 479.152 139.92 479.811 C146.067 480.209 152.265 479.771 158.305 478.565 C165.888 477.049 173.225 474.327 179.981 470.566 C186.768 466.788 192.973 461.958 198.261 456.265 C203.629 450.485 208.036 443.819 211.179 436.581 C212.78 432.894 213.89 429.114 214.955 425.25 C227.586 379.468 190.607 331.485 142.712 330.803 Z M205.642 423.183 C203.885 431.637 201.179 439.457 196.378 446.709 C191.758 453.688 185.991 460.083 178.877 464.479 C163.881 473.747 147.304 476.312 131.868 473.309 C111.883 469.422 99.126 451.955 98.215 435.782 C97.601 424.894 101.75 414.71 108.653 406.455 C111.875 402.601 115.595 399.178 119.579 396.128 C123.091 393.44 126.817 391.034 130.678 388.881 C133.473 387.322 136.343 385.89 139.278 384.612 C139.507 384.513 142.712 383.398 142.712 383.221 C142.712 383.22 142.712 348.981 142.712 348.981 C181.237 346.751 213.61 384.864 205.642 423.183 Z" class="fb3-cls-2"/>
+      </g>
+      <g>
+        <path d="M318.657 445.066 L318.657 475.218 L314.582 475.218 L314.582 445.066 Z" class="fb3-cls-2"/>
+        <path d="M340.036 475.218 L340.036 445.066 L344.666 445.066 L355.697 460.673 C358.215 464.306 360.034 467.205 361.583 470.266 L361.686 470.203 C361.308 466.418 361.261 462.809 361.261 458.321 L361.261 445.066 L365.117 445.066 L365.117 475.218 L360.927 475.218 L350.054 459.676 C347.696 456.185 345.42 452.738 343.772 449.625 L343.625 449.688 C343.848 453.437 343.891 457.007 343.891 461.511 L343.891 475.218 Z" class="fb3-cls-2"/>
+        <path d="M386.46 475.218 L386.46 445.066 L391.09 445.066 L402.122 460.673 C404.639 464.306 406.458 467.205 408.011 470.266 L408.11 470.203 C407.733 466.418 407.685 462.809 407.685 458.321 L407.685 445.066 L411.541 445.066 L411.541 475.218 L407.352 475.218 L396.479 459.676 C394.12 456.185 391.849 452.738 390.197 449.625 L390.05 449.688 C390.272 453.437 390.316 457.007 390.316 461.511 L390.316 475.218 Z" class="fb3-cls-2"/>
+        <path d="M462 459.807 C462 469.842 454.884 475.754 446.258 475.754 C437.264 475.754 430.974 469.278 430.974 460.505 C430.974 451.102 437.658 444.53 446.636 444.53 C455.9 444.53 462 451.074 462 459.807 Z M435.275 460.375 C435.275 466.911 439.543 472.538 446.453 472.538 C453.407 472.538 457.699 467.161 457.699 459.997 C457.699 453.87 453.867 447.747 446.537 447.747 C439.17 447.747 435.275 453.62 435.275 460.375 Z" class="fb3-cls-2"/>
+        <path d="M488.923 475.218 L478.053 445.066 L482.465 445.066 L487.727 460.168 C489.22 464.457 490.411 467.912 491.325 471.311 L491.412 471.311 C492.389 467.963 493.763 464.302 495.324 460.268 L501.157 445.066 L505.494 445.066 L493.465 475.218 Z" class="fb3-cls-2"/>
+        <path d="M525.347 465.596 L521.857 475.218 L517.584 475.218 L528.961 445.066 L533.933 445.066 L545.433 475.218 L541.013 475.218 L537.368 465.596 Z M536.478 462.46 L533.019 453.445 C532.297 451.527 531.828 449.958 531.352 448.402 L531.264 448.402 C530.804 449.99 530.323 451.587 529.676 453.366 L526.241 462.46 Z" class="fb3-cls-2"/>
+        <path d="M566.959 448.422 L556.551 448.422 L556.551 445.066 L581.497 445.066 L581.497 448.422 L571.037 448.422 L571.037 475.218 L566.959 475.218 Z" class="fb3-cls-2"/>
+        <path d="M602.999 445.066 L602.999 475.218 L598.92 475.218 L598.92 445.066 Z" class="fb3-cls-2"/>
+        <path d="M653.481 459.807 C653.481 469.842 646.365 475.754 637.74 475.754 C628.746 475.754 622.455 469.278 622.455 460.505 C622.455 451.102 629.139 444.53 638.117 444.53 C647.382 444.53 653.481 451.074 653.481 459.807 Z M626.756 460.375 C626.756 466.911 631.025 472.538 637.935 472.538 C644.888 472.538 649.181 467.161 649.181 459.997 C649.181 453.87 645.349 447.747 638.018 447.747 C630.652 447.747 626.756 453.62 626.756 460.375 Z" class="fb3-cls-2"/>
+        <path d="M672.946 475.218 L672.946 445.066 L677.576 445.066 L688.608 460.673 C691.126 464.306 692.945 467.205 694.497 470.266 L694.596 470.203 C694.219 466.418 694.172 462.809 694.172 458.321 L694.172 445.066 L698.028 445.066 L698.028 475.218 L693.838 475.218 L682.965 459.676 C680.606 456.185 678.335 452.738 676.683 449.625 L676.536 449.688 C676.758 453.437 676.802 457.007 676.802 461.511 L676.802 475.218 Z" class="fb3-cls-2"/>
+        <path d="M276.565 445.066 L276.565 475.218 L280.639 475.218 L280.639 464.406 L280.639 461.586 L280.639 458.258 L280.639 456.538 L280.639 448.394 L294.391 448.394 L294.391 445.066 Z" class="fb3-cls-2"/>
+        <path d="M294.391 451.973 L294.391 457.709 C294.391 457.709 283.705 457.865 282.196 468.735 C282.196 468.735 280.422 454.237 294.391 451.973 Z" class="fb3-cls-3"/>
+      </g>
+      <g>
+        <path d="M294.62 413.227 L352.886 413.227 L352.886 405.416 L294.62 405.416 Z" class="fb3-cls-2"/>
+        <path d="M349.563 338.216 L298.112 338.216 L298.112 346.027 L349.563 346.027 Z" class="fb3-cls-2"/>
+        <path d="M406.803 380.977 L399.786 378.076 L399.7 378.786 C398.071 392.333 393.922 403.183 387.392 411.036 L386.978 411.523 L393.964 415.703 L394.249 415.301 C400.897 406.336 405.109 394.926 406.75 381.379 Z" class="fb3-cls-2"/>
+        <path d="M434.131 410.274 L440.874 405.564 L440.598 405.13 C437.963 400.917 434.628 397.488 430.702 394.916 L435.168 394.916 L435.168 376.372 L408.316 376.372 L408.316 394.916 L412.211 394.916 C409.66 400.071 405.215 404.749 399.002 408.824 L398.356 409.247 L404.813 414.074 L405.13 413.851 C407.375 412.316 409.344 410.75 411.047 409.162 L413.693 416.826 L413.81 417.185 L419.451 417.185 C421.569 417.185 423.315 416.497 424.668 415.142 C426.002 413.777 426.68 412.02 426.68 409.914 L426.68 400.939 C429.856 403.246 432.257 406.188 433.856 409.681 Z M427.538 383.876 L427.538 387.507 L415.958 387.507 L415.958 383.876 Z M426.68 397.128 L426.68 394.916 L429.939 394.916 Z M418.403 398.207 L418.519 397.827 L414.01 394.916 L418.646 394.916 L418.646 408.559 C418.646 408.824 418.646 409.638 416.307 409.638 C415.683 409.638 414.189 409.491 411.883 409.195 L411.12 409.099 C414.878 405.574 417.312 401.933 418.403 398.207 Z" class="fb3-cls-2"/>
+        <path d="M458.973 400.705 L465.778 400.705 L465.778 352.092 L455.988 352.092 C456.909 350.007 457.574 347.911 457.977 345.847 L470.446 345.847 L470.446 338.036 L407.152 338.036 L407.152 346.238 C404.294 342.291 400.42 338.883 395.626 336.088 L395.265 335.877 L389.953 341.19 L390.62 341.529 C394.79 343.656 398.822 347.784 402.611 353.764 L402.972 354.335 L407.152 350.165 L407.152 363.131 L417.249 363.131 L417.249 366.994 L403.744 366.994 L403.744 367.228 C400.388 362.041 396.292 358.21 391.551 355.818 L391.18 355.637 L386.534 360.866 L387.063 361.205 C391.35 363.967 395.214 368.264 398.558 373.959 L398.854 374.467 L403.67 371.101 L403.754 374.403 L438.662 374.403 L438.662 400.705 L446.42 400.705 C443.055 405.288 438.08 408.951 431.645 411.607 L430.893 411.915 L436.904 418.032 L437.254 417.852 C443.637 414.624 448.717 410.39 452.347 405.288 L452.887 405.543 C458.665 408.252 463.387 412.423 466.899 417.926 L467.249 418.466 L472.975 413.184 L473.335 412.846 L473.038 412.465 C469.282 407.395 464.561 403.447 458.973 400.705 Z M457.702 386.205 L457.702 393.297 L446.748 393.297 L446.748 386.205 Z M457.702 372.604 L457.702 378.754 L446.748 378.754 L446.748 372.604 Z M457.702 359.543 L457.702 365.153 L446.748 365.153 L446.748 359.543 Z M428.024 353.933 L428.024 356.124 L415.185 356.124 L415.185 353.933 Z M428.024 345.18 L428.024 346.969 L415.185 346.969 L415.185 345.18 Z M438.662 366.994 L425.24 366.994 L425.24 363.131 L436.068 363.131 L436.068 345.847 L450.304 345.847 C449.743 348.303 448.938 350.398 447.923 352.092 L438.662 352.092 Z M452.749 404.664 L452.579 404.812 L447.521 400.705 L456.909 400.705 Z" class="fb3-cls-2"/>
+        <path d="M577.061 407.353 C577.061 409.416 576.003 409.681 575.082 409.681 C573.346 409.681 570.584 409.184 566.868 408.21 L565.907 407.966 L568.7 416.37 L569.028 416.423 C571.632 416.836 574.088 417.048 576.299 417.048 C582.142 417.048 585.095 414.349 585.095 409.014 L585.095 334.627 L577.061 334.627 Z" class="fb3-cls-2"/>
+        <path d="M571.95 400.081 L571.95 344.948 L563.905 344.948 L563.905 354.389 L563.64 354.103 C557.46 347.255 549.161 342.132 538.969 338.862 C539.329 338.025 539.529 337.316 539.582 336.703 L539.615 336.321 L532.755 333.167 L532.555 333.717 C530.151 340.269 526.383 346.673 521.357 352.769 C516.35 358.855 511.089 363.301 505.713 365.968 L505.056 366.296 L510.815 372.414 L511.175 372.234 C512.359 371.641 514.614 370.149 517.853 367.788 L517.853 380.236 C517.853 388.872 517.007 395.244 515.334 399.17 C513.663 403.076 511.322 406.559 508.359 409.533 L507.936 409.956 L514.296 415.185 L514.647 414.814 C519.981 409.195 523.388 402.696 524.807 395.413 L524.807 418.434 L532.894 418.434 L532.894 412.465 L551.743 412.465 L551.743 417.63 L559.82 417.63 L559.82 392.27 L525.294 392.27 C525.389 391.413 525.463 390.545 525.505 389.666 L557.448 389.666 L557.448 362.591 L523.051 362.591 C523.812 361.946 524.659 361.078 525.601 359.988 L552.284 359.988 L552.284 354.484 C554.168 355.966 556.105 357.839 558.062 360.083 L558.464 360.538 L563.64 354.823 L563.905 354.537 L563.905 400.081 Z M551.743 399.319 L551.743 405.056 L532.894 405.056 L532.894 399.319 Z M549.458 352.177 L531.411 352.177 L535.698 345.572 C541.551 347.837 546.167 350.049 549.458 352.177 Z M549.362 370 L549.362 372.424 L525.876 372.424 L525.813 370 Z M549.362 379.473 L549.362 382.257 L525.887 382.257 L525.887 379.473 Z" class="fb3-cls-2"/>
+        <path d="M679.91 361.829 L679.91 349.711 C689.615 347.943 697.934 345.064 704.655 341.148 L705.184 340.841 L700.125 334.289 L699.723 334.511 C691.203 339.126 681.973 342.015 672.311 343.106 L671.834 343.158 L671.834 376.012 C671.834 385.136 670.595 393.148 668.14 399.997 C665.038 395.022 661.006 390.894 656.137 387.729 L667.568 387.729 L667.568 379.961 L652.527 379.961 L652.527 372.784 L669.812 372.784 L669.812 364.973 L660.286 364.973 C661.915 361.787 663.365 358.252 664.626 354.463 L664.785 353.975 L658.984 351.732 L669.049 351.732 L669.049 343.921 L652.803 343.921 L652.803 334.893 L644.441 334.893 L644.441 343.921 L627.348 343.921 L627.348 351.732 L637.667 351.732 L632.152 353.975 L632.629 354.548 C634.958 357.342 636.957 360.845 638.577 364.973 L626.31 364.973 L626.31 372.784 L644.441 372.784 L644.441 379.961 L628.829 379.961 L628.829 387.729 L639.647 387.729 C635.879 394.122 630.968 399.245 625.04 402.949 L624.469 403.299 L630.047 409.11 L630.376 409.459 L630.755 409.173 C636.176 405.225 640.768 400.505 644.441 395.106 L644.441 417.545 L652.527 417.545 L652.527 393.995 C656.538 397.17 659.81 401.076 662.244 405.585 L662.572 406.199 L667.472 401.732 C665.939 405.553 664 408.982 661.662 412.009 L661.302 412.465 L668.362 417.206 L668.669 416.783 C676.13 406.601 679.91 394.048 679.91 379.473 L679.91 369.64 L688.938 369.64 L688.938 417.545 L697.013 417.545 L697.013 369.64 L707.651 369.64 L707.651 361.829 Z M652.019 364.973 L646.696 364.973 C645.076 359.342 642.78 354.886 639.859 351.732 L656.91 351.732 C655.427 357.045 653.788 361.501 652.019 364.973 Z M652.527 389.698 L652.527 387.729 L655.141 387.729 Z" class="fb3-cls-2"/>
+        <path d="M303.373 353.394 L303.373 369.186 C301.011 361.618 297.721 355.828 293.592 351.965 L293.339 351.732 L291.116 352.6 L291.116 332.691 L283.03 332.691 L283.03 354.611 L276.457 350.896 L276.309 351.626 C274.414 360.697 271.398 367.757 267.354 372.615 L266.941 373.112 L273.97 377.177 L274.256 376.806 C279.41 370.222 282.352 363.121 283.03 355.691 L283.03 417.27 L291.116 417.27 L291.116 361.163 C293.138 363.946 294.906 368.127 296.387 373.641 L296.567 374.319 L303.319 370.466 L303.373 370.445 L303.373 396.482 L345.171 396.482 L345.171 353.394 Z M337.083 388.671 L311.407 388.671 L311.407 361.205 L337.083 361.205 Z" class="fb3-cls-2"/>
+        <path d="M334.313 363.618 L334.313 374.483 C334.313 374.483 314.073 374.779 311.214 395.369 C311.214 395.369 307.853 367.907 334.313 363.618 Z" class="fb3-cls-4"/>
+      </g>
+    </g>
+  </g>
+</svg>
+</a>
+  <div class="top-right"><a class="btn is-back" id="home" href="index.html" aria-label="回到首頁"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"/></svg><span lang="en">HOME</span></a></div>
+
+  <header class="head" id="head">
+    <h1 lang="en"><span class="l"><span>LATEST NEWS</span></span></h1>
+    <p><span class="l" style="--i:1"><span>最新消息</span></span></p>
+  </header>
+
+  <nav class="bar" id="bar" aria-label="消息"><div class="num"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bg" cx="18" cy="18" r="15"/><circle class="fg" cx="18" cy="18" r="15" pathLength="100"/></svg><span id="num">01</span></div><div class="rail" id="rail"></div></nav>
+
+  <div class="foot" id="foot">
+    <p class="excerpt" id="excerpt" aria-live="polite"></p>
+    <div class="pager">
+      <button type="button" class="ico" id="prev" aria-label="上一則"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+      <button type="button" class="btn" id="open"><span>閱讀全文</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+      <button type="button" class="ico" id="next" aria-label="下一則"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+    </div>
+    <div class="cats" id="cats" role="group" aria-label="消息分類"></div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle" aria-hidden="true">
+  <article class="sheet-card">
+    <button type="button" class="ico" id="close" aria-label="關閉"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
+    <div class="sheet-pic" id="sPic"></div>
+    <div class="sheet-text"><small id="sMeta"></small><h2 id="sTitle"></h2><p id="sLead"></p><p id="sBody"></p><a class="btn" id="sLink" target="_blank" rel="noopener" hidden><span>前往原文</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
+  </article>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ============================================================================
+   1. 消息內容（改這裡就好）
+      cat：company 公司消息／insight 產業觀點／event 活動紀事／press 媒體報導
+      date 日期、title 標題、lead 一句摘要、body 內文（可換行）、img 圖片、link 外部連結（沒有就留空）
+      ※ 目前全部是暫代文字：前 4 則沿用首頁「最新消息」的說明，其餘等正式內容。
+   ============================================================================ */
+const CATS = { company: '公司消息', insight: '產業觀點', event: '活動紀事', press: '媒體報導' };
+const BODY = '內文放這裡。';
+const NEWS = [
+  { cat: 'company', date: '2026.12.14', title: '公司消息標題', lead: '恒灝的最新動態與重要資訊，將在此持續更新。', body: BODY, img: 'images/news/01.webp', link: '' },
+  { cat: 'insight', date: '2026.12.08', title: '產業觀點標題', lead: '持續觀察科技、產業與金融市場，分享值得關注的思考。', body: BODY, img: 'images/news/02.webp', link: '' },
+  { cat: 'event',   date: '2026.11.28', title: '活動紀事標題', lead: '交流、對話與合作的最新紀錄，即將於此呈現。', body: BODY, img: 'images/news/03.webp', link: '' },
+  { cat: 'press',   date: '2026.11.20', title: '媒體報導標題', lead: '外部媒體的報導與專訪，即將於此呈現。', body: BODY, img: 'images/news/04.webp', link: '' },
+  { cat: 'company', date: '2026.00.00', title: '這裡放比較長的消息標題，太長時會自動分成兩行', lead: '摘要放這裡。', body: BODY, img: 'images/news/05.webp', link: '' },
+  { cat: 'insight', date: '2026.00.00', title: '消息標題放這裡', lead: '摘要放這裡。', body: BODY, img: 'images/news/06.webp', link: '' },
+  { cat: 'event',   date: '2026.00.00', title: '消息標題放這裡', lead: '摘要放這裡。', body: BODY, img: 'images/news/07.webp', link: '' },
+  { cat: 'press',   date: '2026.00.00', title: '消息標題放這裡', lead: '摘要放這裡。', body: BODY, img: 'images/news/08.webp', link: '' },
+  { cat: 'company', date: '2026.00.00', title: '消息標題放這裡', lead: '摘要放這裡。', body: BODY, img: 'images/news/09.webp', link: '' },
+  { cat: 'insight', date: '2026.00.00', title: '消息標題放這裡', lead: '摘要放這裡。', body: BODY, img: 'images/news/10.webp', link: '' }
+];
+
+/* ============================================================================
+   2. 可以調的數字
+   ============================================================================ */
+const PHONE = innerWidth <= 760 && innerHeight > innerWidth;           
+const UPRIGHT = innerHeight > innerWidth * 1.05;                          /* an upright phone or tablet gets a taller card */
+const CARD = UPRIGHT ? { w: 3.30, h: 3.86, r: 0.19, d: 0.050, bevel: 0.018, words: 1.75 }
+                   : { w: 4.10, h: 2.72, r: 0.19, d: 0.050, bevel: 0.018, words: 1.40 };   /* words = the height of the strip in the middle that carries the type */
+const LAYOUT = { rx: UPRIGHT ? 4.1 : 5.45, rz: 3.0, tilt: UPRIGHT ? 0.55 : 0.92, lift: 0.16, squeeze: 0.20, turn: 0.86, roll: -0.030, yaw: 0.055, scale: 0.96, slots: 10 };   /* tilt = the diagonal: left cards higher, right cards lower */
+const LAYOUT_Z = 0;
+const GLASS = { smoke: 0.34, print: 0.84, through: 1.00, smear: 1.00, haze: '#1d3346' };   /* smoke 煙燻濃度／print 圖片多清楚／through 後面的光透過來多少／smear 透過來的光抹開多少 */
+const DPR = Math.min(devicePixelRatio || 1, PHONE ? 2 : 1.5);
+
+/* ============================================================================
+   3. RENDERER AND THE TWO REFRACTION LAYERS
+   ============================================================================ */
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false });
+renderer.setPixelRatio(DPR);
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping;
+const uRes = new THREE.Vector2(innerWidth * DPR, innerHeight * DPR);
+
+const makeRT = (k, depth) => new THREE.WebGLRenderTarget(Math.max(64, Math.floor(innerWidth * k)), Math.max(64, Math.floor(innerHeight * k)),
+  { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: depth, stencilBuffer: false });
+/* layer A: the sea; layer B: the sea with the rear cards. Each has a sharp copy (clear glass) and a blurred one (frosted glass). */
+const A = { sharp: makeRT(0.9, false), tmp: makeRT(0.3, false), soft: makeRT(0.3, false) };
+const B = { sharp: makeRT(0.9, true), tmp: makeRT(0.3, false), soft: makeRT(0.3, false) };
+
+const FSQ = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+const blurU = { tInput: { value: null }, uStep: { value: new THREE.Vector2() } };
+const blurScene = new THREE.Scene(), flatCam = new THREE.Camera(), quad = new THREE.PlaneGeometry(2, 2);
+blurScene.add(new THREE.Mesh(quad, new THREE.ShaderMaterial({
+  depthTest: false, depthWrite: false, uniforms: blurU, vertexShader: FSQ,
+  fragmentShader: /* glsl */`
+    precision highp float; varying vec2 vUv; uniform sampler2D tInput; uniform vec2 uStep;
+    vec3 s(vec2 o){ return texture2D(tInput, clamp(vUv + o, 0.002, 0.998)).rgb; }
+    void main(){ gl_FragColor = vec4(s(vec2(0.0)) * 0.227027 + (s(uStep * 1.3846) + s(-uStep * 1.3846)) * 0.316216 + (s(uStep * 3.2308) + s(-uStep * 3.2308)) * 0.070270, 1.0); }`
+})));
+function frost(L) {
+  const w = L.tmp.width, h = L.tmp.height;
+  let src = L.sharp;
+  for (const r of [1.2 * GLASS.blur, 2.6 * GLASS.blur]) {
+    blurU.tInput.value = src.texture; blurU.uStep.value.set(r / w, 0); renderer.setRenderTarget(L.tmp); renderer.render(blurScene, flatCam);
+    blurU.tInput.value = L.tmp.texture; blurU.uStep.value.set(0, r / h); renderer.setRenderTarget(L.soft); renderer.render(blurScene, flatCam);
+    src = L.soft;
+  }
+}
+
+/* ============================================================================
+   4. THE SEA BEHIND: the homepage's own news picture, drifting slowly
+   ============================================================================ */
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 70);
+const loader = new THREE.TextureLoader();
+const seaU = { tSea: { value: null }, uOn: { value: 0 }, uTime: { value: 0 }, uView: { value: innerWidth / innerHeight }, uMouse: { value: new THREE.Vector2() }, uScroll: { value: 0 } };
+seaU.tSea.value = loader.load('images/news/sea.webp', t => { t.anisotropy = 4; seaReady = true; });
+let seaReady = false;
+const sea = new THREE.Mesh(quad, new THREE.ShaderMaterial({
+  depthTest: false, depthWrite: false, uniforms: seaU,
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.9999, 1.0); }`,
+  fragmentShader: /* glsl */`
+    precision highp float; varying vec2 vUv;
+    uniform sampler2D tSea; uniform float uOn, uTime, uView; uniform vec2 uMouse; uniform float uScroll;
+    void main(){
+      float pa = 16.0 / 9.0;
+      vec2 p = vUv - 0.5;
+      p *= uView > pa ? vec2(1.0, pa / uView) : vec2(uView / pa, 1.0);
+      p = p * 0.90 + uMouse * vec2(-0.008, 0.006) + vec2(sin(uTime * 0.020 + uScroll * 0.35) * 0.030, cos(uTime * 0.016) * 0.016) + 0.5;
+      vec3 c = texture2D(tSea, p).rgb;
+      /* the homepage's own scrim behind the words, and a little shade under the top bar */
+      vec2 q = (vUv - vec2(0.5, 0.52)) / vec2(0.62, 0.66);
+      c = pow(c, vec3(1.66, 1.50, 1.42)) * vec3(0.74, 0.92, 0.98);
+      c = mix(c, vec3(0.010, 0.040, 0.075), 0.42 * smoothstep(1.15, 0.0, length(q)) + 0.30 * smoothstep(0.78, 1.0, vUv.y) + 0.22 * smoothstep(0.24, 0.0, vUv.y));
+      gl_FragColor = vec4(mix(vec3(0.050, 0.105, 0.160), c, uOn), 1.0);
+    }`
+}));
+sea.frustumCulled = false; sea.renderOrder = -100; scene.add(sea);
+
+/* ---- water beads rising behind the cards: what the glass has to bend and glow with (they stand where the 3D mark stood) ---- */
+function makeBeads() {
+  let q = 20261223; const rnd = () => { q = (Math.imul(q, 1664525) + 1013904223) >>> 0; return q / 4294967296; }, nrm = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
+  const n = PHONE ? 3400 : 8600, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), m = new Float32Array(n * 4), c = new THREE.Color();
+  const tones = ['#ffffff', '#d9f1f8', '#9fdcec', '#5cbfdc', '#2f8fc4', '#2a6fb0', '#7fd8c0'];
+  for (let i = 0; i < n; i++) {
+    const k = rnd(); let x, y, z, a;
+    if (k < 0.52) { y = -3.9 + rnd() * 7.8; const h = y * 1.35 + rnd() * 0.9 + (i & 1 ? Math.PI : 0), rad = 0.46 + nrm() * 0.20 + Math.pow(rnd(), 3.0) * 1.15; x = 0.15 + Math.cos(h) * rad; z = -2.6 + Math.sin(h) * rad * 0.7; a = 0.95; }   /* two strands winding up the middle */
+    else if (k < 0.78) { const e = Math.pow(rnd(), 1.1) * 1.9, t = rnd() * 6.283; x = 2.75 + Math.cos(t) * e * 0.95; y = -1.75 + Math.sin(t) * e * 0.85; z = -2.0 + nrm() * 0.9; a = 0.80 * (1.15 - e / 1.9); }   /* a bloom of spray, lower right */
+    else if (k < 0.93) { const e = Math.pow(rnd(), 1.1) * 1.8, t = rnd() * 6.283; x = -3.15 + Math.cos(t) * e * 1.15; y = -1.95 + Math.sin(t) * e * 0.7; z = -2.4 + nrm() * 0.8; a = 0.62 * (1.15 - e / 1.8); }   /* and a quieter one, lower left */
+    else { x = (rnd() - 0.5) * 15; y = 0.35 + Math.sin(x * 0.42) * 0.42 - x * 0.05 + nrm() * 0.14; z = -3.0 + nrm() * 0.6; a = 0.50; }                                                             /* a thin drift across */
+    pos.set([x, y, z], i * 3); c.set(tones[Math.min(6, Math.floor(Math.pow(rnd(), 0.85) * 7))]); col.set([c.r, c.g, c.b], i * 3);
+    m.set([1.5 + Math.pow(rnd(), 3.2) * 6.2, rnd() * 6.283, a * (0.55 + 0.45 * rnd()), k < 0.52 ? 0.05 + rnd() * 0.07 : 0.0], i * 4);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aCol', new THREE.BufferAttribute(col, 3)); g.setAttribute('aM', new THREE.BufferAttribute(m, 4));
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: { value: 0 }, uTurn: { value: 0 }, uPx: { value: DPR }, uOn: { value: 0 }, uGain: { value: 1 }, uTop: { value: 0.5 }, uFoot: { value: -0.5 }, uText: { value: PHONE ? 1 : 0.30 } },
+    vertexShader: /* glsl */`
+      attribute vec3 aCol; attribute vec4 aM; varying vec3 vC; varying float vA; uniform float uTime, uTurn, uPx, uOn, uGain, uTop, uFoot, uText;
+      void main(){
+        vec3 p = position; float ph = aM.y;
+        float y = p.y + uTime * aM.w; p.y = aM.w > 0.0 ? mod(y + 3.9, 7.8) - 3.9 : p.y;
+        float an = uTime * 0.05 + uTurn * 0.55 * step(0.001, aM.w), cs = cos(an), sn = sin(an);
+        if (aM.w > 0.0) p.xz = vec2(0.15, -2.6) + mat2(cs, -sn, sn, cs) * (p.xz - vec2(0.15, -2.6));
+        p += vec3(sin(uTime * 0.36 + ph), cos(uTime * 0.31 + ph * 1.3), 0.0) * 0.045;
+        vA = aM.z * uOn * (0.76 + 0.24 * sin(uTime * (0.7 + fract(ph) * 1.2) + ph * 3.1)) * (aM.w > 0.0 ? smoothstep(3.9, 2.6, abs(p.y)) : 1.0); vC = aCol * 1.25;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv;
+        gl_PointSize = clamp(aM.x * uPx * (7.4 / max(1.5, -mv.z)) * (1.0 + 0.55 * step(1.01, uGain)), 1.5, 22.0); vC *= uGain;
+        vec2 sc = gl_Position.xy / gl_Position.w; if (uGain < 1.01) vA *= 1.0 - 0.78 * smoothstep(uText, uText * 0.6, abs(sc.x)) * max(smoothstep(uTop - 0.05, uTop + 0.04, sc.y), smoothstep(uFoot + 0.05, uFoot - 0.04, sc.y));   /* quiet behind the page's words */
+      }`,
+    fragmentShader: /* glsl */`
+      precision highp float; varying vec3 vC; varying float vA;
+      void main(){ vec2 q = gl_PointCoord - 0.5; float d = length(q); if (d > 0.5) discard;
+        float body = smoothstep(0.5, 0.36, d), shell = smoothstep(0.20, 0.46, d), eye = smoothstep(0.20, 0.0, length(q - vec2(-0.13, -0.15)));   /* a bead: a bright shell and one small light */
+        gl_FragColor = vec4(vC * (0.34 + 0.52 * shell + 0.80 * eye), body * vA); }`
+  });
+  const o = new THREE.Points(g, mat); o.renderOrder = -6; o.frustumCulled = false; return o;
+}
+const beads = makeBeads(); scene.add(beads);
+
+/* ============================================================================
+   5. THE GLASS CARDS
+   ============================================================================ */
+// Pre-bake 512x512 organic acid-etched glass surface map ONCE on GPU:
+// R = sharp-edged tattered organic mineral erosion mask (0 = clear etched void/liquid blotch, 1 = matte sandblasted frosted glass)
+// G, B = smooth organic liquid-glass normal (nx, ny) for realistic refraction ripple inside etched areas
+// A = crisp card-locked sandblasted mineral micro-grain
+function bakeGlassSurfaceTexture() {
+  const rt = new THREE.WebGLRenderTarget(1024, 1024, {
+    minFilter: THREE.LinearMipmapLinearFilter,
+    magFilter: THREE.LinearFilter,
+    wrapS: THREE.MirroredRepeatWrapping,
+    wrapT: THREE.MirroredRepeatWrapping,
+    generateMipmaps: true,
+    depthBuffer: false
+  });
+  const mat = new THREE.ShaderMaterial({
+    depthTest: false, depthWrite: false,
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+    fragmentShader: /* glsl */`
+      precision highp float;
+      varying vec2 vUv;
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+      float noise(vec2 p){
+        vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                   mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+      }
+      float fbm(vec2 p){
+        float v = 0.0, a = 0.52;
+        mat2 m = mat2(0.80, 0.60, -0.60, 0.80);
+        for (int i = 0; i < 6; i++) { v += a * noise(p); p = m * p * 2.06 + vec2(1.7, 9.2); a *= 0.49; }
+        return v;
+      }
+      float glassField(vec2 uv) {
+        vec2 p = uv * vec2(6.4, 4.8);
+        vec2 q1 = vec2(fbm(p + vec2(1.1, 2.4)), fbm(p + vec2(5.2, 1.3)));
+        vec2 q2 = vec2(fbm(p * 1.85 + 2.1 * q1 + vec2(2.3, 6.1)), fbm(p * 1.85 + 2.1 * q1 + vec2(8.1, 2.7)));
+        float islands = fbm(p * 1.12 + 1.9 * q2);
+        float tattered = fbm(uv * vec2(28.0, 21.0) + 2.4 * q2);
+        float microEdge = fbm(uv * vec2(64.0, 48.0) + q1 * 3.2);
+        return islands * 0.56 + tattered * 0.30 + microEdge * 0.14;
+      }
+      void main(){
+        float h  = glassField(vUv);
+        float hx = glassField(vUv + vec2(0.0025, 0.0));
+        float hy = glassField(vUv + vec2(0.0, 0.0025));
+        float blotchField = clamp(h, 0.0, 1.0);
+        vec2 nrm = clamp(vec2(hx - h, hy - h) * 14.0, -1.0, 1.0) * 0.5 + 0.5;
+        float g1 = hash(floor(vUv * 1024.0));
+        float g2 = noise(vUv * 540.0);
+        float grain = g1 * 0.72 + g2 * 0.28;
+        gl_FragColor = vec4(blotchField, nrm.x, nrm.y, grain);
+      }
+    `
+  });
+  const s = new THREE.Scene(), c = new THREE.Camera();
+  const g = new THREE.PlaneGeometry(2, 2);
+  s.add(new THREE.Mesh(g, mat));
+  renderer.setRenderTarget(rt);
+  renderer.render(s, c);
+  renderer.setRenderTarget(null);
+  g.dispose(); mat.dispose();
+  rt.texture.anisotropy = 8;
+  return rt.texture;
+}
+const glassSurfaceTex = bakeGlassSurfaceTexture();
+// Completely FLAT, 100% WATERTIGHT precision thin rounded-rectangle beveled glass slab (ZERO curvature, ZERO corner gaps!)
+function createFlatGlassSlabGeometry(w, h, r, depth, bevel) {
+  const hw = w * 0.5, hh = h * 0.5, halfD = depth * 0.5;
+  const hwIn = hw - bevel, hhIn = hh - bevel, rIn = Math.max(0.02, r - bevel);
+  const innerX = hwIn - rIn, innerY = hhIn - rIn;
+
+  // Build exact CCW rounded-rectangle inner perimeter shared identically by front face, back face, AND bevel wall!
+  const perim = [];
+  const pushEdge = (x0, y0, x1, y1, nx, ny, segs) => {
+    for (let i = 0; i < segs; i++) { const t = i / segs; perim.push([x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, nx, ny]); }
+  };
+  const pushCorner = (cx, cy, a0, a1, segs) => {
+    for (let i = 0; i < segs; i++) {
+      const a = a0 + (a1 - a0) * (i / segs), nx = Math.cos(a), ny = Math.sin(a);
+      perim.push([cx + nx * rIn, cy + ny * rIn, nx, ny]);
+    }
+  };
+  pushEdge(-innerX, -hhIn,  innerX, -hhIn,  0, -1, 12);
+  pushCorner( innerX, -innerY, -Math.PI * 0.5, 0, 20);
+  pushEdge( hwIn, -innerY,  hwIn,  innerY,  1,  0, 10);
+  pushCorner( innerX,  innerY, 0, Math.PI * 0.5, 20);
+  pushEdge( innerX,  hhIn, -innerX,  hhIn,  0,  1, 12);
+  pushCorner(-innerX,  innerY, Math.PI * 0.5, Math.PI, 20);
+  pushEdge(-hwIn,  innerY, -hwIn, -innerY, -1,  0, 10);
+  pushCorner(-innerX, -innerY, Math.PI, Math.PI * 1.5, 20);
+
+  const ringLen = perim.length;
+  const positions = [], normals = [], uvs = [], indices = [];
+
+  // Group 0: Watertight Flat Front & Back Faces (radial fan directly to the EXACT rounded perimeter vertices!)
+  const group0Start = 0;
+  // Front face (+Z, CCW)
+  const frontCenter = positions.length / 3;
+  positions.push(0, 0, halfD + bevel);
+  normals.push(0, 0, 1);
+  uvs.push(0.5, 0.5);
+  const frontRing = positions.length / 3;
+  for (let i = 0; i < ringLen; i++) {
+    const pt = perim[i];
+    positions.push(pt[0], pt[1], halfD + bevel);
+    normals.push(0, 0, 1);
+    uvs.push((pt[0] + hw) / w, (pt[1] + hh) / h);
+  }
+  for (let i = 0; i < ringLen; i++) {
+    indices.push(frontCenter, frontRing + i, frontRing + ((i + 1) % ringLen));
+  }
+  // Back face (-Z, outward CW from +Z)
+  const backCenter = positions.length / 3;
+  positions.push(0, 0, -(halfD + bevel));
+  normals.push(0, 0, -1);
+  uvs.push(0.5, 0.5);
+  const backRing = positions.length / 3;
+  for (let i = 0; i < ringLen; i++) {
+    const pt = perim[i];
+    positions.push(pt[0], pt[1], -(halfD + bevel));
+    normals.push(0, 0, -1);
+    uvs.push((pt[0] + hw) / w, (pt[1] + hh) / h);
+  }
+  for (let i = 0; i < ringLen; i++) {
+    indices.push(backCenter, backRing + ((i + 1) % ringLen), backRing + i);
+  }
+  const group0Count = indices.length - group0Start;
+
+  // Group 1: Machined Thin Rounded Bevel + Architectural Side Edge
+  const profile = [];
+  const B = 6;
+  for (let i = 0; i <= B; i++) { const a = (i / B) * (Math.PI * 0.5); profile.push({ out: bevel * Math.sin(a), z: halfD + bevel * Math.cos(a), nr: Math.sin(a), nz: Math.cos(a) }); }
+  profile.push({ out: bevel, z: 0, nr: 1, nz: 0 });
+  for (let i = 0; i <= B; i++) { const a = Math.PI * 0.5 + (i / B) * (Math.PI * 0.5); profile.push({ out: bevel * Math.sin(a), z: -halfD + bevel * Math.cos(a), nr: Math.sin(a), nz: Math.cos(a) }); }
+
+  const group1Start = indices.length, wallBase = positions.length / 3;
+  for (let rIdx = 0; rIdx < profile.length; rIdx++) {
+    const pr = profile[rIdx], vc = rIdx / (profile.length - 1);
+    for (let pIdx = 0; pIdx <= ringLen; pIdx++) {
+      const pt = perim[pIdx % ringLen];
+      positions.push(pt[0] + pt[2] * pr.out, pt[1] + pt[3] * pr.out, pr.z);
+      normals.push(pt[2] * pr.nr, pt[3] * pr.nr, pr.nz);
+      uvs.push(pIdx / ringLen, vc);
+    }
+  }
+  const stride = ringLen + 1;
+  for (let rIdx = 0; rIdx < profile.length - 1; rIdx++) for (let pIdx = 0; pIdx < ringLen; pIdx++) {
+    const a = wallBase + rIdx * stride + pIdx, b = a + 1, c = a + stride, d = c + 1;
+    indices.push(a, c, b, b, c, d);
+  }
+  const group1Count = indices.length - group1Start;
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.addGroup(group0Start, group0Count, 0);
+  geo.addGroup(group1Start, group1Count, 1);
+  geo.computeBoundingSphere();
+  return geo;
+}
+const slabGeo = createFlatGlassSlabGeometry(CARD.w, CARD.h, CARD.r, CARD.d, CARD.bevel);
+
+/* ---- the words, in the middle of the glass: date and category, then the title in one or two lines, with a little light around it ---- */
+let pxPerUnit = 200;                                                   /* screen pixels per card unit, set by fit() */
+const LABEL_W = 1280, LABEL_H = Math.round(LABEL_W * CARD.words / (CARD.w - 2 * CARD.bevel));
+function bakeLabel(n, old) {
+  const cv = old ? old.image : document.createElement('canvas');
+  cv.width = LABEL_W; cv.height = LABEL_H;
+  const c = cv.getContext('2d'), k = LABEL_W / ((CARD.w - 2 * CARD.bevel) * pxPerUnit), room = LABEL_W * 0.84;   /* k = canvas pixels per screen pixel */
+  const face = z => `400 ${z}px "DM Sans","Noto Sans TC","Microsoft JhengHei",sans-serif`;
+  let size = Math.min(46, Math.max(PHONE ? 25 : 27, 0.0225 * innerWidth)) * k, lines;
+  for (; ; size *= 0.94) {                                             /* one line if it fits, else two even lines, else a smaller size */
+    c.font = face(size); c.letterSpacing = `${size * 0.05}px`;
+    if (c.measureText(n.title).width <= room) { lines = [n.title]; break; }
+    const t = [...n.title]; let best = Math.ceil(t.length / 2);
+    for (let i = 0, d = 99; i < t.length; i++) if (/[，、：；。！？ ]/.test(t[i]) && Math.abs(i + 1 - t.length / 2) < Math.min(d, t.length * 0.22)) { d = Math.abs(i + 1 - t.length / 2); best = i + 1; }
+    lines = [t.slice(0, best).join('').trim(), t.slice(best).join('').trim()];
+    if (Math.max(...lines.map(l => c.measureText(l).width)) <= room || size < 17 * k) break;
+  }
+  const small = (PHONE ? 12 : 13) * k, gap = 16 * k, lh = size * 1.38, all = small + gap + lh * lines.length, mid = LABEL_W / 2; let y = (LABEL_H - all) / 2;
+  const line = (t, x, by) => c.fillText(t, x, by);
+  c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  c.shadowColor = 'rgba(0,10,24,.85)'; c.shadowBlur = 9 * k;
+  const mono = `400 ${small}px "RU Mono","Noto Sans TC",monospace`, zh = `500 ${small * 1.06}px "DM Sans","Noto Sans TC",sans-serif`;
+  c.font = mono; c.letterSpacing = `${small * 0.14}px`; const w1 = c.measureText(n.date).width; c.font = zh; const cat = CATS[n.cat] || '', w2 = c.measureText(cat).width, x0 = mid - (w1 + 10 * k + w2) / 2;
+  c.font = mono; c.fillStyle = '#c4eef8'; line(n.date, x0, y + small * 0.9); c.font = zh; c.fillStyle = 'rgba(236,247,251,.94)'; line(cat, x0 + w1 + 10 * k, y + small * 0.92);
+  y += small + gap; c.font = face(size); c.letterSpacing = `${size * 0.05}px`; c.fillStyle = '#ffffff';
+  for (const pass of [['rgba(0,8,20,.60)', 16], ['rgba(190,232,248,.55)', 9]]) { c.shadowColor = pass[0]; c.shadowBlur = pass[1] * k; lines.forEach((l, i) => line(l, mid - (c.measureText(l).width - size * 0.05) / 2, y + lh * i + size * 1.02)); }
+  const t = old || new THREE.CanvasTexture(cv);
+  t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8; t.needsUpdate = true;
+  return t;
+}
+
+const HAZE = new THREE.Color(GLASS.haze).convertLinearToSRGB();
+const VERT = /* glsl */`
+  varying vec2 vUv; varying vec3 vN, vV, vViewN, vLocal;
+  void main(){
+    vUv = uv; vLocal = position;
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vN = normalize(mat3(modelMatrix) * normal);
+    vViewN = normalize((viewMatrix * vec4(vN, 0.0)).xyz);
+    vV = normalize(cameraPosition - wp.xyz);
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }`;
+
+/* ---- the wall and the bevel: a thin cut edge, one lit line at the front lip ---- */
+const edgeMaterial = photo => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, vertexShader: VERT,
+  uniforms: { tPhoto: { value: photo }, uPhotoIn: { value: 0 }, tBg: { value: null }, tSoft: { value: null }, uRes: { value: uRes }, uHalf: { value: new THREE.Vector2(CARD.w / 2, CARD.h / 2) }, uOpacity: { value: 1 }, uDim: { value: 1 }, uHover: { value: 0 }, uMouse: { value: new THREE.Vector2() }, uHaze: { value: HAZE } },
+  fragmentShader: /* glsl */`
+    precision highp float; varying vec2 vUv; varying vec3 vN, vV, vViewN, vLocal;
+    uniform sampler2D tBg, tSoft, tPhoto; uniform vec2 uRes, uHalf, uMouse; uniform float uOpacity, uDim, uHover, uPhotoIn; uniform vec3 uHaze;
+    void main(){
+      vec3 N = normalize(vN), V = normalize(vV), R = reflect(-V, N);
+      float ndv = clamp(abs(dot(N, V)), 0.0, 1.0), t = vUv.y;                       /* t: 0 front lip … 1 back lip */
+      vec2 sUv = gl_FragCoord.xy / uRes, off = -vViewN.xy * 0.060, np = vLocal.xy / uHalf;
+      vec3 seen = vec3(texture2D(tBg, clamp(sUv + off + vec2(0.0022, 0.0), 0.002, 0.998)).r, texture2D(tBg, clamp(sUv + off, 0.002, 0.998)).g, texture2D(tBg, clamp(sUv + off - vec2(0.0022, 0.0), 0.002, 0.998)).b);
+      vec3 inside = texture2D(tPhoto, 1.0 - abs(1.0 - abs(np * 0.44 + 0.5)), 3.6).rgb;
+      float lit = 0.20 + 0.80 * smoothstep(-0.9, 0.9, np.y * 0.80 - np.x * 0.60);
+      float lip = exp(-pow((t - 0.12) / 0.070, 2.0)), back = exp(-pow((t - 0.90) / 0.060, 2.0));
+      vec3 col = mix(seen * 0.92, inside * 0.86, 0.34 * uPhotoIn) * 0.86 + vec3(0.060, 0.085, 0.105);
+      float spec = pow(max(0.0, dot(R, normalize(vec3(-0.30 + uMouse.x * 0.35, 0.72, 0.62)))), 26.0);
+      col += vec3(0.80, 0.92, 0.98) * (lip * (0.10 + 0.52 * lit + 0.25 * uHover) + back * 0.12 * lit + spec * 0.55 + 0.10 * pow(1.0 - ndv, 4.0));
+      col = mix(col, uHaze, (1.0 - uDim) * 0.75);
+      gl_FragColor = vec4(col, 0.94 * uOpacity);
+    }`
+});
+
+/* ---- the face: one sheet of smoked, sandblasted glass.
+   What stands behind comes through smeared by the etched ripple (clearer where the acid ate the frost away); the picture is a print in the glass, like a
+   projection, torn open along the same etched map; the type floats on top. ---- */
+const faceMaterial = (photo, label, i) => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: true, vertexShader: VERT,
+  uniforms: {
+    tPhoto: { value: photo }, tLabel: { value: label }, tBg: { value: null }, tSoft: { value: null }, tGlass: { value: glassSurfaceTex }, uRes: { value: uRes },
+    uHalf: { value: new THREE.Vector2(CARD.w / 2 - CARD.bevel, CARD.h / 2 - CARD.bevel) }, uR: { value: CARD.r - CARD.bevel }, uWords: { value: CARD.words },
+    uSmoke: { value: GLASS.smoke }, uPrint: { value: GLASS.print }, uThrough: { value: GLASS.through }, uSmear: { value: GLASS.smear },
+    uOff: { value: new THREE.Vector2((i * 0.19 + 0.04) % 0.42, (i * 0.29 + 0.06) % 0.42) }, uFlip: { value: i % 2 ? -1 : 1 }, uOpen: { value: [0.9, 0.3, 1.5, 5.6, 0.6, 2.4, 5.9, 1.1, 0.2, 5.2][i % 10] },
+    uTime: { value: 0 }, uSide: { value: 0 }, uDim: { value: 1 }, uGlitch: { value: 0 }, uOpacity: { value: 1 }, uHover: { value: 0 }, uPhotoIn: { value: 0 }, uPhotoA: { value: 1024 / 628 },
+    uHaze: { value: HAZE }, uMouse: { value: new THREE.Vector2() }
+  },
+  fragmentShader: /* glsl */`
+    precision highp float; varying vec2 vUv; varying vec3 vN, vV, vViewN, vLocal;
+    uniform sampler2D tPhoto, tLabel, tBg, tSoft, tGlass; uniform vec2 uRes, uHalf, uOff, uMouse; uniform vec3 uHaze;
+    uniform float uR, uWords, uSmoke, uPrint, uThrough, uSmear, uFlip, uOpen, uTime, uSide, uDim, uGlitch, uOpacity, uHover, uPhotoIn, uPhotoA;
+    const vec3 LUM = vec3(0.299, 0.587, 0.114);
+    float box(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
+    vec2 cover(vec2 p, float wa){ if (wa > uPhotoA) p.y = (p.y - 0.5) * (uPhotoA / wa) + 0.5; else p.x = (p.x - 0.5) * (wa / uPhotoA) + 0.5; return 1.0 - abs(1.0 - abs(p)); }
+    vec3 bg(vec2 u){ return texture2D(tBg, clamp(u, 0.002, 0.998)).rgb; }
+    /* the words; off the middle, or while the ring turns, they are pulled into slices with a trace of colour */
+    vec4 words(vec2 u){
+      vec4 c = texture2D(tLabel, u);
+      if (uGlitch < 0.01) return c;
+      float s = uGlitch * (0.012 + 0.055 * smoothstep(0.35, 0.9, u.x)), g = mix(1.0, step(0.38, fract(u.x * 56.0 + uTime * 1.6)), smoothstep(0.1, 0.6, uGlitch));
+      float e = max(texture2D(tLabel, u - vec2(s, 0.0)).a * 0.62, max(texture2D(tLabel, u - vec2(s * 1.9, 0.0)).a * 0.40, texture2D(tLabel, u + vec2(s * 0.7, 0.0)).a * 0.30)) * g;
+      float r = texture2D(tLabel, u - vec2(s * 1.25 + 0.004, 0.0)).a * 0.50 * g, b = texture2D(tLabel, u - vec2(s * 1.25 - 0.004, 0.0)).a * 0.56 * g;
+      vec3 k = max(c.rgb * c.a * mix(1.0, g, smoothstep(0.4, 1.0, uGlitch) * smoothstep(0.4, 0.7, u.x)), vec3(max(e, r * 0.8), e, max(e, b)));
+      float a = clamp(max(c.a * mix(1.0, g, smoothstep(0.4, 1.0, uGlitch) * smoothstep(0.4, 0.7, u.x)), max(e, max(r, b) * 0.5)), 0.0, 1.0);
+      return vec4(k / max(a, 0.001), a);
+    }
+    void main(){
+      vec3 N = normalize(vN), V = normalize(vV), R = reflect(-V, N);
+      float ndv = clamp(abs(dot(N, V)), 0.0, 1.0), isBack = step(vLocal.z, 0.0);
+      vec2 p = vLocal.xy, np = p / uHalf, asp = vec2(uRes.y / uRes.x, 1.0), sUv = gl_FragCoord.xy / uRes;
+      float d = box(p, uHalf, uR), px = max(fwidth(d), 0.0012);
+
+      /* the acid-etched map: R = frost or clear, G,B = its ripple */
+      vec2 gUv = (uFlip > 0.0 ? vUv : 1.0 - vUv) * 0.54 + uOff;
+      vec4 g = texture2D(tGlass, gUv); vec2 gn = (g.gb - 0.5) * 2.0;
+      vec2 gs = (texture2D(tGlass, gUv * 1.9 + 0.13).gb - 0.5) * 2.0;
+      float clear = 1.0 - smoothstep(0.455, 0.485, g.r);
+
+      /* 1. what stands behind, through the sheet: short strokes along the ripple instead of an even blur, so it reads as painted light */
+      vec2 at = sUv - vViewN.xy * asp * 0.040, st = (gn * 0.65 + gs * 0.55) * asp * 0.030 * uSmear, sd = vec2(-st.y, st.x) * 0.42;
+      vec3 stroke = (bg(at + st) + bg(at + st * 1.7) + bg(at + st + sd) + bg(at + st - sd) + bg(at + st * 0.35)) * 0.2;
+      vec3 soft = texture2D(tSoft, clamp(at + st * 0.6, 0.002, 0.998)).rgb;
+      vec3 seen = mix(mix(stroke, soft, 0.42), stroke * 1.18, clear * 0.8);
+      seen = max(vec3(0.0), mix(vec3(dot(seen, LUM)), seen, 1.30)) * uThrough;
+
+      /* 2. the smoke in the glass, a little lighter toward the upper left where the room's light enters */
+      float air = smoothstep(1.7, -1.5, np.x * 0.8 - np.y);
+      vec3 smoke = mix(vec3(0.090, 0.160, 0.205), vec3(0.270, 0.375, 0.435), air * (0.55 + 0.45 * uSide));
+      vec3 glass = mix(seen, smoke, uSmoke) + smoke * 0.10 * (1.0 - clear);
+
+      /* 3. the print. It opens on one side of the card, torn along the etched map; the light behind comes through both */
+      vec2 u = (np * 0.5) / (1.06 + 0.03 * uHover) + 0.5 + uMouse * vec2(0.008, 0.006) + vViewN.xy * vec2(-0.022, -0.014) + gn * 0.0035;
+      float wa = uHalf.x / uHalf.y; vec2 puv = cover(u, wa);
+      vec3 sharp = vec3(texture2D(tPhoto, puv + vec2(0.0009, 0.0)).r, texture2D(tPhoto, puv).g, texture2D(tPhoto, puv - vec2(0.0009, 0.0)).b);
+      vec3 pic = mix(sharp, texture2D(tPhoto, puv + gn * 0.010, 3.0).rgb, 0.26 * (1.0 - clear) * (1.0 - 0.6 * uHover) + 0.30 * uSide);
+      vec2 g2 = mat2(0.86, 0.51, -0.51, 0.86) * gUv * 1.31 + 0.27;                       /* a second, turned reading of the map, so no tear runs straight */
+      float torn = g.r * 0.55 + texture2D(tGlass, g2).r * 0.45;
+      float open = dot(np, vec2(cos(uOpen), sin(uOpen)));                              /* −1 … 1 across the card, toward its open side */
+      float tear = smoothstep(0.66, 0.30, open * 0.62 + (torn - 0.47) * 3.0 - 0.02 - 0.22 * uHover);
+      float print = uPrint * mix(0.26, 1.0, tear) * (1.0 - 0.25 * uSide) * uPhotoIn * (1.0 - 0.45 * isBack);
+      vec3 lit_ = pic * print; vec3 through = glass * mix(1.0, 0.52, print);
+      vec3 col = 1.0 - (1.0 - lit_) * (1.0 - through);                                 /* light on light, as in a projection */
+      col = mix(col, col * vec3(0.93, 1.0, 1.045), 0.7);
+
+      /* the cut where the etching ends catches a little light */
+      float cut = fwidth(g.r) > 0.0 ? exp(-pow((g.r - 0.470) / 0.010, 2.0)) : 0.0;
+      col += vec3(0.75, 0.90, 0.97) * cut * 0.055 * max(0.2, dot(normalize(gn + 1e-4), vec2(-0.55, 0.83)));
+
+      /* 4. the sheet's own surface: one broad window light, sliding as the card turns; a brighter skin at grazing angles */
+      float s = vUv.x * 0.78 - vUv.y * 0.50 + R.x * 1.15 - uMouse.x * 0.06;
+      float sheen = smoothstep(-0.06, 0.16, s) * (1.0 - smoothstep(0.16, 0.62, s));
+      col += vec3(0.72, 0.86, 0.94) * sheen * (0.060 + 0.050 * uSide) * smoothstep(-0.2, 1.0, vUv.y);
+      col = mix(col, vec3(0.52, 0.64, 0.72), 0.5 * (0.03 + 0.97 * pow(1.0 - ndv, 5.0)));
+      col += vec3(0.90, 0.97, 1.0) * 0.12 * pow(max(0.0, dot(R, normalize(vec3(-0.32 + uMouse.x * 0.35, 0.68, 0.66)))), 40.0);
+
+      /* 5. the words, on a breath of shade */
+      vec2 wp = vec2(np.x * 0.5 + 0.5, p.y / uWords + 0.5);
+      float in_ = step(0.0, wp.y) * step(wp.y, 1.0) * (1.0 - isBack);
+      col *= 1.0 - 0.34 * exp(-dot(np * vec2(1.35, 2.3), np * vec2(1.35, 2.3))) * (1.0 - uSide) * (1.0 - isBack);
+      vec4 l = words(wp);
+      col = mix(col, l.rgb, clamp(l.a * in_ * (1.0 - 0.45 * uSide) * smoothstep(0.35, 0.8, uDim), 0.0, 1.0));
+
+      /* 6. the edge: the sheet rolls over in a soft light band, then one fine line */
+      vec2 q = abs(p) - uHalf + uR; vec2 dir = (max(q.x, q.y) < 0.0 ? (q.x > q.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0)) : normalize(max(q, vec2(1e-5)))) * sign(p);
+      float lit = 0.22 + 0.78 * smoothstep(-0.9, 0.9, dir.y * 0.82 - dir.x * 0.58);
+      float roll = smoothstep(-0.060, -0.004, d); roll *= roll;
+      col = mix(col, bg(sUv - dir * asp * 0.030 * roll) * 1.10 + 0.07, roll * 0.55);
+      col += vec3(0.78, 0.90, 0.97) * roll * (0.05 + 0.13 * lit);
+      float fine = exp(-pow((d + 0.7 * px) / (0.70 * px), 2.0));
+      col = mix(col, vec3(0.86, 0.95, 0.99), fine * (0.16 + 0.50 * lit + 0.25 * uHover));
+
+      col = mix(col, uHaze, (1.0 - uDim) * 0.62);
+      gl_FragColor = vec4(col, uOpacity);
+    }`
+});
+
+/* ---- a soft shade on the sea under the cards that face us ---- */
+const shadeGeo = new THREE.PlaneGeometry(CARD.w + 1.8, CARD.h + 1.8);
+const shadeMaterial = () => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, uniforms: { uAlpha: { value: 0 } },
+  vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: /* glsl */`
+    precision highp float; varying vec2 vP; uniform float uAlpha;
+    float box(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
+    void main(){ float a = 1.0 - smoothstep(-0.34, 0.80, box(vP, vec2(${(CARD.w / 2 - 0.16).toFixed(3)}, ${(CARD.h / 2 - 0.16).toFixed(3)}), ${CARD.r.toFixed(3)})); gl_FragColor = vec4(0.012, 0.045, 0.090, a * a * uAlpha); }`
+});
+
+const ring = new THREE.Group(); scene.add(ring);
+const cards = NEWS.map((n, i) => {
+  const c = { n, i, slot: i, vis: 0, show: true, ready: false, label: bakeLabel(n) };
+  c.photo = loader.load(n.img, t => { t.anisotropy = 8; c.face.uniforms.uPhotoA.value = t.image.width / t.image.height; c.ready = true; }, undefined, () => console.warn('圖片讀不到', n.img));
+  c.face = faceMaterial(c.photo, c.label, i); c.edge = edgeMaterial(c.photo);
+  c.mesh = new THREE.Mesh(slabGeo, [c.face, c.edge]); c.mesh.userData.card = c; c.mesh.visible = false;
+  c.shade = new THREE.Mesh(shadeGeo, shadeMaterial()); c.shade.position.set(0, -0.16, -0.14); c.mesh.add(c.shade);
+  ring.add(c.mesh);
+  return c;
+});
+
+/* ============================================================================
+   6. THE PAGE'S OWN PARTS (words, chapter bar, categories, article)
+   ============================================================================ */
+const $ = id => document.getElementById(id), mod = (a, n) => ((a % n) + n) % n;
+let list = cards.slice();                                              /* the news being shown, in order */
+let target = 0, middle = 0, pos = 0, speed = 0, active = 0, echo = 0, switching = false;
+const cyclic = () => list.length >= 6;                                 /* a short list has two ends instead of going round */
+const now = () => list[active];
+const cur = () => mod(Math.round(target), list.length);
+
+const rail = $('rail'), cap = document.createElement('div'); cap.className = 'cap';
+function buildBar() {
+  rail.textContent = '';
+  list.forEach((c, k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'dot'; b.style.top = (list.length > 1 ? k / (list.length - 1) * 100 : 50) + '%'; b.setAttribute('aria-label', `第 ${k + 1} 則：${c.n.title}`); b.innerHTML = '<b></b>'; b.onclick = () => go(k); rail.append(b); });
+  rail.append(cap);
+}
+let wordsTimer = 0;
+function words(first) {
+  const c = now(), k = active;
+  $('num').textContent = String(k + 1).padStart(2, '0');
+  document.querySelector('.bar .fg').style.strokeDashoffset = 100 - (k + 1) / list.length * 100;
+  cap.style.top = (list.length > 1 ? k / (list.length - 1) * 100 : 50) + '%'; cap.style.backgroundImage = `url("${c.n.img}")`;
+  $('prev').disabled = !cyclic() && k === 0; $('next').disabled = !cyclic() && k === list.length - 1;
+  const e = $('excerpt'); clearTimeout(wordsTimer);
+  if (first) { e.textContent = c.n.lead; return; }
+  e.classList.add('is-off'); wordsTimer = setTimeout(() => { e.textContent = c.n.lead; e.classList.remove('is-off'); }, 190);
+}
+function settle(first) { const k = cur(); if (k !== active || first) { active = k; words(first); } }
+function go(k) {
+  let step = mod(k, list.length) - cur();
+  if (cyclic()) { if (step > list.length / 2) step -= list.length; if (step < -list.length / 2) step += list.length; }
+  if (!step) return;
+  target = Math.round(target) + step; echo = 1; settle();
+}
+const move = s => { if (cyclic()) go(cur() + s); else go(Math.min(list.length - 1, Math.max(0, cur() + s))); };
+
+/* categories: the others sink away, the chosen ones close up */
+const count = { all: NEWS.length }; for (const n of NEWS) count[n.cat] = (count[n.cat] || 0) + 1;
+for (const [key, name] of [['all', '全部'], ...Object.entries(CATS)]) {
+  if (!count[key]) continue;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.setAttribute('aria-pressed', String(key === 'all'));
+  b.onclick = () => {
+    if (b.getAttribute('aria-pressed') === 'true' || switching) return;
+    for (const o of $('cats').children) o.setAttribute('aria-pressed', String(o === b));
+    b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    switching = true;
+    setTimeout(() => {
+      const keep = now().n;
+      list = cards.filter(c => key === 'all' || c.n.cat === key);
+      cards.forEach(c => { c.slot = list.indexOf(c); c.vis = 0; });
+      target = middle = pos = Math.max(0, list.findIndex(c => c.n === keep)); speed = 0; switching = false;
+      buildBar(); settle(true); words();
+    }, 340);
+  };
+  $('cats').append(b);
+}
+
+/* the article */
+const sheet = $('sheet'); let lastFocus = null;
+function openSheet() {
+  const n = now().n;
+  $('sPic').style.backgroundImage = `url("${n.img}")`; $('sMeta').textContent = `${n.date}  ·  ${CATS[n.cat] || ''}`; $('sTitle').textContent = n.title; $('sLead').textContent = n.lead; $('sBody').textContent = n.body;
+  $('sLink').hidden = !n.link; if (n.link) $('sLink').href = n.link;
+  lastFocus = document.activeElement; sheet.classList.add('is-open'); sheet.setAttribute('aria-hidden', 'false'); $('hud').inert = true; $('close').focus({ preventScroll: true });
+}
+function closeSheet() { if (!isOpen()) return; sheet.classList.remove('is-open'); sheet.setAttribute('aria-hidden', 'true'); $('hud').inert = false; lastFocus?.focus?.({ preventScroll: true }); }
+const isOpen = () => sheet.classList.contains('is-open');
+$('open').onclick = openSheet; $('close').onclick = closeSheet; sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+$('prev').onclick = () => move(-1); $('next').onclick = () => move(1);
+
+/* HOME: back to the page the visitor came from; on the live site the homepage is index5.html */
+{ const here = location.pathname.replace(/[^/]*$/, ''); let home = /github\.io$/.test(location.hostname) ? 'index5.html' : 'index.html';
+  let came = false; try { const r = new URL(document.referrer); if (r.origin === location.origin && r.pathname.replace(/[^/]*$/, '') === here && !/news\.html$/.test(r.pathname)) { home = r.pathname; came = history.length > 1; } } catch { }
+  /* came from the homepage: step back to the very view they left, instead of loading the whole page again */
+  $('home').addEventListener('click', e => { if (!came || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); history.back(); });
+  $('home').href = home; const brand = document.querySelector('.fi-brand'); if (brand) brand.href = home; }
+
+/* ============================================================================
+   7. WHEEL, DRAG, KEYS
+   ============================================================================ */
+const mouse = { x: 0, y: 0, sx: 0, sy: 0 }, ndc = new THREE.Vector2(9, 9), ray = new THREE.Raycaster();
+let hovered = null, lastInput = performance.now(), wheelAt = 0, wheelSum = 0;
+const wake = () => { lastInput = performance.now(); };
+addEventListener('wheel', e => {
+  if (isOpen()) return; e.preventDefault(); wake();
+  const t = performance.now(), d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+  if (t - wheelAt < 420) return;                                       /* one card per notch or swipe */
+  wheelSum = Math.sign(d) === Math.sign(wheelSum) ? wheelSum + d : d;
+  if (Math.abs(wheelSum) < 18) return;
+  wheelAt = t; wheelSum = 0; move(d > 0 ? 1 : -1);
+}, { passive: false });
+let drag = null;
+canvas.addEventListener('pointerdown', e => { wake(); drag = { x: e.clientX, from: target, t: performance.now(), moved: false, last: e.clientX, v: 0 }; try { canvas.setPointerCapture(e.pointerId); } catch { } });
+addEventListener('pointermove', e => {
+  wake(); mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = 1 - e.clientY / innerHeight * 2; ndc.set(mouse.x, mouse.y);
+  if (!drag) return;
+  const dx = e.clientX - drag.x, t = performance.now(); if (Math.abs(dx) > 8) drag.moved = true;
+  drag.v = drag.v * 0.6 + (e.clientX - drag.last) / Math.max(1, t - drag.t) * 0.4; drag.last = e.clientX; drag.t = t;
+  if (drag.moved) { let v = drag.from - dx / Math.min(620, innerWidth * 0.62); if (!cyclic()) v = Math.min(list.length - 0.75, Math.max(-0.25, v)); target = v; settle(); }
+});
+const drop = e => {
+  if (!drag) return; const g = drag; drag = null; wake();
+  if (g.moved) { let v = target - g.v * 0.42; v = Math.round(Math.min(Math.round(g.from) + 1.4, Math.max(Math.round(g.from) - 1.4, v)) + 0); if (Math.abs(target - g.from) > 1.4) v = Math.round(target); if (!cyclic()) v = Math.min(list.length - 1, Math.max(0, v)); target = v; settle(); return; }
+  if (e.type !== 'pointerup') return;
+  const c = pick(); if (!c) return; if (c === now()) openSheet(); else go(c.slot);
+};
+addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+document.documentElement.addEventListener('pointerleave', () => { ndc.set(9, 9); mouse.x = mouse.y = 0; });
+addEventListener('keydown', e => {
+  wake();
+  if (e.key === 'Escape') return closeSheet();
+  if (isOpen()) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); move(1); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+});
+function pick() { ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(list.filter(c => c.mesh.visible && c.face.uniforms.uOpacity.value > 0.4).map(c => c.mesh), false); return h.length ? h[0].object.userData.card : null; }
+
+/* ============================================================================
+   8. FIT: the front card fills the room between the title and the buttons, on every window
+   ============================================================================ */
+let camZ = 8;
+function fit() {
+  const W = innerWidth, H = innerHeight, top = $('head').offsetTop + $('head').offsetHeight + (PHONE ? 18 : Math.max(16, H * 0.026)), foot = H - $('foot').offsetHeight - parseFloat(getComputedStyle($('foot')).bottom) - (PHONE ? 18 : Math.max(16, H * 0.026));
+  const h = Math.max(150, Math.min(foot - top, W * (PHONE ? 0.80 : UPRIGHT ? 0.62 : 0.42) * CARD.h / CARD.w));        /* the card's height in pixels */
+  const unit = h / (CARD.h * LAYOUT.scale), dist = H / unit / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+  camZ = dist; beads.material.uniforms.uTop.value = 1 - top / H * 2; beads.material.uniforms.uFoot.value = 1 - foot / H * 2; camera.aspect = W / H; camera.setViewOffset(W, H, 0, H / 2 - (top + foot) / 2, W, H); camera.updateProjectionMatrix();
+  const px = h / CARD.h; if (Math.abs(px - pxPerUnit) > 1) { pxPerUnit = px; cards.forEach(c => bakeLabel(c.n, c.label)); }
+}
+addEventListener('resize', () => {
+  const W = innerWidth, H = innerHeight; renderer.setSize(W, H); uRes.set(W * DPR, H * DPR); seaU.uView.value = W / H;
+  for (const L of [A, B]) { L.sharp.setSize(Math.max(64, W * 0.9 | 0), Math.max(64, H * 0.9 | 0)); L.tmp.setSize(Math.max(64, W * 0.3 | 0), Math.max(64, H * 0.3 | 0)); L.soft.setSize(Math.max(64, W * 0.3 | 0), Math.max(64, H * 0.3 | 0)); }
+  fit(); wake();
+});
+/* the words are drawn again once the web fonts are here */
+const glyphs = NEWS.map(n => n.title + CATS[n.cat]).join('');
+Promise.all([document.fonts.load('500 40px "Noto Sans TC"', glyphs), document.fonts.load('500 40px "DM Sans"', 'Aa0'), document.fonts.load('400 20px "RU Mono"', '2026.')]).then(() => { cards.forEach(c => bakeLabel(c.n, c.label)); fit(); wake(); }).catch(() => { });
+
+/* ============================================================================
+   9. EVERY FRAME
+   ============================================================================ */
+const start = new URLSearchParams(location.search).get('card'); if (start) { target = middle = pos = mod((parseInt(start, 10) || 1) - 1, list.length); }
+buildBar(); settle(true); fit();
+const S = THREE.MathUtils.smoothstep, clock = new THREE.Clock(); let T = 0, frame = 0, began = 0;
+function draw() {
+  requestAnimationFrame(draw);
+  const dtRaw = clock.getDelta(), t0 = performance.now(); frame++;
+  /* at rest the picture only drifts: every second frame is enough; under an open article it stands still */
+  const still = !drag && Math.abs(target - pos) < 0.0006 && t0 - lastInput > 1600 && began && T > 4 && !switching;
+  if (still && (frame & 1 || isOpen())) { draw.owe = Math.min(0.1, (draw.owe || 0) + dtRaw); return; }
+  const dt = Math.min(0.05, dtRaw + (draw.owe || 0)); draw.owe = 0; T += dt;
+  if (!began && (seaReady && cards.slice(0, 3).every(c => c.ready) || t0 > 5000)) { began = T; document.body.classList.add('is-in'); }
+
+  /* two soft steps in a row: the ring starts gently and stops gently */
+  const prev = pos; middle += (target - middle) * (1 - Math.exp(-dt * (drag ? 22 : 9.5))); pos += (middle - pos) * (1 - Math.exp(-dt * (drag ? 22 : 9.5)));
+  speed = (pos - prev) / Math.max(0.001, dt); echo = Math.max(0, echo - dt * 1.5);
+  const ghost = Math.min(1, Math.max(Math.sin(echo * Math.PI) * 0.6, Math.min(0.8, Math.abs(speed) * 0.26)));
+  const k = 1 - Math.exp(-dt * 5.2); mouse.sx += (mouse.x - mouse.sx) * k; mouse.sy += (mouse.y - mouse.sy) * k;
+
+  camera.position.set(mouse.sx * 0.30, 0.02 + mouse.sy * 0.14, camZ + 1.4); camera.position.z = LAYOUT_Z + camZ; camera.lookAt(0, 0, LAYOUT_Z - 1.8);
+  hovered = drag || isOpen() ? null : pick(); canvas.style.cursor = drag?.moved ? 'grabbing' : hovered ? 'pointer' : 'grab';
+  const bu = beads.material.uniforms; bu.uTime.value = T; bu.uTurn.value = pos; bu.uOn.value = Math.min(1, began ? (T - began) / 1.8 : 0); beads.position.set(-mouse.sx * 0.14, -mouse.sy * 0.08, 0);
+  seaU.uTime.value = T; seaU.uScroll.value = pos; seaU.uMouse.value.set(mouse.sx, mouse.sy); if (seaReady) seaU.uOn.value = Math.min(1, seaU.uOn.value + dt * 1.6);
+
+  const N = Math.max(list.length, LAYOUT.slots), order = [];
+  for (const c of cards) {
+    const inList = c.slot >= 0 && !switching;
+    const wait = began ? T - began - 0.12 - Math.min(4, Math.abs(c.slot - Math.round(pos))) * 0.09 : -1;
+    c.vis += ((inList && wait > 0 ? 1 : 0) - c.vis) * (1 - Math.exp(-dt * (inList ? 3.6 : 11)));
+    let d = c.slot - pos; if (cyclic()) { d = mod(d + list.length / 2, list.length) - list.length / 2; }
+    const ad = Math.abs(d);
+    c.mesh.visible = c.slot >= 0 && c.vis > 0.01 && ad < 3.6; if (!c.mesh.visible) continue;
+    const th = d * (Math.PI * 2 / N), tv = th + LAYOUT.squeeze * Math.sin(th), near = Math.max(0, 1 - ad), up = 1 - c.vis;
+    c.mesh.position.set(LAYOUT.rx * Math.sin(tv) * (1 + 0.16 * S(ad, 1.0, 2.0)), -LAYOUT.tilt * Math.sin(th) + LAYOUT.lift * (1 - Math.cos(th)) + Math.sin(T * 0.8 + c.i * 1.7) * 0.016 - up * up * 0.55, LAYOUT.rz * Math.cos(tv) - LAYOUT.rz + LAYOUT_Z - 1.9 * S(ad, 1.0, 2.0));
+    c.mesh.rotation.set(0.024 * Math.cos(th) - 0.022 - mouse.sy * 0.055 * (0.2 + 0.8 * near), tv * LAYOUT.turn + LAYOUT.yaw * near + mouse.sx * 0.095 * (0.2 + 0.8 * near), LAYOUT.roll);
+    c.mesh.scale.setScalar(LAYOUT.scale - 0.06 * Math.min(2.6, ad));
+    const side = S(ad, 0.24, 0.92), dim = 1 - 0.62 * S(ad, 1.2, 2.8), op = (1 - 0.55 * S(ad, 1.5, 2.6) - 0.45 * S(ad, 2.6, 3.5)) * Math.min(1, c.vis * 1.15);
+    const f = c.face.uniforms, g = c.edge.uniforms;
+    f.uTime.value = T; f.uSide.value = side; f.uDim.value = g.uDim.value = dim; f.uOpacity.value = g.uOpacity.value = op; f.uGlitch.value = Math.max(ghost * (1 - S(ad, 0.65, 1.65)), S(ad, 0.10, 0.95) * 0.55);
+    f.uHover.value += ((hovered === c ? 1 : 0) - f.uHover.value) * (1 - Math.exp(-dt * 8)); g.uHover.value = f.uHover.value;
+    f.uPhotoIn.value = Math.min(1, f.uPhotoIn.value + (c.ready ? dt * 2.2 : 0)); g.uPhotoIn.value = f.uPhotoIn.value; f.uMouse.value.set(mouse.sx, mouse.sy); g.uMouse.value.copy(f.uMouse.value);
+    c.shade.material.uniforms.uAlpha.value = 0.46 * (1 - S(ad, 0.9, 1.8)) * op; c.shade.visible = ad < 1.8;
+    order.push({ c, z: c.mesh.position.z });
+  }
+  order.sort((a, b) => a.z - b.z);
+  const front = order.slice(-3);
+  order.forEach(({ c }, i) => { const L = i >= order.length - 3 ? B : A; c.mesh.renderOrder = 2 + i * 2; c.shade.renderOrder = 1 + i * 2; for (const m of [c.face, c.edge]) { m.uniforms.tBg.value = L.sharp.texture; m.uniforms.tSoft.value = L.soft.texture; } });
+
+  /* the sea alone → the sea with the rear cards → the screen: the three front cards bend what is really behind them */
+  bu.uGain.value = 2.9; ring.visible = false; renderer.setRenderTarget(A.sharp); renderer.render(scene, camera); frost(A);
+  ring.visible = true; for (const { c } of front) c.mesh.visible = false; renderer.setRenderTarget(B.sharp); renderer.render(scene, camera); frost(B);
+  bu.uGain.value = 1; for (const { c } of front) c.mesh.visible = true; renderer.setRenderTarget(null); renderer.render(scene, camera);
+}
+/* give the graphics memory back at once when the visitor leaves (the homepage needs it) */
+addEventListener('pagehide', e => { if (!e.persisted) { renderer.dispose(); renderer.forceContextLoss(); } });
+window.__NEWS__ = { beads, go, get state() { return { active, pos, n: list.length }; }, fit, cards, LAYOUT, GLASS };
+draw();
+</script>
+</body>
+</html>

@@ -33,7 +33,7 @@
       zh: "最新消息",
       body: "分享公司動態、產業觀察與公益實踐，持續了解恒灝的思考與行動。",
       btn: "查看最新消息",
-      href: "#news",
+      href: "../../news.html", // 12-23 「連過去」: the glass-card news page beside index.html (the page's <base> is this version's folder)
     };
 
   // where the globe sits while the news is open: centred, behind the words

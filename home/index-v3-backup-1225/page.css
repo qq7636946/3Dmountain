@@ -1,0 +1,12 @@
+/* index-v3: what only the joined page needs */
+#fiWorld { z-index: 15 !important; } #news-earth { z-index: 17 !important; } .rise-why-veil { z-index: 14 !important; }
+/* the later part is on stage: nothing of the front is painted (its loop is asleep too) */
+html[data-flow2-after="in"] :is(#land, #under, .cm-veil, .cm-shade, .cm-marks, .cm-titles, .cm-card, .cm-go, .cm-tune, .cm-panel, .cm-hint) { visibility: hidden !important; }
+html[data-flow2-after="in"] .cm-go .btn { visibility: hidden !important; }
+/* the footer has the whole width, as on the homepage */
+.cm-bar, .cm-sound { transition: opacity .6s cubic-bezier(.22, .61, .36, 1), visibility 0s; }
+html[data-v3-foot] :is(.cm-bar, .cm-sound) { opacity: 0; visibility: hidden; transition: opacity .35s linear, visibility 0s linear .35s; }
+/* while the water opens or closes the hand still moves the front */
+html:not([data-flow2-after="in"]) :is(#fiWorld, #fiWorld *, #news-earth, #news-earth *) { pointer-events: none !important; }
+/* some front elements switch themselves to visible inside these containers: the containers are not laid out or painted at all while the later part is on */
+html[data-flow2-after="in"] :is(.cm-titles, .cm-marks, .cm-card, .cm-panel, .cm-go, .cm-tune, .cm-hint) { content-visibility: hidden !important; pointer-events: none !important; }

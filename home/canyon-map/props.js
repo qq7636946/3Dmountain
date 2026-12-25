@@ -1,0 +1,48 @@
+/* 峽谷新樣式：樹、山頂小雲、空氣裡的微粒（2026-12-24）
+   樹只在中、近景出現（俯視時收起來，地面顏色已經有林地的深綠）；一塊一塊畫，看不到的不畫。 */
+import * as THREE from "three";
+const GLSL3 = THREE.GLSL3, HALF = 128;
+
+export function createProps({ land, tier, mask, COMMON, LIGHT, FOGU, LU }) {
+  const { scene, heightAt, U, landU } = land, COUNT = tier === "low" ? 6000 : tier === "mid" ? 16000 : 30000, SIDES = tier === "low" ? 4 : 5;
+  let seed = 90210; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  /* ---------- 樹：兩層的小圓錐 ---------- */
+  const pos = [], nor = [], idx = [], cone = (y0, y1, r) => { const b = pos.length / 3; for (let i = 0; i < SIDES; i++) { const a = i / SIDES * Math.PI * 2; pos.push(Math.cos(a) * r, y0, Math.sin(a) * r); nor.push(Math.cos(a) * .86, .5, Math.sin(a) * .86); } pos.push(0, y1, 0); nor.push(0, 1, 0); for (let i = 0; i < SIDES; i++) idx.push(b + (i + 1) % SIDES, b + i, b + SIDES); };
+  cone(.06, .68, .27); cone(.42, 1, .19);
+  const P = new THREE.Float32BufferAttribute(pos, 3), N = new THREE.Float32BufferAttribute(nor, 3), I = new THREE.BufferAttribute(new Uint16Array(idx), 1), CELLS = 16, S = 256 / CELLS, list = Array.from({ length: CELLS * CELLS }, () => []);
+  const c = document.createElement("canvas"); c.width = c.height = 1024; const x2 = c.getContext("2d", { willReadFrequently: true }); x2.drawImage(mask, 0, 0); const px = x2.getImageData(0, 0, 1024, 1024).data, mk = (x, z, k) => px[((Math.min(1023, Math.max(0, (z + HALF) * 4 | 0)) << 10) + Math.min(1023, Math.max(0, (x + HALF) * 4 | 0))) * 4 + k] / 255;
+  let made = 0; for (let tries = 0; tries < COUNT * 9 && made < COUNT; tries++) { const x = (rnd() - .5) * 254, z = (rnd() - .5) * 254, f = mk(x, z, 1), r = mk(x, z, 0); if (r > .5) continue; const thick = f * f * (3 - 2 * f); if (rnd() > thick * .95 + .012) continue; const y = heightAt(x, z); if (y < .16 || y > 8.5) continue; const s = (.34 + .42 * rnd() * rnd() + .22 * thick * rnd()) * (1 - .35 * r); list[Math.min(CELLS - 1, (z + HALF) / S | 0) * CELLS + Math.min(CELLS - 1, (x + HALF) / S | 0)].push(x, y, z, s, rnd()); made++; }
+  const TREE_VS = COMMON + LIGHT_SAFE(LIGHT, FOGU) + `in vec3 position, normal; in vec4 aI; in float aR; uniform mat4 projectionMatrix, viewMatrix; uniform sampler2D colT, shT; uniform float uGreen, uSat, uGrow; out vec3 vC; out float vA; out float vD;
+void main(){ float a=aR*6.2832, c=cos(a), s=sin(a); vec3 base=vec3(aI.x,aI.y*uRelief,aI.z); float d=distance(uCam,base), g=uGrow*(1.-smoothstep(78.,104.,d+aR*14.)); vec3 q=position*vec3(.82+.5*fract(aR*7.3),1.,.82+.5*fract(aR*7.3)); q=vec3(q.x*c-q.z*s,q.y,q.x*s+q.z*c)*aI.w*g; vec3 n=vec3(normal.x*c-normal.z*s,normal.y,normal.x*s+normal.z*c); vec3 p=base+q-vec3(0.,.03,0.);
+ vec2 u=iuv(base.xz); vec3 alb=textureLod(colT,u,1.5).rgb, sh=textureLod(shT,u,1.).rgb; float l=dot(alb,vec3(.3,.59,.11)); alb=mix(vec3(.034,.058,.028),vec3(.095,.115,.042),fract(aR*13.7))*(.75+.6*fract(aR*3.1))*mix(1.,l*11.,.35); l=dot(alb,vec3(.3,.59,.11)); alb=mix(vec3(l),alb,uSat); alb=mix(alb,vec3(l)*vec3(.50,.86,1.02)+alb*vec3(.2,.26,.34),uBlue*.62)*uGreen;
+ float pool=poolAt(base.xz), nd=max(dot(n,uSunDir)*.72+.28,0.), k=mix(sh.r,sh.g,uDay), top=position.y; vec3 sun=mix(uSunCool,uSunWarm,pool)*mix(1.-uPool*.86,1.18,pool)*uSun; vec3 amb=mix(uSkyLow*.20,uSkyUp*.62,n.y*.5+.5)*mix(1.-uPool*.46,1.,pool)*(.35+.65*top);
+ vC=alb*(sun*nd*k*3.1*(.42+.58*top)+amb); float h; vC=hazeOn(vC,p,h); vD=d; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;
+  const TREE_FS = `precision highp float; in vec3 vC; in float vD; out vec4 C; void main(){ C=vec4(vC,vD); }`;
+  const treeU = { ...LU, uGreen: U.uGreen, uSat: U.uSat, colT: landU.colT, shT: landU.shT, uGrow: { value: 1 } }, treeM = new THREE.RawShaderMaterial({ glslVersion: GLSL3, vertexShader: TREE_VS, fragmentShader: TREE_FS, uniforms: treeU, side: THREE.DoubleSide }), trees = new THREE.Group(); trees.name = "trees";
+  list.forEach((a, k) => { const n = a.length / 5; if (!n) return; const g = new THREE.InstancedBufferGeometry(), i4 = new Float32Array(n * 4), r = new Float32Array(n); let hy = 0; for (let i = 0; i < n; i++) { i4.set([a[i * 5], a[i * 5 + 1], a[i * 5 + 2], a[i * 5 + 3]], i * 4); r[i] = a[i * 5 + 4]; hy = Math.max(hy, a[i * 5 + 1]); }
+    g.setAttribute("position", P); g.setAttribute("normal", N); g.setIndex(I); g.setAttribute("aI", new THREE.InstancedBufferAttribute(i4, 4)); g.setAttribute("aR", new THREE.InstancedBufferAttribute(r, 1)); g.instanceCount = n; const cx = (k % CELLS + .5) * S - HALF, cz = ((k / CELLS | 0) + .5) * S - HALF; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, hy / 2, cz), Math.hypot(S * .71, hy / 2 + 1)); const m = new THREE.Mesh(g, treeM); m.userData = { cx, cz, n }; trees.add(m); });
+  scene.add(trees);
+
+  /* ---------- 山頂小雲：少、薄、慢慢飄 ---------- */
+  const peaks = []; for (let z = -92; z <= 118; z += 3) for (let x = -124; x <= 124; x += 3) { const h = heightAt(x, z); if (h > 8.2) peaks.push([h + rnd() * 2.5, x, z]); } peaks.sort((a, b) => b[0] - a[0]);
+  const puffs = []; for (const [, x, z] of peaks) { if (puffs.length >= 26) break; if (puffs.every(p => Math.hypot(p[0] - x, p[2] - z) > 11)) puffs.push([x + (rnd() - .5) * 5, heightAt(x, z) * (.72 + rnd() * .22), z + (rnd() - .5) * 5, 3.2 + rnd() * 3.6, rnd()]); }
+  const cg = new THREE.InstancedBufferGeometry(); cg.setAttribute("position", new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); cg.setIndex([0, 1, 2, 0, 2, 3]); cg.setAttribute("aI", new THREE.InstancedBufferAttribute(new Float32Array(puffs.flatMap(p => p.slice(0, 4))), 4)); cg.setAttribute("aR", new THREE.InstancedBufferAttribute(new Float32Array(puffs.map(p => p[4])), 1)); cg.instanceCount = puffs.length;
+  const cloudU = { ...LU, uCloud: { value: .5 } }, clouds = new THREE.Mesh(cg, new THREE.RawShaderMaterial({ glslVersion: GLSL3, uniforms: cloudU, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    vertexShader: COMMON + LIGHT_SAFE(LIGHT, FOGU) + `in vec3 position; in vec4 aI; in float aR; uniform mat4 projectionMatrix, viewMatrix; out vec2 vU; out float vR, vK, vP; out vec3 vW; void main(){ vU=position.xy; vR=aR; float t=uTime*.006+aR*7.; vec3 c=vec3(aI.x+sin(t)*3.2,aI.y*uRelief+.3,aI.z+cos(t*.7)*2.2); vec3 r=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]), u=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]); vec3 p=c+(r*position.x*1.5+u*position.y*.72)*aI.w; float d=distance(uCam,c); vK=smoothstep(9.,24.,d)*(.72+.28*sin(uTime*.05+aR*40.)); vP=poolAt(c.xz); vW=c; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
+    fragmentShader: COMMON + FOGU + LIGHT + `in vec2 vU; in float vR,vK,vP; in vec3 vW; out vec4 C; uniform float uCloud; float den(vec2 p){ float r=length(p*vec2(.92,1.2)); float n=fb(p*1.7+vR*31.+vec2(uTime*.012,0.))*.7+fb(p*4.3+vR*17.)*.3; return smoothstep(.0,.62,n*1.55-r*.98-.06); } void main(){ float a=den(vU); a*=smoothstep(1.,.72,max(abs(vU.x),abs(vU.y))); if(a<.01) discard; float b=den(vU+vec2(-.16,.22)); vec3 sun=mix(uSunCool,uSunWarm,vP)*mix(1.-uPool*.75,1.,vP)*uSun; vec3 c=uSkyUp*.62+sun*(1.05-.72*b); float h; c=hazeOn(c,vW,h); a*=uCloud*vK*.62; C=vec4(c*a,a); }` }));
+  clouds.frustumCulled = false; clouds.renderOrder = 3; clouds.name = "clouds"; scene.add(clouds);
+
+  /* ---------- 微粒：鏡頭前方一箱子，循環使用 ---------- */
+  const DN = tier === "low" ? 40 : 110, dp = new Float32Array(DN * 3); for (let i = 0; i < DN * 3; i++) dp[i] = rnd(); const dg = new THREE.BufferGeometry(); dg.setAttribute("position", new THREE.BufferAttribute(dp, 3));
+  const dustU = { uCam: U.uCam, uTime: U.uTime, uSunWarm: U.uSunWarm, uDust: { value: .3 }, uPx: { value: 860 }, uBox: { value: 26 }, uFwd: { value: new THREE.Vector3(0, 0, -1) } };
+  const dust = new THREE.Points(dg, new THREE.RawShaderMaterial({ glslVersion: GLSL3, uniforms: dustU, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    vertexShader: `precision highp float; in vec3 position; uniform mat4 projectionMatrix, viewMatrix; uniform vec3 uCam, uFwd; uniform float uTime, uPx, uBox; out float vA; void main(){ vec3 c=uCam+uFwd*uBox*.62; vec3 p=position*uBox+vec3(sin(uTime*.05+position.y*40.)*.8,uTime*.05,cos(uTime*.04+position.x*40.)*.8); p=mod(p-c+uBox*.5,uBox)-uBox*.5+c; vec4 v=viewMatrix*vec4(p,1.); float d=-v.z; vA=smoothstep(.6,2.5,d)*(1.-smoothstep(uBox*.6,uBox*1.05,d))*(.35+.65*fract(position.x*91.)); gl_Position=projectionMatrix*v; gl_PointSize=clamp((.010+.022*fract(position.z*57.))*uPx/max(d,.5),1.,16.); }`,
+    fragmentShader: `precision highp float; in float vA; out vec4 C; uniform vec3 uSunWarm; uniform float uDust; void main(){ float r=length(gl_PointCoord-.5)*2.; C=vec4(uSunWarm*vA*uDust*.55*smoothstep(1.,.25,r),1.); }` })); dust.frustumCulled = false; dust.renderOrder = 5; dust.name = "dust"; scene.add(dust);
+
+  const f = new THREE.Vector3();
+  return { trees, clouds, dust, treeU, count: made,
+    update(cam, v, h) { const p = cam.position; let shown = 0; treeU.uGrow.value = 1; for (const m of trees.children) { const d = Math.hypot(p.x - m.userData.cx, p.y, p.z - m.userData.cz); m.visible = d < 116; if (m.visible) shown++; } trees.visible = shown > 0; cloudU.uCloud.value = v.cloud; clouds.visible = v.cloud > .01; dustU.uDust.value = v.dust; dust.visible = v.dust > .01; dustU.uPx.value = h; dustU.uBox.value = Math.min(60, 18 + p.y * .5); cam.getWorldDirection(f); dustU.uFwd.value.copy(f); } };
+}
+/* 頂點著色器裡也用得到光（順序：先霧的變數、再光） */
+const LIGHT_SAFE = (L, F) => F + L;

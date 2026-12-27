@@ -164,19 +164,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1d3446; ove
 }
 #story .why-drop-cv.is-on { visibility: visible; }
 
-/* V5 · 四河總覽標題上下置中（含對應中央柔和壓暗襯底） */
+/* V5 · 四河總覽標題放在畫面下方（12-27，原本上下置中）：位置和壓暗襯底用 ui.css 的，這裡只留字的影子 */
 @media (min-width: 761px) and (min-height: 481px) {
-  #ui .cm-title[data-id="rivers"] {
-    position: fixed; left: 0; right: 0; top: 50%; transform: translateY(-50%);
-    text-shadow: 0 2px 24px rgba(8, 28, 48, .52);
-  }
-  #shade i + i {
-    position: fixed; inset: 0; height: 100%;
-    background: radial-gradient(52vw 26vh at 50% 50%,
-      rgb(16 40 64 / 0.560) 0%, rgb(16 40 64 / 0.520) 18%,
-      rgb(16 40 64 / 0.390) 38%, rgb(16 40 64 / 0.220) 58%,
-      rgb(16 40 64 / 0.080) 78%, rgb(16 40 64 / 0.000) 100%);
-  }
+  #ui .cm-title[data-id="rivers"] { text-shadow: 0 2px 24px rgba(8, 28, 48, .52); }
 }
 
 #ui .cm-card.rc {
@@ -398,7 +388,7 @@ if(h.getAttribute("data-page-turn")==="home"&&i.animate)i.animate({opacity:[1,0]
 <link rel="modulepreload" href="index-v4/ui/data.js">
 <link rel="modulepreload" href="index-v4/ui/why.js">
 <link rel="modulepreload" href="index-v4/end/water-edge.js">
-<link rel="modulepreload" href="index-v4/start/under.js">
+<link rel="modulepreload" href="index-v5-live-card/under.js">
 <link rel="modulepreload" href="index-v4/start/fullscreen.js">
 <link rel="modulepreload" href="index-v4/start/pulse.js" media="(pointer: fine), (min-width: 760px) and (min-height: 760px)">
 <link rel="modulepreload" href="index-v4/start/breath.js" media="(pointer: coarse) and (max-width: 759.9px), (pointer: coarse) and (max-height: 759.9px)">
@@ -410,7 +400,7 @@ if(h.getAttribute("data-page-turn")==="home"&&i.animate)i.animate({opacity:[1,0]
 <link rel="modulepreload" href="versions/rise-smooth-20261215/prototypes/rise/rise-bubble-logo.js?v=18-centre-w11" media="(pointer: fine), (min-width: 760px) and (min-height: 760px)">
 <link rel="modulepreload" href="versions/rise-smooth-20261215/prototypes/bubble-hero/bubble-logo.js?v=rise-water-9-yaw" media="(pointer: fine), (min-width: 760px) and (min-height: 760px)">
 <link rel="modulepreload" href="versions/rise-smooth-20261215/prototypes/drop-gorge/lens-splash.js">
-<link rel="modulepreload" href="versions/rise-smooth-20261215/prototypes/home/phone-logo.js?v=cm1" media="(pointer: coarse) and (max-width: 759.9px), (pointer: coarse) and (max-height: 759.9px)">
+<link rel="modulepreload" href="index-v5-live-card/glass-ring.js" media="(pointer: coarse) and (max-width: 759.9px), (pointer: coarse) and (max-height: 759.9px)">
 <link rel="modulepreload" href="versions/rise-smooth-20261215/vendor/three@0.170.0/examples/jsm/loaders/SVGLoader.js" media="(pointer: fine), (min-width: 760px) and (min-height: 760px)">
 <link rel="modulepreload" href="versions/rise-smooth-20261215/vendor/three@0.170.0/examples/jsm/math/MeshSurfaceSampler.js" media="(pointer: fine), (min-width: 760px) and (min-height: 760px)">
 <link rel="modulepreload" href="versions/rise-smooth-20261215/vendor/three@0.170.0/examples/jsm/loaders/GLTFLoader.js" media="(pointer: fine), (min-width: 760px) and (min-height: 760px)">
@@ -2742,7 +2732,7 @@ async function start() {
   const feed = x => strips(renderer, x, S.ready ? calm : frame);
   const ctx = { renderer, scene, camera: cam, tier, phone, still, base, calm, feed, coast: COAST }, back = performance.getEntriesByType?.("navigation")[0]?.type === "back_forward" && history.state?.v4 || null, direct = !!back;
   addEventListener("pagehide", () => { try { const v = S.ready && S.rise === 1 && { p: +S.p.toFixed(4), part: S.later ? S.part : null, y: end?.E.y | 0 }; history.replaceState({ ...history.state, v4: v || null }, ""); } catch { } });   /* 離開前記下走到哪裡 */
-  resize(); const wade = direct ? null : import("./index-v4/start/under.js").then(m => m.createUnder({ tier, phone, calm: () => calm(), copy: ui?.title, dropAt: o => { try { return drop?.at ? drop.at(o, under, wide) : 0; } catch { return 0; } } })).catch(e => (console.warn("水下沒有載入，直接從河面開始：", e), null));
+  resize(); const wade = direct ? null : import("./index-v5-live-card/under.js").then(m => m.createUnder({ tier, phone, calm: () => calm(), copy: ui?.title, dropAt: o => { try { return drop?.at ? drop.at(o, under, wide) : 0; } catch { return 0; } } })).catch(e => (console.warn("水下沒有載入，直接從河面開始：", e), null));
   /* 地景和結尾模組與水下場景並行下載。 */
   const LIST = [createWorld,createSky,createMirror,createSea,createRiver,createDrop,createGulls,createGrass].map(make => [make,make.name]);
   const codes = LIST.map(([make]) => Promise.resolve(make)), endCode = load("./end/end.js", "createEnd");

@@ -1,0 +1,68 @@
+/* 四條河的照片版（2026-12-26，網址加 ?card=photo）：左邊一張大玻璃卡，上面是照片；河面上的圖示換成圓照片。
+   照片像一條底片：下一張從右邊推進來、上一張從左邊，裡外速度不同，所以有一點景深。全部只動 transform 和 opacity。 */
+
+/* ---------- 河面上的圓照片 ---------- */
+.is-photo .cm-mark { --r: clamp(36px, 2.6vw, 56px); width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1); }
+.is-photo .cm-mark .cm-disc { inset: 0; background: #2d5674; box-shadow: 0 16px 34px -12px rgb(4 16 30 / .78); transform: scale(.72); transition: opacity .3s linear, transform .5s var(--soft); }
+.is-photo .cm-mark.is-on .cm-disc { transform: none; transition: opacity .9s var(--soft) var(--d, 0s), transform 1.2s var(--gl-out) var(--d, 0s); }
+.is-photo .cm-mark .cm-disc::before { inset: 0; border: 0; opacity: 1; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .94), inset 0 0 0 2.5px rgb(16 40 62 / .16); z-index: 2; transition: none; } .is-photo .cm-mark .cm-disc::after { content: none; }
+.cm-pic { position: absolute; inset: 0; } .cm-pic img { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .6s linear; } .cm-pic img.is-in { opacity: 1; }
+#ui .is-photo .cm-disc svg { position: absolute; inset: calc(var(--r) * -.3); width: calc(var(--r) * 2.6); height: calc(var(--r) * 2.6); transform: rotate(-90deg); fill: none; z-index: 3; } .is-photo .cm-disc .bg { stroke: none; } .is-photo .cm-disc .fg { stroke: var(--acc); stroke-width: 1.6; stroke-dasharray: 100; stroke-dashoffset: 100; stroke-linecap: round; opacity: 0; transition: stroke-dashoffset .5s var(--soft), opacity .3s linear; }
+/* 正在看的那一個：大一點，外面畫一圈；其他三個退後一步 */
+.is-photo.is-picked .cm-mark.is-on .cm-disc { transform: scale(.84); transition: opacity .9s var(--soft), transform 1s var(--gl-out); }
+.is-photo.is-picked .cm-mark.is-on.is-focus .cm-disc { transform: scale(1.08); } .is-photo .cm-mark.is-focus .cm-disc .fg { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 1.3s var(--gl-out) .12s, opacity .2s linear .12s; }
+.is-photo .cm-mark .cm-name { left: calc(100% + var(--r) * .3 + 10px); transition: opacity .3s linear, transform .9s var(--gl-out); } .is-photo .cm-mark.is-on .cm-name { transition: opacity .9s var(--soft) var(--d, 0s), transform .9s var(--gl-out); } .is-photo .cm-mark.is-left .cm-name { left: auto; right: calc(100% + var(--r) * .3 + 10px); } .is-photo .cm-mark.is-on.is-bare .cm-name { transition: opacity .3s linear; }
+.is-photo.is-picked .cm-mark:not(.is-focus) .cm-name { transform: translate(-8px, -50%); } .is-photo.is-picked .cm-mark.is-left:not(.is-focus) .cm-name { transform: translate(8px, -50%); }
+.is-photo.is-picked .cm-mark.is-focus .cm-name { transform: translate(8px, -50%); } .is-photo.is-picked .cm-mark.is-left.is-focus .cm-name { transform: translate(-8px, -50%); }
+.is-photo .cm-name b { font-size: clamp(15px, .9vw, 18px); } .is-photo .cm-name small { font-size: clamp(10.5px, .62vw, 12.5px); }
+/* 照片外面的圓環（正圓，不壓扁）：1.3 倍處一圈細點線，另外兩條淡淡的細線從照片邊緣一起往外擴，到 2.2 倍時散掉。
+   點線是 SVG 的虛線（CSS 的 dotted 邊框第一次出現會停 60 毫秒），兩個 <i> 是細線；大小跟著照片走，所以和 .cm-disc 用一樣的縮放和時間 */
+.is-photo .cm-rip { width: calc(var(--r) * 4.4); height: calc(var(--r) * 4.4); margin: calc(var(--r) * -2.2); transform: scale(.72); }
+.is-photo .cm-mark.is-on .cm-rip { transform: none; transition: opacity .9s var(--soft) var(--d, 0s), transform 1.2s var(--gl-out) var(--d, 0s); }
+.is-photo.is-picked .cm-mark.is-on .cm-rip { transform: scale(.84); transition: opacity .9s var(--soft), transform 1s var(--gl-out); } .is-photo.is-picked .cm-mark.is-on.is-focus .cm-rip { transform: scale(1.08); }
+.is-photo .cm-rip i { background: none; border: 1.5px solid rgb(206 236 250 / .8); transform: scale(.455); }
+#ui .is-photo .cm-rip svg { position: absolute; inset: calc(var(--r) * .9); width: calc(var(--r) * 2.6); height: calc(var(--r) * 2.6); fill: none; stroke: rgb(226 242 251 / .88); stroke-width: 1.5; stroke-linecap: butt; stroke-dasharray: 1 1; opacity: 0; transform: scale(1.32) rotate(-110deg); transition: opacity .3s linear, transform 0s linear .3s; }
+#ui .is-photo .cm-mark.is-on .cm-rip svg { opacity: 1; transform: none; transition: opacity 1s var(--soft) var(--d, 0s), transform 1.8s var(--gl-out) var(--d, 0s); }
+#ui .is-photo.is-picked .cm-mark.is-on.is-focus .cm-rip svg { opacity: 0; transition: opacity .6s linear .5s; }   /* 選中：藍圈沿著點線畫過去，畫完點線就收掉 */
+.is-photo .cm-mark.is-on .cm-rip i:nth-child(2) { animation: cm-ring 7.2s linear infinite var(--w, 0s); } .is-photo .cm-mark.is-on .cm-rip i:nth-child(3) { border-color: rgb(206 236 250 / .56); animation: cm-ring-2 7.2s linear infinite var(--w, 0s); }
+.is-photo .cm-mark:nth-child(2) { --w: -2.1s; } .is-photo .cm-mark:nth-child(3) { --w: -4.3s; } .is-photo .cm-mark:nth-child(4) { --w: -5.8s; }
+@keyframes cm-ring { 0% { transform: scale(.455); opacity: 0; animation-timing-function: cubic-bezier(.2, .55, .35, 1); } 8% { opacity: .9; } 58% { opacity: .62; } 92%, 100% { transform: scale(1); opacity: 0; } }
+@keyframes cm-ring-2 { 0%, 9% { transform: scale(.455); opacity: 0; animation-timing-function: cubic-bezier(.2, .55, .35, 1); } 17% { opacity: .9; } 60% { opacity: .62; } 92%, 100% { transform: scale(.97); opacity: 0; } }
+@media (hover: hover) { .is-photo .cm-mark.is-on:hover :is(.cm-disc, .cm-rip) { transform: scale(1.06); } .is-photo .cm-mark:hover .cm-disc .fg { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .9s var(--gl-out), opacity .2s linear; } }
+
+/* ---------- 大卡片 ---------- */
+.cm-card.is-photo { width: clamp(348px, 23.4vw, 452px); padding: clamp(20px, 1.36vw, 27px); }
+.cm-photo { position: relative; flex: 0 1 auto; min-height: 96px; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: linear-gradient(160deg, #3f6a88, #1f4260); transform: translateZ(0); }
+.cm-photo::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, rgb(20 48 74 / .02) 46%, rgb(20 48 74 / .34)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2); }
+.cm-slide { position: absolute; inset: 0; overflow: hidden; visibility: hidden; transform: translateX(100%); transition: transform 1.05s var(--slide), visibility 0s linear 1.05s; --slide: cubic-bezier(.32, .02, .1, 1); }
+.cm-slide img { width: 100%; height: 100%; object-fit: cover; transform: translateX(-62%) scale(1.04); opacity: 0; transition: transform 1.05s var(--slide), opacity .7s linear; } .cm-slide img.is-in { opacity: 1; }
+.cm-slide.is-past { transform: translateX(-100%); } .cm-slide.is-past img { transform: translateX(62%) scale(1.04); }
+.cm-slide.is-on { transform: none; visibility: visible; transition: transform 1.05s var(--slide), visibility 0s; } .cm-slide.is-on img { transform: scale(1.04); }
+.cm-card.is-photo:not(.is-on) .cm-slide.is-on img { transform: scale(1.14); } .cm-card.is-photo.is-fresh .cm-slide, .cm-card.is-photo.is-fresh .cm-slide img { transition-duration: 0s, .7s; } .cm-card.is-photo.is-fresh.is-on .cm-slide.is-on img { transition: transform 1.7s var(--gl-out), opacity .7s linear; }
+/* 卡片上下和左邊那條對齊；字先放好，剩下的高度給照片（最高 16:9） */
+.is-photo .cm-face { flex: 1 0 auto; display: grid; margin-top: clamp(16px, 2.4vh, 26px); padding: 0 4px; } .is-photo .cm-face article { position: static; grid-area: 1 / 1; }
+.is-photo .cm-face h4 { margin: 0; font-size: clamp(19px, 1.16vw, 23px); line-height: 1.35; font-weight: 500; letter-spacing: .06em; } .is-photo .cm-face small { display: block; margin-top: 5px; font-weight: 500; font-size: clamp(10.5px, .62vw, 12.5px); line-height: 1.3; letter-spacing: .1em; color: var(--acc); }
+.is-photo .cm-face p { margin-top: clamp(10px, 1.5vh, 16px); min-height: 0; }
+.is-photo .cm-foot { margin-top: 12px; padding: 0 0 0 4px; } .is-photo .cm-count { margin: 0; min-width: 34px; white-space: nowrap; }
+.cm-bars { display: flex; gap: 5px; margin: 0 auto 0 12px; } .cm-bars i { position: relative; width: 20px; height: 2px; background: rgb(255 255 255 / .22); } .cm-bars i::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: 0; transition: opacity .8s var(--soft); } .cm-bars i.is-past::after { opacity: .36; } .cm-bars i.is-on::after { opacity: 1; }
+
+/* 開場前先畫一次（ui.js 的 warm） */
+#ui .is-warm .cm-rip::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(closest-side, transparent 60%, rgb(236 248 253 / .4) 70%, rgb(236 248 253 / .8) 80%, rgb(236 248 253 / .3) 90%, transparent); }   /* 圓形裡的放射漸層：玻璃的光也用這種畫法，不先畫，開頁幾秒後會停 0.1 秒 */
+#ui .is-warm :is(.cm-pic img, .cm-slide, .cm-slide img, .cm-bars i, .fg, .cm-rip svg) { visibility: visible !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 40 !important; transition: none !important; }
+#ui .is-warm.is-half :is(.cm-disc, .cm-pic img, .cm-name, .cm-disc svg, .cm-rip, .cm-rip svg, .cm-rip i, .cm-slide img, article) { opacity: .5 !important; } #ui .is-warm.is-half :is(.cm-disc, .cm-rip) { transform: scale(.84) !important; } #ui .is-warm.is-half .cm-rip :is(i, svg) { transform: scale(.7) rotate(-40deg) !important; will-change: transform, opacity; } #ui .is-warm.is-half :is(.cm-disc, .cm-slide, .cm-slide img, .cm-pic img) { will-change: transform, opacity; } #ui .is-warm.is-half .cm-slide:nth-child(odd) { transform: translateX(-38%) !important; } #ui .is-warm.is-half .cm-slide:nth-child(even) { transform: translateX(62%) !important; } #ui .is-warm.is-half .cm-slide img { transform: translateX(-24%) scale(1.04) !important; } #ui .is-warm.is-half .cm-slide:last-child { transform: none !important; } #ui .is-warm.is-half .cm-slide:last-child img { opacity: 1 !important; animation: cm-warm .24s linear infinite alternate; } @keyframes cm-warm { from { scale: 1.1; } to { scale: 1.01; } }   /* 真的在動的時候才是另一種畫法，停著的不算 */
+
+/* ---------- 其他大小的畫面 ---------- */
+@media (min-width: 2200px) and (min-height: 1100px) { .cm-card.is-photo { width: 560px; padding: 32px; } .is-photo .cm-face h4 { font-size: 27px; } .is-photo .cm-mark { --r: 62px; } }
+@media (min-width: 761px) and (max-width: 1100px) { .cm-card.is-photo { width: 324px; } }
+@media (min-width: 761px) and (max-aspect-ratio: 31/20) { .is-photo .cm-mark { --r: 29px; } }
+@media (min-width: 761px) and (max-aspect-ratio: 1/1) { .cm-card.is-photo { width: 392px; height: 424px; } .is-photo .cm-mark { --r: 31px; } }
+/* 手機：照片縮成左邊一塊，字在右邊，卡片不會變高 */
+@media (max-width: 760px), (max-height: 480px) {
+  .is-photo .cm-mark { --r: 26px; } .is-photo .cm-rip i { border-width: 1.2px; }
+  .cm-card.is-photo { display: grid; grid-template: auto auto / 100px 1fr; column-gap: 16px; width: auto; padding: 14px; } .cm-photo { grid-area: 1 / 1 / 3 / 2; aspect-ratio: auto; height: 100%; min-height: 132px; border-radius: 14px; }
+  .is-photo .cm-face { margin: 3px 0 0; padding: 0; } .is-photo .cm-face h4 { font-size: 17px; } .is-photo .cm-face small { font-size: 10px; letter-spacing: .07em; margin-top: 3px; } .is-photo .cm-face p { margin-top: 8px; font-size: 14px; line-height: 1.55; } .is-photo .cm-foot { margin-top: 8px; padding: 0; } .is-photo .cm-foot { gap: 6px; } .cm-bars { gap: 4px; margin-left: 6px; } .cm-bars i { width: 9px; } .is-photo .cm-key { width: 40px; height: 40px; }
+}
+@media (max-width: 760px) and (min-height: 481px) { .is-photo.is-picked .cm-mark.is-focus .cm-name { margin-top: 4px; } .is-photo .cm-mark .cm-name, .is-photo .cm-mark.is-left .cm-name, .is-photo.is-picked .cm-mark .cm-name, .is-photo.is-picked .cm-mark.is-focus .cm-name { left: 50%; right: auto; top: calc(100% + var(--r) * .3 + 2px); transform: translateX(-50%) !important; } .is-photo .cm-name b { font-size: 13.5px; } }
+@media (max-height: 480px) { .cm-card.is-photo { right: auto; width: 360px; } .is-photo .cm-mark { --r: 22px; } .is-photo .cm-mark .cm-name { left: calc(100% + var(--r) * .3 + 5px); } .is-photo .cm-mark.is-left .cm-name { left: auto; right: calc(100% + var(--r) * .3 + 5px); } .is-photo .cm-name b { font-size: 13.5px; } }
+/* 減少動態：圓環不擴散，停在圖上的樣子 */
+@media (prefers-reduced-motion: reduce) { .is-photo .cm-mark.is-on .cm-rip i:nth-child(2) { opacity: .5; transform: scale(.93); } .is-photo .cm-mark.is-on .cm-rip i:nth-child(3) { opacity: .5; transform: scale(.885); } }

@@ -1,0 +1,52 @@
+/* 四條河在一個畫面介紹（2026-12-26，?card=coast）。圓照片和 photo.css 同一套；這裡是位置、放大、介紹的字。只動 transform 和 opacity。
+   照片本身照放大後的尺寸畫，平常縮小顯示，張開的時候才不會糊。縮放的支點在圓的最下緣：往上張開，下面的字不用動 */
+#ui .co { position: absolute; inset: 0; overflow: hidden; visibility: hidden; transition: visibility 0s linear .6s; --big: 1.72; } #ui .co.is-on { visibility: visible; transition: visibility 0s; }
+/* 壓暗的那一層在 #shade 旁邊（#ui 外面），不接滑鼠 */
+.co-shade { position: absolute; z-index: 10; pointer-events: none; inset: 42% 0 0; opacity: 0; transition: opacity .5s linear; background: linear-gradient(rgb(24 60 95 / 0), rgb(24 60 95 / .16) 14%, rgb(24 60 95 / .30) 40%, rgb(24 60 95 / .34)); } .co-shade.is-on, .co-shade.is-warm { opacity: 1; transition: opacity .9s var(--soft); }
+.co-one { --r: clamp(38px, 2.75vw, 62px); --d: calc(var(--i) * .13s + .1s); position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; color: #fff; touch-action: none; } #ui .co-one { pointer-events: none; } #ui .co.is-on .co-one { pointer-events: auto; } .co-one:focus-visible { outline: none; } .co-one:focus-visible .co-pic { outline: 2.5px solid var(--acc); outline-offset: 7px; }
+/* 圓照片：從河口浮上來 */
+.co-lens { position: absolute; width: calc(var(--r) * 2 * var(--big)); height: calc(var(--r) * 2 * var(--big)); left: calc(var(--r) * -1 * var(--big)); top: calc(var(--r) * (1 - 2 * var(--big))); transform-origin: 50% 100%; transform: translateY(calc(var(--r) * .5)) scale(calc(.62 / var(--big))); opacity: 0; will-change: transform; transition: opacity .4s linear, transform .6s var(--soft); }
+.co.is-on .co-lens { opacity: 1; transform: scale(calc(1 / var(--big))); transition: opacity 1s var(--soft) var(--d), transform 1.5s var(--gl-out) var(--d); }
+.co-pic { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: #2d5674; box-shadow: 0 26px 54px -18px rgb(4 16 30 / .72); } .co-pic img { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .6s linear; } .co-pic img.is-in { opacity: 1; }
+.co-pic::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 2.6px rgb(255 255 255 / .94), inset 0 0 0 4.2px rgb(16 40 62 / .16); }
+#ui .co-lens svg { position: absolute; fill: none; } #ui .co-lens > svg { inset: -15%; width: 130%; height: 130%; transform: rotate(-90deg); } .co-arc .bg { stroke: none; } .co-arc .fg { stroke: var(--acc); stroke-width: 2; stroke-dasharray: 100; stroke-dashoffset: 100; stroke-linecap: round; opacity: 0; transition: stroke-dashoffset .5s var(--soft), opacity .3s linear; }
+/* 外面的圓環：一圈細點線，兩條細線往外擴 */
+.co-rip { position: absolute; inset: -60%; pointer-events: none; } #ui .co-rip svg { inset: 20.45%; width: 59.1%; height: 59.1%; stroke: rgb(226 242 251 / .88); stroke-width: 1.5; stroke-dasharray: 1 1; opacity: 0; transform: scale(1.3) rotate(-110deg); transition: opacity .3s linear, transform 0s linear .5s; } #ui .co.is-on .co-rip svg { opacity: 1; transform: none; transition: opacity 1s var(--soft) var(--d), transform 1.9s var(--gl-out) var(--d); }
+.co-rip i { position: absolute; inset: 0; border-radius: 50%; border: 2.4px solid rgb(206 236 250 / .8); opacity: 0; transform: scale(.455); } .co.is-on .co-rip i { animation: cm-ring 7.2s linear infinite calc(var(--i) * -1.7s); } .co.is-on .co-rip i:last-child { border-color: rgb(206 236 250 / .56); animation-name: cm-ring-2; }
+/* 名稱和介紹 */
+.co-text { position: absolute; left: 0; top: calc(var(--r) * 1.3 + 9px); width: 260px; margin-left: -130px; text-align: center; opacity: 0; transform: translateY(10px); transition: opacity .4s linear, transform 0s linear .4s; text-shadow: 0 0 20px rgb(9 26 44 / .62), 0 0 6px rgb(9 26 44 / .42); } .co.is-on .co-text { opacity: 1; transform: none; transition: opacity 1s var(--soft) calc(var(--d) + .2s), transform 1.3s var(--gl-out) calc(var(--d) + .2s); }
+.co-text b { display: block; font-weight: 500; font-size: clamp(15.5px, 1vw, 20px); line-height: 1.35; letter-spacing: .07em; white-space: nowrap; } .co-text small { display: block; margin-top: 4px; font-weight: 500; font-size: clamp(10.5px, .68vw, 13px); line-height: 1.3; letter-spacing: .085em; white-space: nowrap; color: #f1f8fa; }
+.co-say { display: block; margin-top: 9px; font-size: clamp(13.5px, .84vw, 16.5px); line-height: 1.68; letter-spacing: .035em; color: rgb(236 245 250 / .94); opacity: 0; transition: opacity .35s linear; } .co-say .v4-l { display: block; white-space: nowrap; } .co.is-say .co-say, .co-one.is-focus .co-say { opacity: 1; transition: opacity .8s var(--soft); }
+/* 選中的那一張往上張開，其他三張退後一步 */
+.co.is-on.is-picked .co-lens { transform: scale(calc(.86 / var(--big))); opacity: .82; transition: opacity .5s var(--soft), transform .9s var(--gl-out); } .co.is-on.is-picked .is-focus .co-lens { transform: none; opacity: 1; } .co-one.is-focus { z-index: 2; } .co-one.is-focus .co-arc .fg { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 1.2s var(--gl-out) .1s, opacity .2s linear .1s; } #ui .co.is-on .is-focus .co-rip svg { opacity: 0; transition: opacity .5s linear .4s; }
+.co.is-on.is-picked .co-text { transition: opacity .5s var(--soft), transform .9s var(--gl-out); } .co.is-on.is-picked .co-one:not(.is-focus) .co-text { opacity: .72; }
+#ui.is-menu .co { opacity: 0 !important; visibility: hidden !important; transition: opacity .2s linear, visibility 0s linear .2s; }
+/* 交給下面那一段的大圓圖：這一張的照片先讓開；從下面捲回來時馬上接住 */
+#ui .co .co-one.is-held .co-lens { opacity: 0; transition: opacity .22s linear .06s, transform 0s linear .3s; } #ui .co.is-on .co-one.is-back .co-lens { transition: opacity .2s linear, transform 0s; }
+#story .why-photo.is-held { opacity: 1; transition: opacity .14s linear; }
+
+/* ---------- 四大投資（why.js）：照片靠邊、字貼著照片，一左一右輪流；兩句話各一行 ---------- */
+#story .is-four .why-line { display: block; }
+@media (min-width: 761px) and (min-height: 481px) and (min-aspect-ratio: 1001/1000) {
+  #story .is-four { --row: calc(var(--d) + var(--gap) + clamp(420px, 32vw, 780px)); } #story .is-four :is(.why-p, .why-row) { width: var(--row); margin-left: calc(var(--row) / -2); }
+  #story .is-four .why-p { justify-content: flex-end; gap: var(--gap); } #story .is-four .why-words { width: max-content; } #story .is-four .why-words .v4-body { max-width: none; } #story .is-four .why-line, #story .is-four .v4-title { white-space: nowrap; } #story .is-four .why-line .v4-l { display: inline; }
+}
+/* 手機：第一句在前一個畫面剛看過，這裡只放第二句；照片小一點，不蓋到河口的標記 */
+@media (max-width: 760px) and (min-height: 481px) { #story .is-four { --d: clamp(84px, min(33vw, 15.4vh), 150px) !important; } #story .is-four .why-line:first-child { display: none; } #story .is-four .why-words > .why-no { align-self: start; margin-top: calc(var(--fs-title) * .4); } }
+@media (max-width: 760px) and (min-height: 481px) and (max-height: 740px) { #story .is-four { --d: clamp(76px, 13vh, 96px) !important; } #story .is-four .why-p { gap: 14px; } #story .is-four .why-tags { display: none; } }
+/* 開場前先畫一次（ui.js 的 warm） */
+#ui .co.is-warm :is(.co-lens, .co-pic img, .co-text, .co-say, .co-rip svg, .co-rip i, .fg) { opacity: 1 !important; transition: none !important; stroke-dashoffset: 40 !important; } #ui .co.is-warm.is-half :is(.co-lens, .co-text, .co-say, .co-rip svg, .co-rip i) { opacity: .5 !important; } #ui .co.is-warm.is-half .co-lens { transform: scale(.8) !important; }
+
+/* 直的畫面：兩欄 */
+#ui .co.is-grid { --big: 1.26; } .co.is-grid .co-one { --r: clamp(26px, 4.4vw, 46px); } .co-shade.is-grid { inset: 30% 0 0; }
+/* 兩排疊著，圓環只擴到一半，不碰上一排的字 */
+.co.is-grid.is-on .co-rip i, .co.is-grid.is-on .co-rip i:last-child { animation-name: co-ring; }
+@keyframes co-ring { 0% { transform: scale(.455); opacity: 0; } 14% { opacity: .7; } 62%, 100% { transform: scale(.74); opacity: 0; } }
+@media (max-width: 760px) and (min-height: 481px) { .co-text { top: calc(var(--r) * 1.3 + 3px); } .co-text b { font-size: 15px; } .co-text small { display: none; } .co-say { margin-top: 3px; font-size: 12.5px; line-height: 1.55; letter-spacing: .02em; } }
+@media (max-width: 760px) and (min-height: 481px) and (max-height: 740px) { .co.is-grid .co-one { --r: 23px; } .co-text b { font-size: 14px; } .co-say { margin-top: 2px; font-size: 12px; line-height: 1.5; } }
+@media (min-width: 761px) and (max-width: 1100px) { .co:not(.is-grid) .co-one { --r: 32px; } .co:not(.is-grid) .co-say { font-size: 12.5px; } }
+/* 橫著拿的手機：字小一點，四句剛好排開；更窄的先放照片和名稱，點了才出現介紹。到了為何選擇，下面是標題，就只有照片張開 */
+@media (max-height: 480px) { .co .co-one { --r: 22px; } .co-text { top: calc(var(--r) * 1.3 + 2px); } .co-text b { font-size: 13.5px; } .co-text small { display: none; } .co-say { margin-top: 1px; font-size: 11px; line-height: 1.5; letter-spacing: .01em; } #ui .co:not(.is-say) .co-say { opacity: 0; } }
+@media (max-height: 480px) and (max-width: 780px) { .co.is-say .co-one:not(.is-focus) .co-say { opacity: 0; } .co.is-picked .co-one:not(.is-focus) .co-text { opacity: .3 !important; } }
+@media (prefers-reduced-motion: reduce) { .co.is-on .co-rip i { opacity: .5; transform: scale(.9); } }
+@media (max-height: 480px) { #story .is-four .why-line:first-child { display: none; } #story .is-four .why-r .v4-title { font-size: 26px; } }

@@ -1,0 +1,37 @@
+/* 光圈標記（2026-12-26，?card=pin 的地圖、?card=coast 的四個河口）：平躺在水面的同心圓、中間一點光、引線、名稱膠囊。
+   和原本的圖示是同一組按鈕（ui.js 的 cm-mark），位置、避開標題和卡片都沿用；這裡只管樣子。會一直動的只有兩圈波紋的 transform 和 opacity。
+   --px、--ph：膠囊離光點多遠（ui.js 量畫面時給）；平躺的程度照鏡頭的高度，也由 ui.js 寫 */
+.is-pin { --w: clamp(168px, 13.6vw, 300px); } .is-pin .cm-mark { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
+/* 水面的光和同心圓 */
+.is-pin .cm-rip { left: 50%; top: 50%; width: var(--w); height: var(--w); margin: calc(var(--w) / -2); transform: scaleY(.4); scale: .82; will-change: transform; } .is-pin .cm-mark.is-on .cm-rip { scale: 1; transition: opacity .9s var(--soft) var(--d, 0s), scale 1.4s var(--gl-out) var(--d, 0s); }
+.is-pin .cm-rip::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(closest-side, rgb(176 230 255 / .62), rgb(104 188 240 / .32) 26%, rgb(74 158 220 / .17) 58%, rgb(74 158 220 / .06) 84%, transparent); }
+#ui .is-pin .cm-rip svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #eef9ff; stroke-width: 1.1; } .is-pin .cm-rip circle:nth-child(1) { stroke-width: 1.9; } .is-pin .cm-rip circle:nth-child(2) { opacity: .84; stroke-width: 1.5; } .is-pin .cm-rip circle:nth-child(3) { opacity: .6; } .is-pin .cm-rip circle:nth-child(4) { opacity: .34; }
+.is-pin .cm-rip .fg { stroke: var(--acc); stroke-width: 2.4; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; transition: stroke-dashoffset .5s var(--soft), opacity .3s linear; }
+.is-pin .cm-rip i { background: none; border: 1.6px solid rgb(222 244 255 / .85); transform: scale(.2); } .is-pin .cm-mark.is-on .cm-rip i { animation: pn-out 5.8s linear infinite var(--v, 0s); } .is-pin .cm-mark.is-on .cm-rip i:last-child { animation-delay: calc(var(--v, 0s) - 2.9s); }
+.is-pin .cm-mark:nth-child(2) { --v: -1.6s; } .is-pin .cm-mark:nth-child(3) { --v: -3.4s; } .is-pin .cm-mark:nth-child(4) { --v: -4.7s; }
+@keyframes pn-out { 0% { transform: scale(.14); opacity: 0; } 14% { opacity: .8; } 60% { opacity: .34; } 100% { transform: scale(1.04); opacity: 0; } }
+/* 光點 */
+.is-pin .cm-disc { inset: auto; left: 50%; top: 50%; width: 34px; height: 18px; margin: -9px 0 0 -17px; background: radial-gradient(closest-side, #fff 34%, rgb(206 240 255 / .72) 52%, rgb(150 216 250 / .22) 76%, transparent); box-shadow: none; } .is-pin .cm-disc::before, .is-pin .cm-disc::after { content: none; }
+/* 引線：從光點畫到膠囊 */
+#ui .is-pin .cm-lead { position: absolute; left: 50%; top: 50%; width: 1px; height: 1px; overflow: visible; fill: none; stroke: rgb(236 248 255 / .92); stroke-width: 1.35; pointer-events: none; } .is-pin .cm-lead path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .3s var(--soft); } .is-pin .cm-mark.is-on:not(.is-bare) .cm-lead path { stroke-dashoffset: 0; transition: stroke-dashoffset .9s var(--gl-out) calc(var(--d, 0s) + .3s); }
+.is-pin .cm-mark.is-left .cm-lead { transform: scaleX(-1); } .is-pin .cm-mark.is-low .cm-lead { transform: scaleY(-1); } .is-pin .cm-mark.is-left.is-low .cm-lead { transform: scale(-1); } .is-pin .cm-mark.is-on.is-bare .cm-lead { opacity: 0; transition: opacity .3s linear; }
+/* 名稱膠囊：兩圈細邊，中間一層淡淡的玻璃（不做模糊，不多花顯示卡） */
+.is-pin .cm-mark .cm-name { left: calc(50% + var(--px, 104px)); right: auto; top: calc(50% - var(--ph, 66px)); padding: 9px 24px 9px; border-radius: 999px; text-align: center; transform: translate(-10px, -50%); text-shadow: 0 0 10px rgb(10 40 66 / .55); box-shadow: inset 0 0 0 1.2px rgb(240 250 255 / .82), inset 0 7px 14px -6px rgb(255 255 255 / .46), inset 0 -8px 16px -8px rgb(150 214 246 / .42), 0 0 24px rgb(108 192 240 / .34); background: linear-gradient(180deg, rgb(196 226 242 / .34), rgb(120 178 212 / .16) 52%, rgb(150 204 232 / .28)), rgb(38 88 126 / .66); transition: opacity .3s linear, transform .3s linear; }
+.is-pin .cm-mark.is-on .cm-name { transform: translate(0, -50%); transition: opacity .7s var(--soft) calc(var(--d, 0s) + .62s), transform 1s var(--gl-out) calc(var(--d, 0s) + .62s); } .is-pin .cm-mark.is-on.is-bare .cm-name { transition: opacity .3s linear; }
+.is-pin .cm-mark.is-left .cm-name { left: auto; right: calc(50% + var(--px, 104px)); text-align: center; transform: translate(10px, -50%); } .is-pin .cm-mark.is-left.is-on .cm-name { transform: translate(0, -50%); }
+.is-pin .cm-mark.is-low .cm-name { top: calc(50% + var(--ph, 66px)); }
+.is-pin .cm-mark .cm-name::before { inset: -5px; z-index: 0; border-radius: 999px; background: none; border: 1px solid rgb(206 236 250 / .42); }
+.is-pin .cm-name b { font-size: clamp(14.5px, .92vw, 18px); line-height: 1.25; letter-spacing: .08em; } .is-pin .cm-name small { margin-top: 3px; font-size: clamp(10px, .62vw, 12.5px); letter-spacing: .085em; color: #eaf7fd; }
+/* 選中的那一個：外圈亮起來、膠囊亮一階；其他三個退後一步 */
+.is-pin.is-picked .cm-mark.is-on:not(.is-focus) .cm-rip { opacity: .62; scale: .78; } .is-pin.is-picked .cm-mark.is-on:not(.is-focus) :is(.cm-name, .cm-lead) { opacity: .74; } .is-pin.is-picked .cm-mark.is-on.is-bare:not(.is-focus) :is(.cm-name, .cm-lead) { opacity: 0; } .is-pin.is-picked .cm-mark.is-on.is-focus .cm-rip { scale: 1.1; } .is-pin .cm-mark.is-focus { z-index: 2; }
+.is-pin.is-picked .cm-mark.is-on .cm-rip { transition: opacity .6s var(--soft), scale 1s var(--gl-out); }
+.is-pin .cm-mark.is-focus .cm-rip .fg { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 1.6s var(--gl-out) .15s, opacity .2s linear .15s; }
+@media (hover: hover) { .is-pin .cm-mark.is-on:hover .cm-rip { scale: 1.08; } .is-pin .cm-mark:hover .cm-rip .fg { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 1.1s var(--gl-out), opacity .2s linear; } }
+.is-pin .cm-mark:focus-visible .cm-name { outline: 1.5px solid var(--acc); outline-offset: 7px; } .is-pin .cm-mark:focus-visible .cm-disc { outline: none; }
+/* 開場前先畫一次（ui.js 的 warm）：實的一次、半透明而且在動的一次 */
+#ui .is-pin.is-warm :is(.cm-rip svg, .cm-lead, .fg, path, .cm-rip i, .cm-name, .cm-disc) { opacity: 1 !important; transition: none !important; } #ui .is-pin.is-warm :is(.fg, path) { stroke-dashoffset: .4 !important; } #ui .is-pin.is-warm.is-half :is(.cm-rip, .cm-lead, .cm-rip i, .cm-name, .cm-disc) { opacity: .5 !important; will-change: transform, opacity; } #ui .is-pin.is-warm.is-half .cm-rip { scale: .8 !important; } #ui .is-pin.is-warm.is-half .cm-name { transform: translate(-6px, -50%) !important; }
+/* 直的畫面、手機：小一號 */
+@media (min-width: 761px) and (max-aspect-ratio: 1/1) { .is-pin { --w: 176px; } }
+@media (max-width: 760px) and (min-height: 481px) { .is-pin { --w: 116px; } .is-pin .cm-mark { width: 48px; height: 48px; margin: -24px 0 0 -24px; } .is-pin .cm-mark .cm-name { padding: 6px 13px; } .is-pin .cm-mark .cm-name::before { inset: -4px; } .is-pin .cm-name b { font-size: 13px !important; letter-spacing: .04em; } .is-pin .cm-disc { width: 26px; height: 14px; margin: -7px 0 0 -13px; } }
+@media (max-height: 480px) { .is-pin { --w: 112px; } .is-pin .cm-mark { width: 44px; height: 44px; margin: -22px 0 0 -22px; } .is-pin .cm-mark .cm-name { padding: 5px 13px; } .is-pin .cm-mark .cm-name::before { inset: -4px; } .is-pin .cm-name b { font-size: 12.5px; } .is-pin .cm-disc { width: 26px; height: 14px; margin: -7px 0 0 -13px; } }
+@media (prefers-reduced-motion: reduce) { .is-pin .cm-mark.is-on .cm-rip i { opacity: .4; transform: scale(.55); } }

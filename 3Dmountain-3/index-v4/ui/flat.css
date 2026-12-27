@@ -1,0 +1,23 @@
+/* 平面介面（2026-12-26，跟著 ?card=pin、?card=coast 一起載入）：一片單色、一條一樣亮的細線。
+   沒有反光漸層、浮凸、落下的影子，也沒有跟著滑鼠的光。值都從 glass.css 的那一組改，所以按鈕、卡片、選單、後半段一起變。 */
+:root {
+  --gl-tint: rgb(32 74 110 / .6); --gl-tint-deep: rgb(27 62 94 / .74); --gl-tint-pane: rgb(28 66 100 / .74);
+  --gl-sheen: none; --gl-sheen-pane: none; --gl-lift: 0 0 0 0 transparent; --gl-lift-pane: 0 0 0 0 transparent;
+  --gl-line: linear-gradient(rgb(255 255 255 / .3) 0 0); --gl-line-pane: linear-gradient(rgb(255 255 255 / .22) 0 0);
+}
+:is(.v4-glass, .v4-pane)::before { content: none; } .v4-glass::after { background: var(--gl-line); transition: background-color .35s var(--gl-soft); } .v4-pane::after { background: var(--gl-line-pane); } .v4-glass.is-lit::after { background-color: rgb(255 255 255 / .34); }
+/* 標記：同心圓是線、光點是一個白點、膠囊一層底色一條線 */
+#ui .is-pin .cm-rip::before { background: rgb(150 212 244 / .1); } #ui .is-pin .cm-rip circle:nth-child(2) { fill: rgb(176 226 250 / .16); }
+#ui .is-pin.is-warm .cm-rip::before { background: radial-gradient(closest-side, rgb(176 230 255 / .62), rgb(104 188 240 / .32) 26%, rgb(74 158 220 / .17) 58%, rgb(74 158 220 / .06) 84%, transparent); }   /* 只在開場前畫一次（看不到）：圓形裡的放射漸層，後面的雲第一次出現也用這種畫法，不先畫，走到最新消息會停 0.13 秒 */
+#ui .is-pin .cm-disc { width: 12px; height: 12px; margin: -6px 0 0 -6px; background: #fff; }
+#ui .is-pin .cm-mark .cm-name { padding-block: 10px; background: rgb(28 70 106 / .84); box-shadow: inset 0 0 0 1px rgb(232 246 253 / .6); text-shadow: none; } #ui .is-pin .cm-mark .cm-name::before { content: none; }
+#ui .is-pin .cm-mark.is-focus .cm-name { background: rgb(30 80 120 / .94); box-shadow: inset 0 0 0 1px rgb(240 250 255 / .92); }
+/* 圖示、照片 */
+#ui .cm-face .cm-disc { background: #2b5d86; } #ui .cm-face .cm-disc::after { background: linear-gradient(rgb(255 255 255 / .5) 0 0); }
+#ui .co-pic, html #story .why-photo, html #story .news-photo { box-shadow: none; } #ui .co-pic::after { box-shadow: inset 0 0 0 2px rgb(255 255 255 / .92); }
+/* 選單、後半段 */
+.cm-menu:not(.is-deep) { background: rgb(19 48 76 / .72); } .cm-glow { display: none; }
+:is(#news-earth .ne-btn, #fiWorld .fiwo-pill, #fiWorld .fiw-outro-links button), #fiWorld { --light: none; --gl-edge: rgb(255 255 255 / .3); --gl-edge-hi: rgb(255 255 255 / .66); }
+#fiWorld .hf { --f-fill: rgb(38 80 118 / .5) !important; }
+@media (max-width: 760px), (max-height: 480px) { #ui .is-pin .cm-disc { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; } #ui .is-pin .cm-mark .cm-name { padding-block: 6px; } }
+@media (prefers-reduced-transparency: reduce) { :root { --gl-tint: rgb(28 60 88 / .96); --gl-tint-deep: rgb(28 60 88 / .96); --gl-tint-pane: rgb(22 50 76 / .97); } }

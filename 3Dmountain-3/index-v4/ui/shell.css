@@ -1,0 +1,76 @@
+/* 相連的外框（2026-12-27，跟著 ?card=pin、?card=coast；?ui=flat 不載）：外面一條細線把膠囊和圓鈕包在一起，裡面是乳白的霧面，能按的重點是白色圓鈕。
+   平的：每一塊一種顏色、一條一樣亮的線，沒有反光、浮凸、影子。相連的線由 shell.js 算；單獨一塊的雙框是同一條線往外推 6.5px（::before）。 */
+:root {
+  --sh-fill: rgb(200 222 236 / .15); --sh-line: rgb(236 246 252 / .5); --sh-white: #f3f8fb; --sh-ink: #1d4263; --sh-arc: #49b4de;
+  --gl-tint: rgb(84 120 152 / .78); --gl-tint-deep: rgb(80 116 149 / .8); --gl-tint-pane: rgb(84 119 150 / .74);
+  --gl-fx: blur(18px) brightness(.8); --gl-fx-pane: blur(34px) saturate(80%) brightness(.8);
+  --gl-line: linear-gradient(rgb(240 248 252 / .5) 0 0); --gl-line-pane: linear-gradient(rgb(240 248 252 / .4) 0 0);
+}
+#ui .sh, #story .sh { position: absolute; z-index: -1; width: 1px; height: 1px; overflow: visible; pointer-events: none; fill: var(--sh-fill); stroke: var(--sh-line); stroke-width: 1; }
+#ui .cm-top, #ui .cm-rail, #ui .cm-foot, #ui .cm-tag { isolation: isolate; }
+.is-shell .v4-glass, .is-shell .v4-pane { box-shadow: none; }
+/* 單獨一塊：外面再一圈 */
+#ui :is(.cm-card, .cm-list)::before, .is-shell :is(.en-talk > span, .en-pin.is-home > span)::before { content: ""; position: absolute; inset: -6.5px; border: 1px solid var(--sh-line); border-radius: 34px; background: none; box-shadow: inset 0 0 0 5.5px var(--sh-fill); opacity: 1; pointer-events: none; } .is-shell .en-talk > span { position: relative; } .is-shell .en-talk > span::before { border-radius: 50%; }
+
+/* ---------- 上面 ---------- */
+#ui .cm-top { height: 54px; top: calc(var(--top) - 3px); padding: 0 5.5px 0 7px; } #ui .cm-top > .v4-glass { inset: 7px 73px 7px 7px; }
+#ui .cm-link { height: 54px; padding: 0 18px; font-weight: 600; font-size: 12.5px; color: #fff; } #ui .cm-link + .cm-link::before { top: 20px; background: rgb(255 255 255 / .5); }
+#ui .cm-burger { width: 43px; height: 43px; margin-left: 24.5px; background: var(--sh-white); box-shadow: none; } #ui .cm-burger i { left: 13.5px; top: 18px; width: 16px; height: 1.6px; background: var(--sh-ink); } #ui .cm-burger i + i { top: 24px; }
+/* ---------- 左邊 ---------- */
+#ui .cm-rail, #ui .cm-sound { margin-left: 6px; }
+#ui .cm-line { background: rgb(255 255 255 / .5); } #ui .cm-line i { background: #fff; } #ui .cm-dot::before { background: #fff; }
+#ui .cm-knob { background: none; } #ui .cm-knob::before { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: var(--sh-white); } #ui .cm-knob .bg { stroke: none; } #ui .cm-knob .fg { stroke: var(--sh-arc); stroke-width: 2.2; } #ui .cm-roll b { font: 600 12px/16px var(--sans); color: var(--sh-ink); }
+#ui .cm-list { left: calc(100% + 18px); } #ui .cm-list::before { pointer-events: auto; } #ui .cm-row b { color: #fff; } #ui .cm-row small { color: rgb(241 248 252 / .9); }
+/* ---------- 河流標記：號碼＋字（上）、光圈、名稱（旁邊）---------- */
+#ui .is-pin { --w: clamp(104px, 7.4vw, 168px); } #ui .is-pin .cm-rip circle { stroke-width: 2.6; } #ui .is-pin .cm-rip i { border-width: 1.4px; }
+#ui .cm-tag { position: absolute; left: 50%; top: calc(50% - var(--ty, 50px)); display: flex; align-items: center; font-size: clamp(12px, .8vw, 17px); height: 3.6em; padding: 0 .45em; white-space: nowrap; translate: -50% -50%; transform: translateY(8px); opacity: 0; transition: opacity .3s linear, transform .3s linear; }
+#ui .cm-tag b, #ui .cm-disc b { display: grid; place-items: center; width: 2.7em; height: 2.7em; border-radius: 50%; background: var(--sh-white); color: var(--sh-ink); font-weight: 600; font-size: 1em; letter-spacing: .02em; line-height: 1; }
+#ui .cm-tag .w { display: grid; align-items: center; height: 2.7em; margin-left: 1.75em; padding: 0 1.25em; border-radius: 9em; background: rgb(80 116 149 / .9); box-shadow: inset 0 0 0 1px rgb(240 248 252 / .5); color: #fff; font-weight: 600; font-size: 1em; letter-spacing: .055em; } #ui .cm-tag i { font-style: normal; } #ui .cm-tag u { display: none; text-decoration: none; }
+#ui .cm-mark.is-on .cm-tag { opacity: 1; transform: none; transition: opacity .7s var(--soft) calc(var(--d, 0s) + .5s), transform 1s var(--gl-out) calc(var(--d, 0s) + .5s); } #ui .cm-mark.is-low .cm-tag { top: calc(50% + var(--ty, 50px)); } #ui .cm-mark.is-on.is-bare .cm-tag { opacity: 0; transition: opacity .3s linear; }
+#ui .is-pin .cm-lead, #ui .is-pin .cm-mark.is-left .cm-lead { transform: none; stroke-width: 1.5; } #ui .is-pin .cm-mark.is-low .cm-lead { transform: scaleY(-1); }
+#ui .is-pin .cm-mark .cm-name, #ui .is-pin .cm-mark.is-focus .cm-name { left: calc(50% + var(--w) * .4); right: auto; top: 50%; padding: 0; background: none; box-shadow: none; text-align: left; text-shadow: 0 0 1px rgb(8 24 40 / .5), 0 0 10px rgb(8 24 40 / .7); transform: translate(-8px, -50%); }
+#ui .is-pin .cm-mark.is-left .cm-name { left: auto; right: calc(50% + var(--w) * .4); text-align: right; transform: translate(8px, -50%); } #ui .is-pin .cm-mark.is-on .cm-name { transform: translate(0, -50%); }
+#ui .is-pin .cm-mark .cm-name::before { content: ""; inset: -18px -30px; z-index: -1; border: 0; border-radius: 0; background: radial-gradient(closest-side, rgb(14 38 62 / .5), rgb(14 38 62 / .38) 42%, rgb(14 38 62 / .12) 74%, transparent); }
+#ui .is-pin .cm-name b { font-weight: 600; font-size: clamp(15px, 1vw, 20px); } #ui .is-pin .cm-name small { font-weight: 600; font-size: clamp(10.5px, .68vw, 13.5px); color: #fff; }
+/* 收起來的時候：光點變成號碼 */
+#ui .is-pin .cm-disc { display: grid; place-items: center; overflow: visible; } #ui .is-pin .cm-disc b { position: absolute; width: 26px; height: 26px; font-size: 11.5px; opacity: 0; scale: .5; transition: opacity .3s linear, scale .5s var(--gl-out); } #ui .is-pin .cm-mark.is-bare .cm-disc b { opacity: 1; scale: 1; }
+/* 選中：外框和英文字亮一階；其他退後 */
+#ui .is-pin .cm-mark.is-focus .cm-tag { --sh-line: rgb(246 251 254 / .95); --sh-fill: rgb(200 222 236 / .26); } #ui .is-pin .cm-mark.is-focus .w { background: rgb(60 106 146 / .94); }
+#ui .is-pin.is-picked .cm-mark.is-on:not(.is-focus, .is-bare) .cm-tag { opacity: .78; transition: opacity .6s var(--soft); }
+/* ---------- 卡片 ---------- */
+#ui .cm-face .cm-disc { background: var(--sh-white); color: var(--sh-ink); } #ui .cm-face .cm-disc::after { content: none; } #ui .cm-face h3 em { color: #c4eefa; } #ui .cm-face p { color: #fff; }
+#ui .cm-foot { position: relative; gap: 20px; padding-right: 6px; } #ui .cm-foot .cm-key { width: 40px; height: 40px; background: var(--sh-white); box-shadow: none; color: var(--sh-ink); } #ui .cm-key svg { stroke-width: 1.6; } #ui .cm-count { color: #fff; } #ui .cm-count span { color: rgb(241 248 252 / .9); }
+#ui .cm-x { background: rgb(240 248 252 / .14); box-shadow: inset 0 0 0 1px rgb(240 248 252 / .5); }
+/* ---------- 圓鈕＋膠囊 ---------- */
+#ui .cm-go .v4-pill, .sh-go.v4-pill { height: 48px; padding: 0 5.5px; gap: 0; background: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; isolation: isolate; } :is(#ui .cm-go .v4-pill, .sh-go.v4-pill)::after { content: none; }
+#ui .cm-go .v4-pill > .cm-two:not(.cm-word), .sh-go .sh-disc { display: grid; place-items: center; width: 37px; height: 37px; flex: none; border-radius: 50%; background: var(--sh-white); color: var(--sh-ink); }
+#ui .cm-go .cm-word, .sh-go .sh-word { display: grid; align-items: center; height: 37px; padding: 0 18px; border-radius: 99px; background-color: var(--gl-tint); box-shadow: inset 0 0 0 1px rgb(240 248 252 / .5); -webkit-backdrop-filter: var(--gl-fx); backdrop-filter: var(--gl-fx); color: #fff; font-weight: 500; } #ui .cm-go .cm-word { margin-left: 22px; } .sh-go .sh-word { margin-right: 22px; }
+/* ---------- 手機下面 ---------- */
+#ui .cm-pill { height: 48px; width: 250px; margin-left: -125px; padding: 0 5.5px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; isolation: isolate; } #ui .cm-pill::after { content: none; }
+#ui .cm-pill button { position: relative; width: 37px; height: 37px; flex: none; border-radius: 50%; background: var(--sh-white); color: var(--sh-ink); } #ui .cm-pill button::after { content: ""; position: absolute; inset: -6px; } #ui .cm-pill button:disabled { opacity: 1; background: rgb(240 248 252 / .4); } #ui .cm-pill button svg { margin: auto; stroke-width: 1.6; }
+#ui .cm-now { align-items: center; justify-content: center; flex: 1; height: 37px; margin: 0 21px; border-radius: 99px; background-color: var(--gl-tint); box-shadow: inset 0 0 0 1px rgb(240 248 252 / .5); -webkit-backdrop-filter: var(--gl-fx); backdrop-filter: var(--gl-fx); color: #fff; font-size: 13px; letter-spacing: .06em; gap: 8px; } #ui .cm-now b { color: #fff; font: 600 12.5px/1 var(--sans); }
+/* ---------- 地球、頁尾 ---------- */
+.is-shell .en-pin.is-home > span { background: rgb(92 128 160 / .84); box-shadow: inset 0 0 0 1px rgb(240 248 252 / .5); }
+.is-shell .en-card { background: rgb(104 142 172 / .46); box-shadow: inset 0 0 0 1px rgb(240 248 252 / .44); } .is-shell .en-talk > span { background: var(--sh-white); color: var(--sh-ink); box-shadow: none; }
+/* ---------- 滑鼠 ---------- */
+@media (hover: hover) {
+  #ui .cm-burger:hover, #ui .cm-foot .cm-key:hover, #ui .cm-pill button:not(:disabled):hover { background: #fff; box-shadow: 0 0 0 3px rgb(255 255 255 / .34); } #ui .cm-x:hover { background: var(--sh-white); color: var(--sh-ink); }
+  #ui .cm-top:hover, #ui .cm-go .v4-pill:hover, .sh-go:hover, #ui .cm-mark:hover .cm-tag { --sh-line: rgb(250 253 255 / .9); } #ui .cm-mark:hover .w { background: rgb(60 106 146 / .94); } .sh-go:hover .sh-disc, #ui .cm-go .v4-pill:hover > .cm-two:not(.cm-word) { background: #fff; }
+}
+#ui .is-pin .cm-mark:focus-visible .cm-name { outline: none; } #ui .cm-mark:focus-visible .cm-tag { outline: 1.5px solid var(--acc); outline-offset: 4px; border-radius: 99px; }
+/* 開場前先畫一次 */
+#ui .is-pin.is-warm :is(.cm-tag, .cm-disc b) { opacity: 1 !important; transition: none !important; } #ui .is-pin.is-warm.is-half :is(.cm-tag, .cm-disc b) { opacity: .5 !important; will-change: transform, opacity; }
+/* ---------- 手機 ---------- */
+@media (max-width: 760px), (max-height: 480px) {
+  :root { --gl-fx: blur(12px) brightness(.8); --gl-fx-pane: blur(22px) saturate(80%) brightness(.8); } #ui :is(.cm-card)::before { border-radius: 30px; }
+  #ui :is(.cm-burger, .cm-go .v4-pill:not([aria-pressed="true"]))::before { content: ""; position: absolute; z-index: -1; inset: -5px; border: 1px solid var(--sh-line); border-radius: 50%; background: var(--sh-fill); opacity: 1; }
+  #ui .cm-top { height: 48px; top: var(--top); padding: 0; } #ui .cm-top > .v4-glass { display: none; } #ui .cm-burger { width: 40px; height: 40px; margin: 4px; background: var(--sh-white); } #ui.is-menu .cm-burger { box-shadow: none; } #ui .cm-burger i { left: 12px; top: 16.5px; width: 16px; } #ui .cm-burger i + i { top: 22.5px; } #ui .cm-burger::after { content: ""; position: absolute; inset: -5px; }
+  #ui .is-pin { --w: 78px; } #ui .is-pin .cm-mark .cm-name { display: none; } #ui .cm-tag { font-size: 11.5px; height: 32px; padding: 0 4.5px; } #ui .cm-tag b { width: 23px; height: 23px; font-size: 11px; } #ui .cm-tag .w { height: 23px; margin-left: 14px; padding: 0 10px; font-size: 12px; letter-spacing: .03em; } #ui .cm-tag i { display: none; } #ui .cm-tag u { display: block; line-height: 1; padding-top: 1px; } #ui .is-pin .cm-disc b { width: 23px; height: 23px; font-size: 11px; }
+  #ui .cm-go .v4-pill:not([aria-pressed="true"]) { width: 38px; height: 38px; margin: 0 5px 5px 0; padding: 0; } #ui .cm-go .v4-pill:not([aria-pressed="true"]) .cm-word { display: none; }
+  #ui .cm-card { left: 17px; right: 17px; } #ui .cm-foot { gap: 19px; }
+}
+@media (max-height: 480px) { #ui .cm-card { left: 24px; right: auto; } }
+@media (max-width: 380px) { #ui .cm-pill { width: 226px; margin-left: -113px; } #ui .cm-now { margin: 0 17px; letter-spacing: .02em; } }
+@media (max-height: 480px) and (max-width: 760px) { #ui .cm-pill { width: 226px; } }
+@media (max-height: 480px) { #ui .cm-pill.is-aside { margin-left: 60px; } } @media (max-height: 480px) and (max-width: 760px) { #ui .cm-pill.is-aside { margin-left: 26px; } }
+@media (prefers-reduced-transparency: reduce) { :root { --gl-tint: rgb(84 118 146 / .97); --gl-tint-deep: rgb(84 118 146 / .97); --gl-tint-pane: rgb(70 104 132 / .97); --gl-fx: none; --gl-fx-pane: none; } }

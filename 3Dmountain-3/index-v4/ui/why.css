@@ -1,0 +1,86 @@
+/* 海岸上的文案（2026-12-26）。字級、顏色、玻璃都從 ui.css／glass.css 來；這裡只管位置。
+   四個理由同一個格子：字一塊、圓照片一顆，一左一右輪流。會動的只有 transform 和 opacity。 */
+#story .why, #story .news { position: absolute; inset: 0; }
+#story .why { --d: clamp(190px, min(16vw, 29.8vh), 400px); --gap: clamp(72px, 6.6vw, 150px); --col: clamp(270px, 18.8vw, 470px); --cy: 73.8%; }
+#story .why-p { position: absolute; left: 50%; top: var(--cy); width: calc(var(--col) + var(--gap) + var(--d)); height: var(--d); margin-left: calc((var(--col) + var(--gap) + var(--d)) / -2); margin-top: calc(var(--d) / -2); display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+#story .why-p.is-flip { flex-direction: row-reverse; }
+#story .why-words { position: relative; width: var(--col); flex: none; will-change: transform; }
+#story .why-photo { position: relative; width: var(--d); height: var(--d); flex: none; will-change: transform; border-radius: 50%; overflow: hidden; background: #3a5a76; box-shadow: 0 22px 56px -14px rgb(6 20 38 / .55); }
+#story .why-photo img { position: absolute; left: -8%; top: 0; width: 116%; height: 100%; max-width: none; object-fit: cover; will-change: transform; }
+/* 圓的邊：一像素多的細光，朝太陽的右上亮、另一邊淡 */
+#story .why-photo::after { content: ""; position: absolute; inset: 0; border-radius: 50%; padding: 1.25px; background: linear-gradient(218deg, rgb(244 250 253 / .92), rgb(226 240 248 / .42) 34%, rgb(214 232 243 / .26) 68%, rgb(226 240 248 / .38)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); will-change: transform; }
+
+/* 近處的海深一點點，亮的浪上字也清楚；和字一起淡入淡出 */
+#story .why-shade { position: absolute; inset: 40% 0 0; pointer-events: none; background: linear-gradient(rgb(24 60 95 / 0), rgb(24 60 95 / .13) 18%, rgb(24 60 95 / .29) 42%, rgb(24 60 95 / .34)); }
+
+/* 一種淡入：進來 .8 秒、離開 .4 秒 */
+#story :is(.why-words, .why-photo, .why-row, .why-shade) { opacity: 0; transition: opacity .4s linear; }
+#story :is(.why-p.is-on > .why-words, .why-p.is-on > .why-photo.is-in, .why-row.is-on, .why-shade.is-on) { opacity: 1; transition: opacity .8s var(--soft); }
+#story .is-warm { opacity: .004 !important; transition: none !important; transform: none !important; }
+
+/* 字的節奏。影子很散，只是把字後面的浪壓平一點 */
+#story :is(.why-words, .news-words) { text-shadow: 0 0 24px rgb(9 26 44 / .56), 0 0 7px rgb(9 26 44 / .36); }
+#story .why-no { position: absolute; right: calc(100% + 22px); top: calc(var(--fs-title) * .54 - .4em); color: var(--ink); font-size: calc(var(--fs-note) + 1px); text-shadow: 0 0 14px rgb(9 26 44 / .75), 0 0 5px rgb(9 26 44 / .6); }
+@media (min-width: 761px) and (max-width: 900px) { #story .why-no { right: calc(100% + 10px); } }   /* 直的平板：號碼不要碰到聲音的圓圈 */
+#story .why-words .v4-lead { margin-top: clamp(12px, 2vh, 20px); }
+#story .why-words .v4-body { margin-top: 14px; max-width: 27em; color: var(--ink); }
+#story .why-r .v4-body .v4-l { display: block; }   /* 都是兩行，四個才會一樣高 */
+#story .why-tags { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 0 12px; color: rgb(236 245 250 / .92); }
+
+/* 開頭：標題和說明，站在同一條線上 */
+#story .why-intro { justify-content: center; text-align: center; }
+#story .why-intro .why-words { width: min(720px, 88%); }
+#story .why-intro .v4-body { margin-inline: auto; max-width: 36em; }
+
+/* 四個名字一排：走到哪裡、點了可以過去 */
+#story .why-row { position: absolute; left: 50%; bottom: calc(var(--edge) - 6px); width: calc(var(--col) + var(--gap) + var(--d)); margin-left: calc((var(--col) + var(--gap) + var(--d)) / -2); display: flex; align-items: center; }
+#story .why-row li { display: flex; align-items: center; } #story .why-row li + li { flex: 1 1 auto; }
+#story .why-row i { flex: 1 1 24px; height: 1px; margin: 0 clamp(12px, 1.2vw, 24px); background: rgb(226 240 248 / .26); overflow: hidden; }
+#story .why-row b { display: block; height: 100%; background: var(--acc); transform: scaleX(0); transform-origin: 0 50%; }
+#story .why-row button { padding: 10px 2px; font-size: calc(var(--fs-note) - 1px); line-height: 1; letter-spacing: .08em; color: rgb(230 241 247 / .84); transition: color .4s var(--soft); }
+#story .why-row li:first-child button { padding-left: 0; } #story .why-row li:last-child button { padding-right: 0; margin-right: -.08em; }
+#story .why-row.is-on button { pointer-events: auto; }
+#story .why-row button.is-now, #story .why-row button:hover { color: var(--ink); }
+
+/* 最新消息：外海中間 */
+#story .news { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 31vh; text-align: center; pointer-events: none; }
+#story .news-box { display: flex; flex-direction: column; align-items: center; }   /* 雲會看著這個範圍，不蓋到字 */
+#story .news-words { will-change: transform; opacity: 0; }
+#story .news .v4-lead { margin-top: clamp(12px, 2vh, 20px); } #story .news .v4-body { margin-top: 12px; color: var(--ink); }
+#story .news a { margin-top: 30px; opacity: 0; will-change: transform; } #story .news:not([inert]) a { pointer-events: auto; }
+
+/* ---------- 直的畫面：照片在上、字在下，照片一左一右 ---------- */
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  #story .why { --d: clamp(200px, 26vw, 300px); --in: calc(var(--edge) + 88px); }
+  #story .why-p { left: var(--in); right: var(--in); top: auto; bottom: calc(var(--edge) + 84px); width: auto; height: auto; margin: 0; flex-direction: column-reverse !important; align-items: flex-start; justify-content: flex-start; gap: 36px; }
+  #story .why-p:not(.is-flip) > .why-photo { align-self: flex-end; } #story .why-words { width: 100%; }
+  #story .why-row { left: var(--in); right: var(--in); width: auto; margin: 0; }
+  #story .why-intro { align-items: center; }
+}
+@media (max-width: 760px) and (min-height: 481px) {
+  #story .why { --d: clamp(112px, min(40vw, 19vh), 190px); --in: 24px; }
+  #story .why-p { bottom: 100px; gap: 22px; } #story .why-row { display: none; }
+  #story .why-words { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; } #story .why-words > * { grid-column: 1 / -1; }
+  #story .why-words > .why-no { position: static; grid-column: 1; align-self: center; } #story .why-words > .why-no + .v4-title { grid-column: 2; }
+  #story .why-words .v4-lead { margin-top: 8px; } #story .why-words .v4-body { margin-top: 6px; line-height: 1.75; } #story .why-tags { margin-top: 10px; }
+  #story .why-intro .why-words { display: block; width: 100%; } #story .why-intro .v4-body { display: none; }
+  #story .news { padding: 34vh 24px 0; } #story .news a { margin-top: 24px; }
+}
+@media (max-width: 760px) and (min-height: 481px) and (max-height: 640px) { #story .news { padding-top: 24vh; } #story .news a { margin-top: 14px; } }   /* 很矮的手機：按鈕不能壓到下面的膠囊 */
+
+/* ---------- 橫著拿的手機：標題在左下、說明在右下，中間讓給換章的按鈕 ---------- */
+@media (max-height: 480px) {
+  #story .why { --d: clamp(84px, 27vh, 124px); --in: clamp(20px, 3vw, 44px); }
+  #story .why-row, #story .why-intro .v4-body { display: none; }
+  #story .why-p { left: var(--in); right: var(--in); top: auto; bottom: 20px; width: auto; height: auto; margin: 0; display: block; }
+  #story .why-r > .why-words { width: 100%; height: var(--d); display: grid; grid-template-columns: calc(50% - 132px) 1fr; grid-template-rows: auto auto 1fr; column-gap: 264px; }   /* 標題比按鈕高，不會碰到 */
+  #story .why-r > .why-photo { position: absolute; left: 0; bottom: 0; } #story .why-no { display: none; }
+  #story .why-r .v4-title, #story .why-r .v4-lead { grid-column: 1; margin: 0 0 0 calc(var(--d) + 16px); } #story .why-r .v4-title { grid-row: 1; } #story .why-r .v4-lead { grid-row: 2; margin-top: 4px; }
+  #story .why-r .v4-body { grid-column: 2; grid-row: 1 / 3; margin: 0; line-height: 1.7; } #story .why-r .why-tags { grid-column: 2; grid-row: 3; margin: 6px 0 0; }
+  #story .why-r .v4-lead { white-space: nowrap; } #story .why-intro { bottom: 76px; } #story .why-intro .why-words { margin-inline: auto; }
+  #story .news { padding: 38vh 24px 74px; } #story .news a { margin-top: 12px; } #story .news .v4-lead, #story .news .v4-body { margin-top: 2px; }
+}
+@media (max-height: 480px) and (max-width: 760px) {   /* 小一點的手機橫著拿：整塊站到按鈕上面 */
+  #story .why { --d: 84px; } #story .why-r { bottom: 80px; } #story .why-r > .why-words { grid-template-columns: auto auto; justify-content: space-between; column-gap: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { #story * { transition-duration: .2s !important; } }

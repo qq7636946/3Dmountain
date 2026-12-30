@@ -11,7 +11,6 @@
   /* ---------- 字：和首頁同一組 ---------- */
   --soft: cubic-bezier(.22, .61, .36, 1); --out: cubic-bezier(.16, 1, .3, 1); --title: "DM Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --ink: #f1f8fa; --ink-2: rgb(230 241 247 / .88); --ink-3: rgb(222 236 245 / .76); --acc: #9fdcec;
-  --fs-title: clamp(28px, min(4.13vw, 6.4vh), 64px); --lead: clamp(16px, min(1.16vw, 2.3vh), 22px); --sub: clamp(16px, 1.1vw, 20px); --body: clamp(14.5px, .86vw, 17px);
   --ios-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "DM Sans", "PingFang TC", "Microsoft JhengHei", sans-serif;   /* 首頁介面的中文是蘋方／正黑，不是 Noto */
   --shade-text: 0 0 24px rgb(9 26 44 / .56), 0 0 7px rgb(9 26 44 / .36);
 
@@ -59,7 +58,7 @@ svg { stroke-width: 1.3; }
 
 /* ---------- 按鈕 ---------- */
 .btn, .ico { height: var(--ctl); transition: var(--gl-move), opacity .6s var(--soft); -webkit-tap-highlight-color: transparent; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; padding: 0 22px; font: 500 13px/1 var(--title); letter-spacing: .08em; white-space: nowrap; color: #fff; text-shadow: 0 1px 7px #12325180; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; padding: 0 22px; font: 500 var(--fs-btn)/1 var(--title); letter-spacing: .08em; white-space: nowrap; color: #fff; text-shadow: 0 1px 7px #12325180; }
 .ico { width: var(--ctl); display: inline-grid; place-items: center; }
 :is(.btn, .ico, .ux-btn, .ux-pill) svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; } .btn svg { width: 16px; height: 16px; } .ico svg { width: 15px; height: 15px; }
 @media (hover: hover) {
@@ -175,9 +174,9 @@ svg { stroke-width: 1.3; }
 
 /* ---------- 下面的膠囊（手機、直的畫面） ---------- */
 .ux-pill { position: fixed; z-index: 33; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); translate: -50% 0; width: min(322px, calc(100% - 28px)); height: 48px; padding: 5px; display: none; align-items: center; color: #fff; font-family: var(--ios-sans); }
-.ux-pill p { position: relative; flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 10px; padding: 0 12px 5px; font-weight: 500; font-size: 13.5px; line-height: 1; letter-spacing: .1em; white-space: nowrap; }
+.ux-pill p { position: relative; flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 10px; padding: 0 12px 5px; font-family: var(--title); font-weight: 500; font-size: 13.5px; line-height: 1; letter-spacing: .1em; white-space: nowrap; }
 .ux-pill .ux-btn { width: 38px; height: 38px; }
-.ux-pill p b { font-weight: 600; font-size: 12px; letter-spacing: .04em; font-variant-numeric: tabular-nums; color: #bceeff; }
+.ux-pill p b { font-family: var(--ios-sans); font-weight: 600; font-size: 12px; letter-spacing: .04em; font-variant-numeric: tabular-nums; color: #bceeff; }
 .ux-pill p::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 0; height: 1px; border-radius: 99px; background: linear-gradient(90deg, #a8e8ff var(--p, 10%), rgb(255 255 255 / .18) 0); }
 
 /* ---------- 打開選單、打開一顆球：周邊的介面退開；LOGO 和右上角那一顆留著（球打開的時候它是 X） ---------- */
@@ -198,7 +197,7 @@ svg { stroke-width: 1.3; }
 .cm-menu .zh { font-weight: 500; font-size: clamp(14px, 1vw, 18px); letter-spacing: .1em; color: var(--ink-2); transition: opacity .35s var(--soft), color .35s var(--soft); }
 @media (hover: hover) { .cm-menu ol:has(a:hover) a:not(:hover) > * { opacity: .34; } .cm-menu a:hover .zh { color: var(--acc); } .cm-menu li a:hover .en { transform: translateX(.13em); } }
 .cm-menu ol:has(:focus-visible) a:not(:focus-visible) > * { opacity: .34; } .cm-menu li a:focus-visible { outline: none; } .cm-menu a:focus-visible .zh { color: var(--acc); }
-.cm-side { position: absolute; right: var(--edge); top: 50%; width: 236px; transform: translateY(-50%); display: grid; justify-items: start; gap: 26px; opacity: 0; transition: opacity .2s linear; } .cm-side p { font-size: 17px; line-height: 1.7; letter-spacing: .08em; } .is-menu .cm-side { opacity: 1; transition: opacity .8s var(--soft) .78s; }
+.cm-side { position: absolute; right: var(--edge); top: 50%; width: 236px; transform: translateY(-50%); display: grid; justify-items: start; gap: 26px; opacity: 0; transition: opacity .2s linear; } .cm-side p { font-size: var(--fs-lead); line-height: 1.7; letter-spacing: .06em; } .is-menu .cm-side { opacity: 1; transition: opacity .8s var(--soft) .78s; }
 .cm-menu footer { position: absolute; left: calc(var(--edge) + var(--col)); right: var(--edge); bottom: calc(var(--edge) + 4px); display: flex; align-items: center; justify-content: space-between; opacity: 0; transition: opacity .2s linear; } .is-menu .cm-menu footer { opacity: 1; transition: opacity .8s var(--soft) .5s; } .is-menu .cm-menu.is-deep footer { transition-delay: .95s; }
 .cm-social { font-weight: 500; font-size: 14px; letter-spacing: .04em; color: var(--ink-2); }
 .cm-hear { display: none; align-items: center; gap: 14px; height: 44px; font-weight: 500; font-size: 14px; letter-spacing: .1em; }
@@ -206,7 +205,7 @@ svg { stroke-width: 1.3; }
 
 /* ---------- 大螢幕、窄的橫式 ---------- */
 @media (min-width: 2200px) and (min-height: 1100px) {
-  :root { --bar: 60px; --top: 28px; --edge: 60px; --fs-title: 80px; --lead: 26px; --body: 19px; }
+  :root { --bar: 60px; --top: 28px; --edge: 60px; }
   .ux-brand svg { width: 200px; } .ux-head { height: 50px; } .ux-burger { width: 50px; height: 50px; } .ux-nav { height: 56px; padding: 7px; grid-template-columns: 42px minmax(392px, auto) 42px; } .ux-btn { width: 42px; height: 42px; } .ux-zh { font-size: 16px; }
   .ux-rail { --rail: 400px; } .ux-lens { width: 32px; height: 32px; margin: -16px 0 0 -16px; } .ux-node span + b + span { font-size: 15.5px; } .ux-node b { font-size: 13px; }
   .ux-tele { --track-h: 256px; gap: 22px; } .ux-dial { width: 62px; height: 62px; } .ux-cur { font-size: 18.5px; }
@@ -227,7 +226,6 @@ svg { stroke-width: 1.3; }
 }
 @media (max-width: 760px), (max-height: 480px) { :root { --edge: 20px; --top: 14px; } .ux-brand { left: var(--edge); top: var(--top); width: auto; } .ux-brand svg { width: 128px; } .ux-head { right: var(--edge); top: var(--top); } .ux-burger i { left: calc(50% - 7.5px); top: calc(50% - 3px); } .ux-burger i + i { top: calc(50% + 2.2px); } }
 @media (max-width: 760px) {
-  :root { --fs-title: clamp(28px, min(9.6vw, 11vh), 42px); --lead: 16px; --body: 15px; }
   .cm-menu { padding: 88px 24px 120px; } .cm-menu li a { grid-template-columns: auto; } .cm-menu .en { font-size: clamp(34px, min(12.4vw, 8.4vh), 60px); line-height: 1.12; } .cm-menu .zh { order: 2; margin: 2px 0 clamp(8px, 1.9vh, 18px) 2px; letter-spacing: .08em; } .cm-menu footer { left: 26px; right: 24px; bottom: 28px; } .cm-glow { width: 720px; height: 720px; margin: -360px; }
 }
 @media (orientation: portrait) { .ux-hint { bottom: calc(82px + env(safe-area-inset-bottom)); } }

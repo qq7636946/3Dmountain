@@ -160,8 +160,10 @@ void main(){ float H=aP.w, ph=fract(aQ.x+uT*aQ.y/H), y=ph*H, w=.03+.10*ph; vec3 
   (window.GO_ENV ||= {}).sea = async (gl, o) => {
     const phone = !!o.phone, SM = phone ? "-m" : "", T2 = gl.TEXTURE_2D, TA = gl.TEXTURE_2D_ARRAY, MIP = gl.LINEAR_MIPMAP_LINEAR; let W = 0, H = 0;
     const env = { length: 162, stops: [0, 1, 2, 3, 4, 5].map(i => i * STEP), fov: LOOK.fov * PI / 180, water: null, tex: null, size, draw, path, bind, need() { }, ready: null, dispose() { }, LOOK, MOODS };
-    const get = async u => { const r = await fetch(u); if (!r.ok) throw Error(u.split("/").pop() + " " + r.status); return r; }, pic = u => get(u).then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: "none", premultiplyAlpha: "none", colorSpaceConversion: "none" }));
-    const F = { bin: get(MODEL + "sea.bin").then(r => r.arrayBuffer()), logo: get(HERE + "scene.bin" + VER).then(unzip).then(unpack), ceil: pic(HERE + "ceil.webp" + VER), det: pic(MODEL + `detail${SM}.webp`), sand: pic(MODEL + `sand${SM}.webp`), wav: pic(MODEL + "waves.webp"), lr: pic(MODEL + "light-rock.webp"), lg: pic(MODEL + "light-ground.webp"), rk: [0, 1, 2, 3, 4, 5].map(i => pic(MODEL + `rock-${i}${SM}.webp`)) };
+    /* 先用頁面一開始就去拿的那一份（__EARLY__）；中途斷線就再拿，最多三次 */
+    const EARLY = window.__EARLY__ || {}, take = async (u, how) => { for (let i = 0; ; i++) try { const e = EARLY[u]; delete EARLY[u]; const r = await e || await fetch(u); if (!r.ok) throw Error(u.split("/").pop() + " " + r.status); return await how(r); } catch (e) { if (i > 1) throw e; await new Promise(k => setTimeout(k, 300 + i * 500)); } };
+    const pic = u => take(u, r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: "none", premultiplyAlpha: "none", colorSpaceConversion: "none" }));
+    const F = { bin: take(MODEL + "sea.bin", r => r.arrayBuffer()), logo: take(HERE + "scene.bin" + VER, unzip).then(unpack), ceil: pic(HERE + "ceil.webp" + VER), det: pic(MODEL + `detail${SM}.webp`), sand: pic(MODEL + `sand${SM}.webp`), wav: pic(MODEL + "waves.webp"), lr: pic(MODEL + "light-rock.webp"), lg: pic(MODEL + "light-ground.webp"), rk: [0, 1, 2, 3, 4, 5].map(i => pic(MODEL + `rock-${i}${SM}.webp`)) };
     for (const p of [...Object.values(F).flat()]) p.catch(() => { });
 
     const make = (vs, fs) => { const p = gl.createProgram(), a = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].map(([t, s]) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(p, x); return x; }); gl.linkProgram(p); return { p, a, u: null }; };

@@ -15,12 +15,15 @@
        1. <ul id="focus">   焦點：後台有勾「焦點」的消息，最多 5 則，照輸出順序就是輪播順序
        2. <nav id="cats">   分類
        3. <ol id="rows">    列表：全部消息，新到舊；下面 <nav id="pages"> 是頁碼
+     每一則的 <a href="…"> 填文章內頁的網址（示意：news-article.html?n=1）。留 "#" 才會在這一頁用玻璃視窗打開。
      首頁換檔名時，改最上面 <html> 的 data-home。 -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&display=swap" media="print" onload="this.media='all'" data-font>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" media="print" onload="this.media='all'" data-font>
-<link rel="stylesheet" href="news-ui/ui.css?v=arrow-1">
+<script>(function(w,d){if(!w.WebGL2RenderingContext)return;/* 3D 要的檔案現在就去拿，不等程式載完；拿不到的，用的人自己會再拿一次。__EARLY__＝網址 → 還在路上的那一份 */
+var c=navigator.connection,E=w.__EARLY__={};function g(p,l){l.split(" ").forEach(function(f){var u=new URL(p+f,d.baseURI).href;E[u]=fetch(u,{priority:"low"}).then(function(r){return r.ok?r:null}).catch(function(){return null})})}
+if(c&&c.saveData)return;var m=matchMedia("(max-width: 760px), (max-aspect-ratio: 9/10)").matches?"-small":"",v="?v=1229h";   /* 首頁那片海和雲：從首頁過來時已經在快取裡 */
+g("index3/sea/","isles"+m+".json"+v+" isles"+m+".bin"+v+" isles"+m+".webp"+v+" shore"+m+".webp"+v+" swell.webp foam.webp");g("index-v4/end/","clouds-v4.webp")})(window,document)</script>
+<!-- 字：全站同一套，字級和字型都在 type/type.css（2026-12-30）。這裡不要加字型的 preload 或 document.fonts.load：量過，第一個畫面會晚 0.3 秒 -->
+<link rel="stylesheet" href="type/type.css?v=e6a309f09">
+<link rel="stylesheet" href="news-ui/ui.css?v=4f9992f00">
 <script>/* 換頁轉場（prototypes/home/page-turn.js）：上一頁交過來的水面，第一個畫面就是它。貼在 <head> 裡、page-turn.js 那一行的前面（放在 <body> 裡會先閃一格底色）*/
 (function(d,w){var h=d.documentElement,k,i;try{k=JSON.parse(sessionStorage.getItem("fi-turn"));sessionStorage.removeItem("fi-turn")}catch(e){}
 if(!k||!h.hasAttribute("data-page-turn")||/[?&]turn=0(&|$)/.test(location.search)||Date.now()-k.t>15e3||k.from===(location.pathname.split("/").pop()||"index.html"))return;
@@ -38,18 +41,6 @@ if(h.getAttribute("data-page-turn")==="home"&&i.animate)i.animate({opacity:[1,0]
 <link rel="modulepreload" href="news-ui/plan.js">
 <link rel="modulepreload" href="news-ui/clouds.js">
 <link rel="modulepreload" href="index-v4/end/water-edge.js">
-<!-- 首頁那片海和雲的圖：一開始就先拿；從首頁過來時已經在快取裡 -->
-<link rel="preload" as="fetch" crossorigin href="index3/sea/isles.json?v=1229h" media="(min-width: 761px) and (min-aspect-ratio: 9/10)">
-<link rel="preload" as="fetch" crossorigin href="index3/sea/isles.bin?v=1229h" media="(min-width: 761px) and (min-aspect-ratio: 9/10)">
-<link rel="preload" as="fetch" crossorigin href="index3/sea/isles.webp?v=1229h" media="(min-width: 761px) and (min-aspect-ratio: 9/10)">
-<link rel="preload" as="fetch" crossorigin href="index3/sea/shore.webp?v=1229h" media="(min-width: 761px) and (min-aspect-ratio: 9/10)">
-<link rel="preload" as="fetch" crossorigin href="index3/sea/isles-small.json?v=1229h" media="(max-width: 760px), (max-aspect-ratio: 9/10)">
-<link rel="preload" as="fetch" crossorigin href="index3/sea/isles-small.bin?v=1229h" media="(max-width: 760px), (max-aspect-ratio: 9/10)">
-<link rel="preload" as="fetch" crossorigin href="index3/sea/isles-small.webp?v=1229h" media="(max-width: 760px), (max-aspect-ratio: 9/10)">
-<link rel="preload" as="fetch" crossorigin href="index3/sea/shore-small.webp?v=1229h" media="(max-width: 760px), (max-aspect-ratio: 9/10)">
-<link rel="preload" as="fetch" crossorigin href="index3/sea/swell.webp">
-<link rel="preload" as="fetch" crossorigin href="index3/sea/foam.webp">
-<link rel="preload" as="fetch" crossorigin href="index-v4/end/clouds-v4.webp">
 </head>
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>
@@ -114,11 +105,11 @@ if(h.getAttribute("data-page-turn")==="home"&&i.animate)i.animate({opacity:[1,0]
 
     <!-- 套程式 1：焦點。後台勾「焦點」的消息，最多 5 則（畫面上的玻璃就是讀這裡） -->
     <ul id="focus">
-      <li data-cat="company"><a href="#"><img src="images/news/01.webp" width="1024" height="628" alt="" loading="lazy"><time datetime="2026-12-14">2026.12.14</time><span class="c">公司消息</span><h3 class="t">公司消息標題</h3><p class="s">恒灝的最新動態與重要資訊，將在此持續更新。</p></a><div class="b" hidden>內文放這裡。</div></li>
-      <li data-cat="insight"><a href="#"><img src="images/news/02.webp" width="1024" height="628" alt="" loading="lazy"><time datetime="2026-12-08">2026.12.08</time><span class="c">產業觀點</span><h3 class="t">產業觀點標題</h3><p class="s">持續觀察科技、產業與金融市場，分享值得關注的思考。</p></a><div class="b" hidden>內文放這裡。</div></li>
-      <li data-cat="event"><a href="#"><img src="images/news/03.webp" width="1024" height="628" alt="" loading="lazy"><time datetime="2026-11-28">2026.11.28</time><span class="c">活動紀事</span><h3 class="t">活動紀事標題</h3><p class="s">交流、對話與合作的最新紀錄，即將於此呈現。</p></a><div class="b" hidden>內文放這裡。</div></li>
-      <li data-cat="press"><a href="#"><img src="images/news/04.webp" width="1024" height="628" alt="" loading="lazy"><time datetime="2026-11-20">2026.11.20</time><span class="c">媒體報導</span><h3 class="t">媒體報導標題</h3><p class="s">外部媒體的報導與專訪，即將於此呈現。</p></a><div class="b" hidden>內文放這裡。</div></li>
-      <li data-cat="company"><a href="#"><img src="images/news/05.webp" width="1024" height="628" alt="" loading="lazy"><time datetime="2026-11-12">2026.11.12</time><span class="c">公司消息</span><h3 class="t">這裡放比較長的消息標題，太長時會自動分成兩行</h3><p class="s">摘要放這裡。</p></a><div class="b" hidden>內文放這裡。</div></li>
+      <li data-cat="company"><a href="news-article.html?n=1"><img src="images/news/01.webp" width="1024" height="628" alt="" loading="lazy"><time datetime="2026-12-14">2026.12.14</time><span class="c">公司消息</span><h3 class="t">公司消息標題</h3><p class="s">恒灝的最新動態與重要資訊，將在此持續更新。</p></a><div class="b" hidden>內文放這裡。</div></li>
+      <li data-cat="insight"><a href="news-article.html?n=2"><img src="images/news/02.webp" width="1024" height="628" alt="" loading="lazy"><time datetime="2026-12-08">2026.12.08</time><span class="c">產業觀點</span><h3 class="t">產業觀點標題</h3><p class="s">持續觀察科技、產業與金融市場，分享值得關注的思考。</p></a><div class="b" hidden>內文放這裡。</div></li>
+      <li data-cat="event"><a href="news-article.html?n=3"><img src="images/news/03.webp" width="1024" height="628" alt="" loading="lazy"><time datetime="2026-11-28">2026.11.28</time><span class="c">活動紀事</span><h3 class="t">活動紀事標題</h3><p class="s">交流、對話與合作的最新紀錄，即將於此呈現。</p></a><div class="b" hidden>內文放這裡。</div></li>
+      <li data-cat="press"><a href="news-article.html?n=4"><img src="images/news/04.webp" width="1024" height="628" alt="" loading="lazy"><time datetime="2026-11-20">2026.11.20</time><span class="c">媒體報導</span><h3 class="t">媒體報導標題</h3><p class="s">外部媒體的報導與專訪，即將於此呈現。</p></a><div class="b" hidden>內文放這裡。</div></li>
+      <li data-cat="company"><a href="news-article.html?n=5"><img src="images/news/05.webp" width="1024" height="628" alt="" loading="lazy"><time datetime="2026-11-12">2026.11.12</time><span class="c">公司消息</span><h3 class="t">這裡放比較長的消息標題，太長時會自動分成兩行</h3><p class="s">摘要放這裡。</p></a><div class="b" hidden>內文放這裡。</div></li>
     </ul>
 
     <div class="acts" id="acts">
@@ -140,51 +131,51 @@ if(h.getAttribute("data-page-turn")==="home"&&i.animate)i.animate({opacity:[1,0]
 
     <!-- 套程式 3：列表。新到舊。data-client = 示意用，由網頁自己篩選和分頁（每頁 data-per 則）；接後台後把 data-client 拿掉，分類和頁碼就是一般連結 -->
     <ol class="rows" id="rows" data-client data-per="8">
-      <li class="row" data-cat="company"><a href="#">
+      <li class="row" data-cat="company"><a href="news-article.html?n=1">
         <span class="pic"><img src="images/news/01.webp" width="1024" height="628" alt="" loading="lazy" decoding="async"></span><time datetime="2026-12-14">2026.12.14</time><span class="c">公司消息</span>
         <div class="tx"><h3 class="t">公司消息標題</h3><p class="s">恒灝的最新動態與重要資訊，將在此持續更新。</p></div><span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
         <div class="b" hidden>內文放這裡。</div></li>
-      <li class="row" data-cat="insight"><a href="#">
+      <li class="row" data-cat="insight"><a href="news-article.html?n=2">
         <span class="pic"><img src="images/news/02.webp" width="1024" height="628" alt="" loading="lazy" decoding="async"></span><time datetime="2026-12-08">2026.12.08</time><span class="c">產業觀點</span>
         <div class="tx"><h3 class="t">產業觀點標題</h3><p class="s">持續觀察科技、產業與金融市場，分享值得關注的思考。</p></div><span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
         <div class="b" hidden>內文放這裡。</div></li>
-      <li class="row" data-cat="event"><a href="#">
+      <li class="row" data-cat="event"><a href="news-article.html?n=3">
         <span class="pic"><img src="images/news/03.webp" width="1024" height="628" alt="" loading="lazy" decoding="async"></span><time datetime="2026-11-28">2026.11.28</time><span class="c">活動紀事</span>
         <div class="tx"><h3 class="t">活動紀事標題</h3><p class="s">交流、對話與合作的最新紀錄，即將於此呈現。</p></div><span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
         <div class="b" hidden>內文放這裡。</div></li>
-      <li class="row" data-cat="press"><a href="#">
+      <li class="row" data-cat="press"><a href="news-article.html?n=4">
         <span class="pic"><img src="images/news/04.webp" width="1024" height="628" alt="" loading="lazy" decoding="async"></span><time datetime="2026-11-20">2026.11.20</time><span class="c">媒體報導</span>
         <div class="tx"><h3 class="t">媒體報導標題</h3><p class="s">外部媒體的報導與專訪，即將於此呈現。</p></div><span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
         <div class="b" hidden>內文放這裡。</div></li>
-      <li class="row" data-cat="company"><a href="#">
+      <li class="row" data-cat="company"><a href="news-article.html?n=5">
         <span class="pic"><img src="images/news/05.webp" width="1024" height="628" alt="" loading="lazy" decoding="async"></span><time datetime="2026-11-12">2026.11.12</time><span class="c">公司消息</span>
         <div class="tx"><h3 class="t">這裡放比較長的消息標題，太長時會自動分成兩行</h3><p class="s">摘要放這裡。</p></div><span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
         <div class="b" hidden>內文放這裡。</div></li>
-      <li class="row" data-cat="insight"><a href="#">
+      <li class="row" data-cat="insight"><a href="news-article.html?n=6">
         <span class="pic"><img src="images/news/06.webp" width="1024" height="628" alt="" loading="lazy" decoding="async"></span><time datetime="2026-11-05">2026.11.05</time><span class="c">產業觀點</span>
         <div class="tx"><h3 class="t">消息標題放這裡</h3><p class="s">摘要放這裡。</p></div><span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
         <div class="b" hidden>內文放這裡。</div></li>
-      <li class="row" data-cat="event"><a href="#">
+      <li class="row" data-cat="event"><a href="news-article.html?n=7">
         <span class="pic"><img src="images/news/07.webp" width="1024" height="628" alt="" loading="lazy" decoding="async"></span><time datetime="2026-10-27">2026.10.27</time><span class="c">活動紀事</span>
         <div class="tx"><h3 class="t">消息標題放這裡</h3><p class="s">摘要放這裡。</p></div><span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
         <div class="b" hidden>內文放這裡。</div></li>
-      <li class="row" data-cat="press"><a href="#">
+      <li class="row" data-cat="press"><a href="news-article.html?n=8">
         <span class="pic"><img src="images/news/08.webp" width="1024" height="628" alt="" loading="lazy" decoding="async"></span><time datetime="2026-10-20">2026.10.20</time><span class="c">媒體報導</span>
         <div class="tx"><h3 class="t">消息標題放這裡</h3><p class="s">摘要放這裡。</p></div><span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
         <div class="b" hidden>內文放這裡。</div></li>
-      <li class="row" data-cat="company"><a href="#">
+      <li class="row" data-cat="company"><a href="news-article.html?n=9">
         <span class="pic"><img src="images/news/09.webp" width="1024" height="628" alt="" loading="lazy" decoding="async"></span><time datetime="2026-10-13">2026.10.13</time><span class="c">公司消息</span>
         <div class="tx"><h3 class="t">消息標題放這裡</h3><p class="s">摘要放這裡。</p></div><span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
         <div class="b" hidden>內文放這裡。</div></li>
-      <li class="row" data-cat="insight"><a href="#">
+      <li class="row" data-cat="insight"><a href="news-article.html?n=10">
         <span class="pic"><img src="images/news/10.webp" width="1024" height="628" alt="" loading="lazy" decoding="async"></span><time datetime="2026-10-02">2026.10.02</time><span class="c">產業觀點</span>
         <div class="tx"><h3 class="t">消息標題放這裡</h3><p class="s">摘要放這裡。</p></div><span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
         <div class="b" hidden>內文放這裡。</div></li>
-      <li class="row" data-cat="event"><a href="#">
+      <li class="row" data-cat="event"><a href="news-article.html?n=11">
         <span class="pic"><img src="images/news/03.webp" width="1024" height="628" alt="" loading="lazy" decoding="async"></span><time datetime="2026-09-24">2026.09.24</time><span class="c">活動紀事</span>
         <div class="tx"><h3 class="t">消息標題放這裡</h3><p class="s">摘要放這裡。</p></div><span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
         <div class="b" hidden>內文放這裡。</div></li>
-      <li class="row" data-cat="press"><a href="#">
+      <li class="row" data-cat="press"><a href="news-article.html?n=12">
         <span class="pic"><img src="images/news/07.webp" width="1024" height="628" alt="" loading="lazy" decoding="async"></span><time datetime="2026-09-15">2026.09.15</time><span class="c">媒體報導</span>
         <div class="tx"><h3 class="t">消息標題放這裡</h3><p class="s">摘要放這裡。</p></div><span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a>
         <div class="b" hidden>內文放這裡。</div></li>
@@ -203,7 +194,8 @@ if(h.getAttribute("data-page-turn")==="home"&&i.animate)i.animate({opacity:[1,0]
 
 <div id="loader"><div class="cm-dial" role="status" aria-label="載入中"><svg class="ring" viewBox="0 0 148 148" aria-hidden="true"><circle class="bg" cx="74" cy="74" r="73" pathLength="100" vector-effect="non-scaling-stroke"/><circle class="fg" cx="74" cy="74" r="73" pathLength="100" vector-effect="non-scaling-stroke"/></svg><p class="cm-pct" aria-hidden="true"><b>0</b><small>%</small></p><p class="cm-wait" aria-hidden="true">載入中</p></div></div>
 
-<script type="module" src="news-ui/ui.js?v=1"></script>
-<script type="module" src="news-ui/stage.js?v=1"></script>
+<script src="type/type.js?v=1717467ff"></script>
+<script type="module" src="news-ui/ui.js?v=a9674ea74"></script>
+<script type="module" src="news-ui/stage.js?v=4a75cc4e2"></script>
 </body>
 </html>

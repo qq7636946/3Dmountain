@@ -192,8 +192,8 @@ let rz = 0; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = re
 if (F.gaveUp) { renderer.dispose(); renderer.forceContextLoss(); throw new Error('3D 來得太慢，頁面已改用圖片版'); }
 F.drive = { go, move, open, shut, wake, moving };
 { const o = goal; now = -1; settle(true); goal = o; }
-const nap = ms => new Promise(r => setTimeout(r, ms)), warmed = Promise.race([F.fonts, nap(1500)]).then(() => { fit(); return F.warm(); });   /* 海的圖在準備時，同時把頁面上的字和按鈕走一遍 */
-fit(); await Promise.all([world.ready, glass.ready].map(p => Promise.race([Promise.resolve(p).catch(e => console.warn(e)), new Promise(r => setTimeout(r, 6000))]))); world.resize(view, box.keep, box.calm); F.load(.88);
+const nap = ms => new Promise(r => setTimeout(r, ms)), warmed = Promise.race([F.fonts, nap(1500)]).then(() => F.walked).then(() => { fit(); return F.warm(); });   /* 海的圖在準備時，同時把頁面上的字和按鈕走一遍 */
+await F.walked; fit(); await Promise.all([world.ready, glass.ready].map(p => Promise.race([Promise.resolve(p).catch(e => console.warn(e)), new Promise(r => setTimeout(r, 6000))]))); world.resize(view, box.keep, box.calm); F.load(.88);
 const tick = () => new Promise(r => { const t = setTimeout(r, 50); requestAnimationFrame(() => { clearTimeout(t); r(); }); });
 /* 先在載入畫面後面把每個位置、每種狀態都畫過一次：第一次換卡、第一次打開文章都不必再準備東西 */
 async function rehearse() {

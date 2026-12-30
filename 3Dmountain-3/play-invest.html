@@ -13,11 +13,13 @@
 <link rel="icon" href="images/logo.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="play-invest-2/page.webp?v=1233" media="(min-aspect-ratio: 3001/4000)" fetchpriority="high">
 <link rel="preload" as="image" href="play-invest-2/page-m.webp?v=1233" media="(max-aspect-ratio: 3/4)" fetchpriority="high">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap">
-<link rel="stylesheet" href="play-invest-2/ui.css?v=1233">
+<script>(function(w,d){if(!w.WebGL2RenderingContext)return;/* 3D 要的檔案現在就去拿，不等程式載完；拿不到的，用的人自己會再拿一次。__EARLY__＝網址 → 還在路上的那一份 */
+var c=navigator.connection,E=w.__EARLY__={};function g(p,l){l.split(" ").forEach(function(f){var u=new URL(p+f,d.baseURI).href;E[u]=fetch(u,{priority:"low"}).then(function(r){return r.ok?r:null}).catch(function(){return null})})}
+if(c&&c.saveData||/[?&]still\b/.test(location.search))return;var m=Math.min(innerWidth,innerHeight)<600?"-m":"";
+g("images/units/go-2/sea/","sea.bin waves.webp light-rock.webp light-ground.webp detail"+m+".webp sand"+m+".webp"+[0,1,2,3,4,5].map(function(i){return" rock-"+i+m+".webp"}).join(""));g("play-invest-2/","scene.bin?v=1240 ceil.webp?v=1240")})(window,document)</script>
+<!-- 字：全站同一套，字級和字型都在 type/type.css（2026-12-30）。這裡不要加字型的 preload 或 document.fonts.load：量過，第一個畫面會晚 0.3 秒 -->
+<link rel="stylesheet" href="type/type.css?v=e6a309f09">
+<link rel="stylesheet" href="play-invest-2/ui.css?v=48d765878">
 <script>/* 換頁轉場（prototypes/home/page-turn2.js）：上一頁交過來的畫面和標題，第一個畫面就接著演。每一頁都貼同一段，在 <head> 裡、page-turn2.js 那一行的前面（放在 <body> 裡會先閃一格底色）*/
 (function(d,w){var h=d.documentElement,k,p,S;
 /* 離開的那頁和下一頁都用這裡放畫面，接起來才一模一樣。k.c 是按下的時刻，兩頁照同一個時鐘演 */
@@ -36,7 +38,7 @@ if(S)["turn-still","turn-title"].forEach(function(e){(e=d.getElementById(e))&&(e
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
-  --en: var(--fs-title); --big: clamp(46px, min(6.25vw, 12vh), 170px); --zh: var(--lead); --say: var(--body);   /* 字級、顏色、玻璃都在 play-invest-2/ui.css */
+  --en: var(--fs-title); --big: var(--fs-hero); --zh: var(--fs-lead); --say: var(--fs-body);   /* 字級在 type/type.css，顏色、玻璃在 play-invest-2/ui.css */
   --go-k: 1; --step: 120vh; --mid: 74vh; --midm: 70vh; /* 每一站捲多遠 */ --deep: .74 1.0 .84;
 }
 [data-go="valley"] { --mid: 30vh; --midm: 27vh; }
@@ -53,9 +55,9 @@ a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transpar
 .l { display: block; overflow: hidden; } .l > * { display: block; } .w { display: inline-block; }
 h1, h2 { font-weight: 300; } h1 span, h2 span { font-weight: inherit; }
 .way { --k: var(--go-k); } .en { display: block; font-size: calc(var(--en) * var(--k, 1)); letter-spacing: -.008em; line-height: 1.08; text-transform: uppercase; margin-left: -.045em; } .en .l { padding: 0 .03em; margin: 0 -.03em; } .en.big { font-size: var(--big); letter-spacing: -.012em; line-height: 1.04; }
-.zh { display: block; font-size: calc(var(--zh) * var(--k, 1)); font-weight: 500 !important; letter-spacing: .06em; line-height: 1.7; margin-top: .72em; } .zh * { font-weight: 500; }
+.zh { display: block; font-size: calc(var(--zh) * var(--k, 1)); font-weight: 400 !important; letter-spacing: .06em; line-height: 1.7; margin-top: .72em; } .zh * { font-weight: 400; }
 .say { font-size: calc(var(--say) * var(--k, 1)); font-weight: 400; letter-spacing: .035em; line-height: 1.85; max-width: 27em; margin-top: .6em; color: var(--ink-2); }
-.keys { display: flex; flex-wrap: wrap; font-size: calc(var(--say) * var(--k, 1)); font-weight: 500; letter-spacing: .08em; line-height: 1.9; color: var(--acc); } .keys li:not(:last-child)::after { content: "·"; margin: 0 .62em; } .keys [lang] { font-weight: 400; letter-spacing: .06em; margin-left: .2em; }
+.keys { display: flex; flex-wrap: wrap; font-size: calc(var(--say) * var(--k, 1)); font-weight: 500; letter-spacing: .06em; line-height: 1.85; color: var(--acc); } .keys li:not(:last-child)::after { content: "·"; margin: 0 .62em; } .keys [lang] { font-weight: 400; letter-spacing: .06em; margin-left: .2em; }
 .keys.quiet { font-weight: 400; margin-top: .2em; }
 .go { margin-top: 30px; } .go-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 /* ?type=l：字放大三成，按鈕跟著大一號（一個數字 --go-k 就能調） */
@@ -74,7 +76,7 @@ h1, h2 { font-weight: 300; } h1 span, h2 span { font-weight: inherit; }
 
 /* 打開以後 */
 .js .full { position: absolute; left: clamp(24px, 7.4vw, 190px); bottom: clamp(124px, 16.4vh, 240px); visibility: hidden; } .js .full.is-in, .js .full.is-out { visibility: visible; }
-.full .say { max-width: none; font-weight: 500; font-size: clamp(16px, min(.94vw, 1.8vh), 25px); color: var(--ink); } .full .keys { margin-top: .55em; } .full .why { font-size: var(--say); letter-spacing: .03em; line-height: 1.8; margin-top: .2em; color: var(--ink-2); }
+.full .say { max-width: none; font-weight: 500; font-size: var(--say); color: var(--ink); } .full .keys { margin-top: .55em; } .full .why { font-size: var(--say); letter-spacing: .035em; line-height: 1.85; margin-top: .2em; color: var(--ink-2); }
 #insight .full .w, #borders .full .w, [data-long] .full .say .w { display: table; }
 .js .full .l > * { transform: translate3d(0, 112%, 0); opacity: 0; transition: transform .40s cubic-bezier(.5, 0, .75, .4), opacity .20s linear; }
 .js .full.is-out .l > * { transform: translate3d(0, -108%, 0); transition-delay: calc(min(var(--i, 0), 4) * 18ms); }
@@ -83,7 +85,7 @@ h1, h2 { font-weight: 300; } h1 span, h2 span { font-weight: inherit; }
 /* 下方：同樣的球，小的一排；箭頭、關閉 */
 .foot { position: fixed; left: clamp(24px, 7.4vw, 190px); right: var(--edge); bottom: 32px; z-index: 5; height: 64px; display: flex; align-items: center; gap: clamp(8px, 1vw, 24px); visibility: hidden; opacity: 0; pointer-events: none; text-shadow: 0 1px 16px rgb(2 10 20 / .5); transition: opacity .3s linear, visibility 0s .3s; } html:not(.js) .foot, html:not(.js) #ux { display: none; }
 .is-open .foot { visibility: visible; opacity: 1; transition: opacity .9s ease .85s; } .is-open .foot :is(a, button) { pointer-events: auto; }
-.seat { position: relative; display: flex; align-items: center; height: 64px; font-size: clamp(14px, .82vw, 19px); font-weight: 500; letter-spacing: .06em; white-space: nowrap; color: #e9f3f8; } .seat:focus-visible { outline-offset: -4px; border-radius: 34px; }
+.seat { position: relative; display: flex; align-items: center; height: 64px; font-size: var(--fs-label); font-weight: 500; letter-spacing: .08em; white-space: nowrap; color: #e9f3f8; } .seat:focus-visible { outline-offset: -4px; border-radius: 34px; }
 .seat span { padding: 0 14px 0 13px; }
 .many .seat span { max-width: 0; padding: 0; overflow: hidden; opacity: 0; transition: max-width .8s var(--out), opacity .4s linear, padding .8s var(--out); } .many .seat[aria-current] span { max-width: 15em; padding: 0 14px 0 13px; opacity: 1; }
 .seat i { position: relative; flex: none; width: 44px; height: 44px; margin: 0 4px; border-radius: 50%; } .seat svg { position: absolute; inset: -8px; width: 60px; height: 60px; transform: rotate(-90deg); fill: none; stroke: #fff; stroke-width: 1.3; stroke-linecap: round; }
@@ -92,24 +94,24 @@ h1, h2 { font-weight: 300; } h1 span, h2 span { font-weight: inherit; }
 
 @media (hover: hover) { .seat:hover { color: #fff; } }
 @media (max-width: 1500px) { .foot:not(.many) .seat span { padding: 0 8px 0 9px; } }
+@media (min-width: 761px) and (max-width: 900px) { .foot:not(.many) { left: 20px; right: 20px; } .foot:not(.many) .seat { letter-spacing: .04em; } .foot:not(.many) .seat span { padding: 0 3px 0 5px; } }   /* 直的平板：四個選項和兩顆箭頭排得下 */
 /* 平板直式 */
-@media (max-aspect-ratio: 1/1) { :root { --en: clamp(34px, 6.4vw, 60px); --big: clamp(44px, 9vw, 92px); --zh: clamp(16px, 2.4vw, 24px); --say: clamp(15px, 1.95vw, 19px); --deep: 1.9 .74 .9; }
+@media (max-aspect-ratio: 1/1) { :root { --deep: 1.9 .74 .9; }
   .js .st:not(.mid) .way { max-width: none; left: 8vw; right: 8vw; top: 60vh; top: 60svh; translate: none; transform-origin: 40% 30%; } .foot { right: 24px; } }
 /* 手機：球在上，字在下 */
 @media (max-width: 760px) {
-  .mid:not(:first-child) { --en: clamp(27px, 8.3vw, 42px); }
   .type-l { --go-k: 1.1; }
-  :root { --en: var(--fs-title); --big: clamp(42px, 13.4vw, 60px); --zh: 16.5px; --say: 15px; --step: 82vh; --deep: 1.9 .78 .9; }
+  :root { --step: 82vh; --deep: 1.9 .78 .9; }
   .js .st:not(.mid) .way { left: 24px; right: 24px; top: 57vh; top: 57svh; } .js .mid .way { left: 24px; right: 24px; top: var(--midm, 70vh); } .zh { margin-top: .5em; } .say { margin-top: .5em; line-height: 1.75; } .go { margin-top: 18px; }
   .mid .go-row { gap: 8px; flex-wrap: nowrap; } .mid .go-row .btn { flex: 1; padding: 0; letter-spacing: .06em; } .mid .go-row svg { display: none; }
-  .js .full { left: 24px; right: 24px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 78px); } .full .say { font-size: 16px; line-height: 1.7; } .full .why { font-size: 14.5px; } .full .say .w, .full .why .w { display: inline; } .full .why .w { display: inline-block; } .full .keys { font-size: 14.5px; letter-spacing: .05em; }
+  .js .full { left: 24px; right: 24px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 78px); } .full .say { line-height: 1.75; } .full .why { line-height: 1.75; } .full .say .w, .full .why .w { display: inline; } .full .why .w { display: inline-block; }
   .foot { left: 12px; right: 12px; bottom: max(10px, env(safe-area-inset-bottom)); gap: 0; justify-content: space-between; height: 56px; } .seat span, .many .seat span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .seat { height: 56px; width: 56px; justify-content: center; } .many .seat { width: 44px; } .many .seat i { width: 32px; height: 32px; } .many .seat svg { inset: -6px; width: 44px; height: 44px; } .seat i { margin: 0; } .pager { display: none; }
 }
 /* 矮的手機：字小一號、間距收緊，按鈕不碰到下面的點 */
 @media (min-width: 761px) and (max-width: 920px) and (min-aspect-ratio: 1/1) { .st:not(.mid) { --en: 28px; } }
-@media (max-width: 760px) and (max-height: 700px) { :root { --en: clamp(27px, 8.2vw, 32px); --zh: 17px; } .js .st:not(.mid) .way { top: 56.5vh; top: 56.5svh; } .zh { line-height: 1.5; margin-top: .4em; } .say { line-height: 1.65; margin-top: .4em; } .keys { line-height: 1.7; } .go { margin-top: 12px; } .js .mid:not(:first-child) .way { top: calc(var(--midm, 70vh) + 14px); } }
+@media (max-width: 760px) and (max-height: 700px) { :root { --en: min(var(--fs-title), 34px); } .js .st:not(.mid) .way { top: 56.5vh; top: 56.5svh; } .zh { line-height: 1.5; margin-top: .4em; } .say { line-height: 1.65; margin-top: .4em; } .keys { line-height: 1.7; } .go { margin-top: 12px; } .js .mid:not(:first-child) .way { top: calc(var(--midm, 70vh) + 14px); } }
 /* 手機橫放 */
-@media (max-height: 520px) and (min-aspect-ratio: 1/1) { :root { --en: 30px; --big: 44px; --zh: 16px; --say: 14px; --deep: 1.1 1.5 .95; } .zh { margin-top: .3em; } .say { margin-top: .35em; } .go { margin-top: 12px; } .js .mid .way { top: 62vh; } .js .mid:not(:first-child) .way { top: 67vh; } .js .full { left: 24px; bottom: 76px; } .foot { left: 14px; right: 20px; bottom: 4px; gap: 2px; } .seat span { display: none; } .st[data-side="r"] { --tx: 7vw; } .st[data-side="l"] { --tx: 54vw; } }
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) { :root { --deep: 1.1 1.5 .95; } .zh { margin-top: .3em; } .say { margin-top: .35em; } .go { margin-top: 12px; } .js .mid .way { top: 62vh; } .js .mid:not(:first-child) .way { top: 67vh; } .js .full { left: 24px; bottom: 76px; } .foot { left: 14px; right: 20px; bottom: 4px; gap: 2px; } .seat span { display: none; } .st[data-side="r"] { --tx: 7vw; } .st[data-side="l"] { --tx: 54vw; } }
 /* 沒有程式或沒有 WebGL：一般往下捲的頁面，內容都在 */
 html:not(.js) .st { position: relative; padding: 12vh 8vw; } html:not(.js) .plate { width: 100%; height: 50vh; } html:not(.js) .full { margin-top: 1em; } html:not(.js) .full :is(.en, .zh), html:not(.js) .way [data-open] { display: none; } .shot { display: block; width: 100%; max-height: 60vh; object-fit: cover; border-radius: 24px; margin-bottom: 28px; }
 @media (prefers-reduced-motion: reduce) { .st *, .foot, .seat * { transition-duration: .01s !important; transition-delay: 0s !important; } }
@@ -318,8 +320,9 @@ if(rw>.01)i+=WH*rw*max(0.,sin(ph+.6))*(.05+.10*max(0.,lt)+.05*max(0.,-lt));
 i=goAir(i,fz.y);i=deep(i,lv.z);c=mix(c,i,inn);}
 c+=WH*L*(1.-.35*c);C=vec4(c,1.);}
 </script>
+<script src="type/type.js?v=1717467ff"></script>
 <script src="play-invest-2/ui.js?v=arrow-1"></script>
-<script src="play-invest-2/reef.js?v=1233"></script>
+<script src="play-invest-2/reef.js?v=1240"></script>
 <script src="play-invest-2/drops.js?v=1233"></script>
 <script src="play-invest-2/gather.js?v=1233"></script>
 <script src="play-invest-2/page.js?v=arrow-1"></script>

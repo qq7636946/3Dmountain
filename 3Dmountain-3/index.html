@@ -3619,7 +3619,7 @@ async function start() {
   if (end && !end.E.ready) await end.loadRest(calm, feed);
   if (direct) wadeIn();
   { const own = [...document.fonts].find(f => /Noto Sans TC/.test(f.family)), has = (own?.unicodeRange || "").split(",").map(r => r.trim().slice(2).split("-").map(x => parseInt(x, 16))), miss = [...new Set(["ui", "story", "way", "end"].map(k => $(k)?.textContent || "").join("").match(/[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/g) || [])].filter(c => !has.some(([a, b = a]) => c.charCodeAt(0) >= a && c.charCodeAt(0) <= b));
-    if (miss.length) { console.warn("字型小檔裡沒有這些字，改拿完整的字型：" + miss.join("")); document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&display=swap" })); } }
+    if (miss.length) { console.warn("字型小檔裡沒有這些字，只補這幾個字：" + miss.join("")); document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..600&display=swap&text=" + encodeURIComponent(miss.join("")) })); } }
 }
 start().catch(async e => { console.error(e); S.errors.push(String(e)); const none = !document.createElement("canvas").getContext("webgl2"); if (ui?.miss) return ui.miss(none ? "none" : "part"); try { (await import("./index-v4/ui/plain.js")).plain(none ? "none" : "part"); } catch { $("loader").textContent = none ? "這個瀏覽器打不開立體畫面，請換 Chrome、Edge 或 Safari 再試" : "立體地景沒有載完，請重新整理一次"; } });
 </script>

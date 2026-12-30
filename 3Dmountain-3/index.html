@@ -10,6 +10,18 @@
 <link rel="icon" href="images/logo.svg" type="image/svg+xml">
 <!-- index3（2026-12-29）：水下 → 河谷 → 四條河 → 合成一顆球 → 直直落在畫面正中間，水面從那裡打開 → 俯視的海（為何選擇我們）→ 最新消息 → 地球 → 理念 → 頁尾，一條路捲到底。
      合成一顆球以前跟 index-v5-live-card 一樣；之後的鏡頭、球、海、航線和文字都是這一頁自己的，檔案在 index3/。 -->
+<script>/* 下載的保險（2026-12-30）。以前用 <link rel="preload" as="fetch"> 先抓：網路慢的時候（10 Mbps 以下），主程式來拿還沒抓完的檔案，瀏覽器會把它切斷，天空、河、海就整塊不見，河床看起來乾掉。
+   改成自己先抓、整個抓完才交出去。中途斷掉、被限流、伺服器一時出錯，自動再抓三次 */
+(w => {
+  if (!w.fetch || !w.Response) return; const F = w.fetch.bind(w), got = new Map, abs = u => new URL(u.url || u, document.baseURI), nap = t => new Promise(r => setTimeout(r, t));
+  const whole = async (u, o) => { for (let i = 0; ; i++) try { const r = await F(u, i ? { ...o, cache: "reload" } : o); if (i < 3 && (r.status === 429 || r.status > 499)) throw Error(r.status); return { r, b: await r.blob() }; } catch (e) { if (i > 2) throw e; await nap(300 * 3 ** i); } }, give = ({ r, b }) => new Response(b, { status: r.status, statusText: r.statusText, headers: { "content-type": r.headers.get("content-type") || b.type } });
+  w.fetch = (u, o) => { let a; try { a = abs(u); } catch { return F(u, o); } if (a.origin !== location.origin || (o?.method || u.method || "GET") !== "GET" || o?.signal || a.pathname.includes("/index-v4/world/")) return F(u, o);   /* 岩石自己會重試 */
+    const e = got.get(a.href); got.delete(a.href); return (e || whole(u, o)).then(give); };
+  const early = L => { for (const f of L) { const e = whole(f, { priority: "low" }); e.catch(() => { }); got.set(abs(f).href, e); } };
+  if (matchMedia("(pointer: fine), (min-width: 760px) and (min-height: 760px)").matches) early(["index-v4/start/far.bin"]);
+  early(["index-v4/water/sea-far.webp", "index-v4/water/sea-cirrus.webp", "index-v4/water/sea-wave.webp", "index-v4/water/sea-foam.webp", "index-v4/water/sea-map.webp", "index-v4/water/river-info.json", "index-v4/water/river-mesh.bin", "index-v4/water/river-map.webp", "index-v4/water/river-tile.webp", "index-v4/life/drop.json", "index-v4/life/gull.json", "index-v4/life/gull.bin", "index-v4/life/grass.json", "index-v4/life/grass.bin", "index-v4/end/clouds-v4.webp"]);
+})(window);
+</script>
 <script>/* 河谷的形狀和第一眼看到的那張岩石：網頁一打開就在背景下載、解開、壓好，主程式準備好的時候已經在等它（2026-12-30）。任何一步不行就照原本的方法再來一次 */
 (() => {
   const at = "index-v4/world/", dev = /[?&]w(t|tier|fmt)=/.test(location.search), get = (u, o) => fetch(u, o).then(r => { if (!r.ok) throw Error(r.status + " " + u); return r; }), M = window.__MAP__ = {};
@@ -1262,7 +1274,6 @@ if(h.getAttribute("data-page-turn")==="home"&&i.animate)i.animate({opacity:[1,0]
 <link rel="modulepreload" href="index-v4/start/fullscreen.js">
 <link rel="modulepreload" href="index-v4/start/pulse.js" media="(pointer: fine), (min-width: 760px) and (min-height: 760px)">
 <link rel="modulepreload" href="index-v4/start/breath.js" media="(pointer: coarse) and (max-width: 759.9px), (pointer: coarse) and (max-height: 759.9px)">
-<link rel="preload" as="fetch" crossorigin href="index-v4/start/far.bin" media="(pointer: fine), (min-width: 760px) and (min-height: 760px)">
 <link rel="modulepreload" href="versions/rise-smooth-20261215/prototypes/drop-gorge/dg-scene.js?v=51-async-start-r13-h13b-w1-u12">
 <link rel="modulepreload" href="versions/rise-smooth-20261215/prototypes/drop-gorge/ocean/dg-ocean.js?v=19-sea2-r13">
 <link rel="modulepreload" href="versions/rise-smooth-20261215/prototypes/rise/waterline.js?v=15-bubble-anchor-r13">
@@ -1294,21 +1305,6 @@ if(h.getAttribute("data-page-turn")==="home"&&i.animate)i.animate({opacity:[1,0]
 <link rel="modulepreload" href="index-v4/life/flight.js">
 <link rel="modulepreload" href="inner-v3-3/glass.glsl.js">
 <link rel="modulepreload" href="index-v4/ui/deep.js">
-<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="index-v4/water/sea-far.webp">
-<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="index-v4/water/sea-cirrus.webp">
-<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="index-v4/water/sea-wave.webp">
-<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="index-v4/water/sea-foam.webp">
-<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="index-v4/water/sea-map.webp">
-<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="index-v4/water/river-info.json">
-<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="index-v4/water/river-mesh.bin">
-<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="index-v4/water/river-map.webp">
-<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="index-v4/water/river-tile.webp">
-<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="index-v4/life/drop.json">
-<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="index-v4/life/gull.json">
-<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="index-v4/life/gull.bin">
-<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="index-v4/life/grass.json">
-<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="index-v4/life/grass.bin">
-<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="index-v4/end/clouds-v4.webp">
 <link rel="preload" as="image" type="image/webp" crossorigin fetchpriority="low" href="index-v4/life/drop-env.webp">
 <link rel="preload" as="image" type="image/webp" crossorigin fetchpriority="low" href="index-v4/life/gull.webp">
 <link rel="preload" as="image" type="image/webp" crossorigin fetchpriority="low" href="index3/drops-sky.webp">
@@ -3123,7 +3119,7 @@ async function start() {
   { const X = n => gl.getExtension(n), s3 = X("WEBGL_compressed_texture_s3tc") ? "bc1" : 0, as = X("WEBGL_compressed_texture_astc") ? "astc" : "rgba"; window.__MAP__?.start?.(tier === "high" && !phone && X("EXT_texture_compression_bptc") ? "bc7" : s3 || as, X("EXT_texture_compression_rgtc") ? "bc5" : s3 || as); }   /* 背景先下載的兩張岩石：這台要哪一種格式（和 createWorld 的選法一樣）*/
   scene.matrixWorldAutoUpdate = false;
   /* 雙階段 C² 絲滑滾動核心：自適應滾輪／觸控板前導濾波 + 幀率無關二階過阻尼解析積分（60/120/144Hz 完全一致、零歐拉抖動） */
-  const scroll = { goal: 0, lead: 0, rate: 42, wheelAt: 0, smoothDt: 1 / 60, syncedTarget: 0, at: 0, dir: 0 };
+  const scroll = { goal: 0, lead: 0, rate: 42, wheelAt: 0, touch: false, smoothDt: 1 / 60, syncedTarget: 0, at: 0, dir: 0 };
   {
     const rawSet = R.set, rawGoTo = R.goTo;
     R.set = p => { ride.dir = 0; ride.land = null; rawSet(p); scroll.goal = scroll.lead = scroll.syncedTarget = R.target; };
@@ -3148,7 +3144,7 @@ async function start() {
       const go = paceAt(p) * (ride.dir < 0 ? 1.2 : 1) * (1 + ride.push), w = ride.v * ride.dir > go * 1.1 ? 4 : 7, n = Math.max(1, Math.ceil(dt / .009)), h = dt / n; for (let i = 0; i < n; i++) { ride.a += ((ride.dir * go - ride.v) * w * w - 2 * w * ride.a) * h; ride.v += ride.a * h; p += ride.v * h; }
       const v = Math.abs(ride.v), rest = Math.abs(to - p);
       if (ride.v * ride.dir > 0 && rest <= v * .26) {
-        if (performance.now() - scroll.at < 150 && scroll.dir === ride.dir) { R.p = p; const was = ride.v; rideOff(p, was, ride.dir * Math.max(rest, .016)); R.p = R.target = p; R.v = was; return; }
+        if (!scroll.touch && performance.now() - scroll.at < 150 && scroll.dir === ride.dir) { R.p = p; const was = ride.v; rideOff(p, was, ride.dir * Math.max(rest, .016)); R.p = R.target = p; R.v = was; return; }
         ride.land = { t: 0, T: 2 * rest / v, v, p };
       }
     }
@@ -3168,7 +3164,7 @@ async function start() {
     if (ride.dir) return rides(dt);
     if (still) { scroll.lead = scroll.goal; R.p = R.target = scroll.syncedTarget = scroll.goal; R.v = 0; return; }
     if (scroll.lead !== scroll.goal) {
-      const to = Math.min(scroll.goal, Math.max(gate, R.p)); scroll.lead += (to - scroll.lead) * (1 - Math.exp(-dt * scroll.rate));
+      let to = Math.min(scroll.goal, Math.max(gate, R.p)); if (scroll.touch && R.p < BEADS[3] + .03) { const c = mix(.30, .085, ss(.40, .56, R.p)); to = clamp(to, R.p - c, R.p + c); }   /* 手指滑再大力，橫移也是同一個舒服的速度 */ scroll.lead += (to - scroll.lead) * (1 - Math.exp(-dt * scroll.rate));
       if (Math.abs(to - scroll.lead) < 1e-5) scroll.lead = to;
     }
     let p = R.p, v = R.v;
@@ -3336,18 +3332,24 @@ async function start() {
   let nudge = 0, nudgeT = 0, sat = 0, want = null; const meant = d => { const t = performance.now(); if (t - nudgeT > 320 || nudge * d < 0) nudge = 0; nudgeT = t; nudge += d; return Math.abs(nudge) > .3; };   /* 觸控板輕輕碰到不算 */
   /* 要從最新消息走到地球（或往回）：這一次手勢要在那裡才開始、總共滑夠多，一次只算一回 */
   let topAt = 0; const means = (o, n, since = 0) => { const g = o.g; return !(!g || g.used || g.t0 < since - 40 || Math.abs(g.sum) < (o.touch ? 20 : 36) || g.sum * n < 0) && (g.used = true); }, long = o => (o.big ?? Math.abs(o.px || 0) >= 40) || o.steady;
+  /* 手指（2026-12-30）：四條河這一段，一次滑動最多到下一顆水滴；前面滑過頭的力道到第一顆就收住，不會一路衝到第四顆。從這次手指放下時畫面在哪裡算起 */
+  let finger = null; const BEADS = [BY.rivers.p, BY.public.p, BY.private.p, BY.derivatives.p, PASS.why], near3 = () => { const a = finger ? finger.from ??= R.p : R.p; return [a > BEADS[0] + .02 ? BEADS.filter(b => b < a - .02).pop() : 0, BEADS.find((b, i) => b > a + (i ? .02 : .004)) ?? END, a]; };
+  const slow3 = p => 1 - .3 * ss(.55, .61, p) * (1 - ss(.93, .985, p));
   function move(n, o) {
     if (!S.ready) { if (Math.abs(n) > .03 && !want?.id) want = n > 0 ? { at: performance.now(), p: STEP } : null; return; } if (busy) return; if (S.explore) { if (o.key) return; }
     const E = end?.E, now = performance.now();
     if (E && (E.t > 0 || E.to > 0)) {   /* 雲、地球、理念、頁尾 */
       if (E.t < 1 || E.to < 1) { if (E.to === 1 && E.t > end.T_CUT + .08 && (n > 0 || E.target > 0)) { E.target = clamp(E.target + o.px * (o.touch || o.fling ? 1 : 1.12), 0, end.hold); return; }   /* 雲散開、看得到地球了：滾輪直接轉地球 */ if (means(o, n)) end.push(n > 0 ? 1 : -1); return; }
       if (n < 0 && E.target <= 0) { if (E.y < 30) { topAt ||= now; if (means(o, n, topAt) || now - topAt > 620 && long(o)) { topAt = 0; end.push(-1); } } return; } topAt = 0; end.scroll(o.px * (o.touch || o.fling ? 1 : 1.12)); return; }
+    if (o.touch) { finger = o.g; scroll.touch = true; } else if (!o.fling) scroll.touch = false;
     if (o.fling) {
       /* 觸控離手慣性：山道與四條河平滑滑行；海岸段（>=1.005）交由 why.js 原生單滑換站，互不干擾 */
       if (scroll.goal >= 1.005 || (under && !S.explore && !under.dry)) return;
-      const s0 = stride(scroll.goal), fd = clamp(o.px / Math.max(320, innerHeight) * 1.65, -4.5, 4.5) * STEP * s0;
+      const s0 = stride(scroll.goal), fd = clamp(o.px / Math.max(320, innerHeight) * 1.65, -4.5, 4.5) * STEP * s0, [lo, hi, a] = near3();
       scroll.rate = 22;
-      scroll.goal = clamp(scroll.goal + fd, 0, Math.min(END, 1.005));
+      let to = clamp(scroll.goal + fd, lo, Math.min(hi, 1.005));
+      if (a > BEADS[0] - .004 && a < BEADS[3] + .02) { scroll.rate = 8; to = fd > 0 ? hi > 1 ? Math.max(to, GO + .012) : hi : lo || to; }   /* 輕輕一撥，剛好到下一顆（或上一顆）；第四顆再撥就開始匯聚 */
+      scroll.goal = to;
       R.target = scroll.syncedTarget = scroll.goal;
       return;
     }
@@ -3356,7 +3358,7 @@ async function start() {
       const gap = now - scroll.wheelAt, px = Math.abs(o.px || 0); scroll.wheelAt = now;
       scroll.rate = gap < 28 && px < 75 ? 58 : 28;   /* 觸控板連續流近乎即時跟手；實體滾輪刻度以 C² 前導柔化消除頓挫 */
     } else scroll.rate = 24;
-    const s0 = stride(scroll.goal), d = n * STEP * .5 * (s0 + stride(clamp(scroll.goal + n * STEP * s0, 0, END)));
+    const s0 = stride(scroll.goal), d = n * STEP * .5 * (s0 + stride(clamp(scroll.goal + n * STEP * s0, 0, END))) * (o.touch ? slow3(scroll.goal) : 1);
     if (!under && n < 0 && scroll.goal <= .006) wadeIn(true);   /* 已經捲到頂了，第一幕還沒載：馬上載 */
     if (under && !S.explore) {
       if (under.S.to < 1 || under.moving) {
@@ -3370,9 +3372,9 @@ async function start() {
       }
       if (d < 0 && scroll.goal <= .006 && R.p < .012) { if (meant(n)) { scroll.goal = scroll.lead = 0; R.target = scroll.syncedTarget = 0; under.push(-1); } return; }
     }
-    if (ride.dir) { scroll.at = now; scroll.dir = Math.sign(d); if (scroll.dir === ride.dir) { ride.turn = 0; ride.push = Math.min(1.15, ride.push + Math.abs(d) * 13); } else if ((ride.turn += Math.abs(d)) > .011) rideOn(-ride.dir); return; }
+    if (ride.dir) { scroll.at = now; scroll.dir = Math.sign(d); if (scroll.dir === ride.dir) { ride.turn = 0; ride.push = Math.min(o.touch ? .3 : 1.15, ride.push + Math.abs(d) * 13); } else if ((ride.turn += Math.abs(d)) > .011) rideOn(-ride.dir); return; }
     if (R.p >= END - .006 && d > 0) { if (E && sat && (now - sat > 320 && means(o, n, sat) || now - sat > 880 && long(o))) end.push(1); R.target = scroll.syncedTarget = scroll.goal = END; return; }   /* 停一下再捲就走；一直沒停的滾輪，在這裡等不到一秒也會自然推開雲層 */
-    scroll.goal = clamp(scroll.goal + d, 0, END); scroll.at = now; scroll.dir = Math.sign(d); if (scroll.goal >= END - 1e-4) scroll.goal = END;
+    scroll.goal = clamp(scroll.goal + d, 0, END); if (o.touch) { const [lo, hi] = near3(); scroll.goal = clamp(scroll.goal, lo, hi); } scroll.at = now; scroll.dir = Math.sign(d); if (scroll.goal >= END - 1e-4) scroll.goal = END;
     R.target = scroll.syncedTarget = scroll.goal;
   }
   const input = createInput({ canvas, move, orbit: { zoom: k => R.zoom(k), drag: (x, y, p) => R.drag(x, y, p) }, exploring: () => S.explore, busy: () => S.menu, page: (d, again) => { if (!S.ready || S.later || S.explore || busy) return false; if (!again) app.step(d); return true; }, home: () => app.jump("under"), end: () => app.jump("contact") });
@@ -3423,7 +3425,7 @@ async function start() {
     do await nap(goes.open >= 1 ? 34 : 90); while (S.moving && !hurry && !(gate < END && R.p > gate - .05) && !(goes.open >= 1 && R.p < 1.90) && R.p < 1.97);   /* 一直捲不停也要備得好：停在球落下前等海的時候、和海面的路上（很輕），一小塊一小塊做 */
     await frame();
   };
-  const feed = x => strips(renderer, x, S.ready ? calm : frame);
+  const feed = x => strips(renderer, x, S.ready ? calm : frame).catch(() => { x.dispose(); x.needsUpdate = true; renderer.initTexture(x); });   /* 切條送不成，就整張一次送 */
   const ctx = { road: () => R.road, renderer, scene, camera: cam, tier, phone, still, base, calm, feed }, back = performance.getEntriesByType?.("navigation")[0]?.type === "back_forward" && !Q.has("p") && !Q.has("part") && history.state?.v4 || null, direct = !!back || Q.has("p") || Q.has("part") || Q.get("under") === "0";
   const spot = () => { try { const v = S.ready && S.rise === 1 && { p: +S.p.toFixed(4), part: S.later ? S.part : null, y: end?.E.y | 0 }; history.replaceState({ ...history.state, v4: v || null }, ""); } catch { } }; addEventListener("pagehide", spot); document.querySelector(".sea-go")?.addEventListener("click", spot);   /* 離開前記下走到哪裡 */
   Object.assign(window.V4, { renderer, scene, cam, R, mods, step, ctx, go: app.go, jump: app.jump, set: p => app.go(p, { fast: true }) });
@@ -3443,13 +3445,26 @@ async function start() {
   const codes = LIST.map(([make]) => Promise.resolve(make)), endCode = load("../index3/end.js?v=early-1", "createEnd").then(m => m || load("./end/end.js", "createEnd"));   /* 自己的一份：地球加光加雲、轉多一點慢一點 */
   /* 地形自己一條線，其他的跟在旁邊排隊，下載不會互相等；更新的順序還是照 LIST */
   let loaded = 0;
+  /* 天空、河、海、草……開場前真的拿不到的，開場後每隔一陣子再拿一次，拿到就放回原位（2026-12-30：不會再一直是乾河床）*/
+  const lost3 = [], fetchBack = async i => { const [make, name] = LIST[i];
+    for (let k = 0; k < 20; k++) { await nap(Math.min(20000, 1200 * 1.6 ** k)); let m = null;
+      try { m = await make(ctx); await m.ready; m.name = name; if (m.object) { m.object.visible = false; scene.add(m.object); await renderer.compileAsync(m.object, cam, scene).catch(() => { }); m.object.visible = true; } slot[i] = m; if (name === "createDrop") drop = m; mods.splice(0, mods.length, ...slot.filter(Boolean)); return; }
+      catch { if (m?.object) scene.remove(m.object); } } }, again = () => { if (S.ready) lost3.splice(0).forEach(fetchBack); };
   const slot = [], one = async i => { let mk = await codes[i]; const name = LIST[i][1]; if (Q.get("skip")?.split(",").includes(name)) return; if (!mk && !i) mk = async () => { const o = await (await import("./index-v4/dev/devland.js")).createDevLand(); return { object: o }; }; if (!mk) return;
-    try { const t = performance.now(), m = await mk(ctx).catch(async e => { if (i) throw e; console.warn("地形再試一次：", e.message); await nap(900); return mk(ctx); }); m.name = name; if (m.object && !m.object.parent) scene.add(m.object); if (i && m.object) try { renderer.compile(m.object, cam, scene); } catch { }   /* 先送去編譯，不等它（2026-12-30）*/
-      await Promise.race([m.ready, nap(30000)]); slot[i] = m; if (name === "createDrop") drop = m; (S.times ||= {})[name] = Math.round(performance.now() - t); }
-    catch (e) {
-      S.errors.push(name + "：" + e);
-      console.error(name, e);
-      if (!i && !direct) { ui?.miss?.("part"); throw e; }
+    for (let go = 0, t0 = performance.now(); ; go++) {
+      let m = null;
+      try { const t = performance.now(); m = await mk(ctx); m.name = name; if (m.object && !m.object.parent) scene.add(m.object); if (i && m.object) try { renderer.compile(m.object, cam, scene); } catch { }   /* 先送去編譯，不等它（2026-12-30）*/
+        let done = false; await Promise.race([m.ready.then(() => { done = true; }), nap(30000)]); if (!done) m.ready.catch(() => { scene.remove(m.object); lost3.push(i); again(); });   /* 太久沒好就先開場，後來才壞掉的也會補 */
+        slot[i] = m; if (name === "createDrop") drop = m; (S.times ||= {})[name] = Math.round(performance.now() - t); break; }
+      catch (e) {
+        if (m?.object) scene.remove(m.object);
+        if (!go && (!i || performance.now() - t0 < 3000)) { console.warn("再試一次：", name, e.message || e.type); await nap(700); continue; }
+        S.errors.push(name + "：" + e);
+        console.error(name, e);
+        if (!i && !direct) { ui?.miss?.("part"); throw e; }
+        if (i) lost3.push(i);
+        break;
+      }
     }
     progress(.2 + .6 * ++loaded / LIST.length);
     await calm();
@@ -3513,7 +3528,7 @@ async function start() {
     } else app.go(Q.get("part"), { fast: true });
   }
   if (back?.part || back?.p > 1.05 || +Q.get("p") > 1.05 || Q.has("part")) { hurry = true; await openSea(); hurry = false; }   /* 直接到這一段：海先備好再開場 */
-  S.ready = true;
+  S.ready = true; again(); if (Q.has("check")) import("./index3/check.js").then(m => m.check(S, renderer, scene, tier)).catch(() => { });
   S.wait = 1;
   last = performance.now();
   if (ui) ui.setReady();

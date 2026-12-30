@@ -47,7 +47,7 @@ a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transpar
 #stage, .was { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100lvh; display: block; } .was { pointer-events: none; } html:not(.js) #stage { display: none; }
 #route-length { height: calc((var(--n) - .2) * var(--step) + 100vh); height: calc((var(--n) - .2) * var(--step) + 100lvh); pointer-events: none; } html:not(.js) #route-length { display: none; }
 .on-ball { cursor: pointer; } .is-open { cursor: default; }
-.plate { display: block; object-fit: cover; } .js .plate { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 0; transition: opacity .3s linear; } .js.gl-on .plate { opacity: 0; visibility: hidden; transition: opacity .3s linear, visibility 0s .3s; }
+.plate { display: block; object-fit: cover; } .js .plate { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 0; transition: opacity .3s linear; } .js:not(.gl-on) .plate { visibility: visible; } .js:not(.gl-on) #stage { visibility: hidden; } /* 海還沒畫好以前先看第一張圖（以前被還沒畫的黑畫布蓋住，黑一秒多） */ .js.gl-on .plate { opacity: 0; visibility: hidden; transition: opacity .3s linear, visibility 0s .3s; }
 
 /* 字：每一行從遮罩裡升起 */
 .l { display: block; overflow: hidden; } .l > * { display: block; } .w { display: inline-block; }
@@ -322,6 +322,6 @@ c+=WH*L*(1.-.35*c);C=vec4(c,1.);}
 <script src="play-invest-2/reef.js?v=1233"></script>
 <script src="play-invest-2/drops.js?v=1233"></script>
 <script src="play-invest-2/gather.js?v=1233"></script>
-<script src="play-invest-2/page.js?v=1233"></script>
+<script src="play-invest-2/page.js?v=4321c3d22"></script>
 </body>
 </html>

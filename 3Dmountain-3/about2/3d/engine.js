@@ -78,7 +78,7 @@ export async function start(page) {
      follow 跟得多緊、push 起步多快、top 每秒最多走幾站(離得越遠越快)、last 最後一段是平常一段的幾倍久。球、鏡頭、字全部看 S.p,所以永遠同時到 */
   const PACE = window.__IV_PACE__ = { follow: 4.8, push: 3.4, top: .92, last: 1.35 }, V = s => s <= n ? s : n + (s - n) * PACE.last, sV = v => v <= n ? v : n + (v - n) / PACE.last;
   function glide(dt) {
-    if (S.p !== S.seen) { S.s = page.SQ(S.p); S.vs = 0; } const to = page.heading(), c = V(to), h = dt / 2, f = PACE.follow; let v = V(S.s);
+    if (S.p !== S.seen) { S.s = page.SQ(S.p); S.vs = 0; } page.gate(S.s); const to = page.heading(), c = V(to), h = dt / 2, f = PACE.follow; let v = V(S.s);
     for (let i = 0; i < 2; i++) { const C = c - v, top = PACE.top + 1.2 * Math.max(0, Math.abs(to - sV(v)) - 1); let a = C * f * f - 2 * f * S.vs; if (a * C > 0) a = clamp(a, -PACE.push, PACE.push); S.vs = clamp(S.vs + a * h, -top, top); v += S.vs * h; }
     S.s = sV(v); if (Math.abs(c - v) < 5e-5 && Math.abs(S.vs) < 1e-4) { S.s = to; S.vs = 0; } S.here = S.s === to && !S.vs; S.vp = S.vs; S.p = S.seen = page.QS(S.s); S.u = pace(S.p);
   }

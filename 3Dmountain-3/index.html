@@ -1235,7 +1235,7 @@ w.__TURN_IN__=k;i=d.createElement("img");i.id="turn-still";i.alt="";i.decoding="
 i.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;max-width:none;margin:0;object-fit:cover;background:#0b2033;z-index:2147483646;pointer-events:none";
 (d.body||h).appendChild(i);
 if(h.getAttribute("data-page-turn")==="home"&&i.animate)i.animate({opacity:[1,0]},{duration:600,delay:300,fill:"forwards",easing:"ease-in-out"}).onfinish=function(){i.remove()}})(document,window)</script>
-<script defer src="versions/rise-smooth-20261215/prototypes/home/page-turn.js?v=1"></script>
+<script defer src="index3/turn.js?v=6b09fc6cb"></script>
 <script type="importmap">{ "imports": {
 "three": "./versions/rise-smooth-20261215/vendor/three@0.170.0/build/three.module.min.js",
 "three/addons/": "./versions/rise-smooth-20261215/vendor/three@0.170.0/examples/jsm/"
@@ -2675,7 +2675,7 @@ const ROW = [["AI量化", .512, .632], ["上市櫃投資", .676, .722], ["未上
 const ROW_HTML = `<div class="sea-dim" aria-hidden="true"></div>
 ${ROW.map(([zh],i)=>`<button type="button" class="sea-hit" aria-label="探索${zh}" data-river="${i}" tabindex="-1" hidden></button>`).join("")}
 <ol class="sea-row" aria-label="投資策略" inert>${ROW.map(([zh], i) => `<li>${i ? "<i><b></b></i>" : ""}<button type="button" data-river="${i}">${zh}</button></li>`).join("")}</ol>
-<a class="sea-go v4-pill v4-glass is-go" data-lit href="https://qq7636946.github.io/3Dmountain/3Dmountain-3/play-invest.html" inert>查看投資項目${svg("next")}</a>`;
+<a class="sea-go v4-pill v4-glass is-go" data-lit href="play-invest.html" inert>查看投資項目${svg("next")}</a>`;
 const LAST = SECTIONS.length - 1;
 const SEC_EN = s => s.go === "news" ? "LATEST NEWS" : s.en;
 const TOT_NO = String(SECTIONS.length).padStart(2, "0");
@@ -3024,7 +3024,7 @@ function createUI(app) {
   function river(f) {
     const p = f.p, live = !!V.shown && S.rise === 1 && !S.explore && !S.later && !V.menu && !S.cover && !(f.air >= 0 && f.air < .6) && p > ROW[0][1] && p < ROW_TO;
     hitDrops(live);
-    const show = live && V.station === "rivers"; if (show !== V.row) { V.row = show; for (const n of [row, dim, more]) on(n, "is-on", show); row.inert = more.inert = !show; } if (!live) return;
+    const show = live && V.station === "rivers"; if (show !== V.row) { V.row = show; for (const n of [row, dim, more]) on(n, "is-on", show); row.inert = more.inert = !show; if (show) setTimeout(() => window.__TURN__?.soon?.(more), 500); } if (!live) return;
     let n = 3; while (n && p < ROW[n][1]) n--;
     const all = p > ROW_ALL; if (n !== V.now || all !== V.all) { V.now = n; V.all = all; names.forEach((b, i) => { on(b, "is-now", i === n || all); i === n ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"); }); }
     for (let i = 0; i < 3; i++) { const a = i ? ROW[i][1] : .556, v = Math.round(clamp((p - a) / (ROW[i + 1][1] - a)) * 400) / 400; if (v !== full[i]) { full[i] = v; bars[i].style.transform = `scaleX(${v})`; } }

@@ -25,6 +25,8 @@
     Bn = /[?&]poster\b/.test(location.search),
     p = {
       calm: 170,
+      dwell: 350, // 2026-12-30 每顆水滴稍微卡一下，內容才不會一下就跑掉：到站以後至少停幾毫秒才放行（0 ＝ 不卡，跟以前一樣）
+      near: 0.06, // 離站多近算到站（一站 ＝ 1）
       open: 1.9,
       close: 1.65,
       settle: 2.7,
@@ -587,9 +589,29 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
   const aim = () => {
     if (hold) return Vq(N);
     if (Ie || gt) return Vq(Nt(N));
-    const r = Math.min(0.07, 60 / (z * (N > Z1 ? p.leg : 1)));
-    return Vq(x(ne > 0 ? Math.ceil(N - r) : Math.floor(N + r), 0, A - 1));
+    return Vq(p.dwell && !Y.matches && gs >= 0 ? gs : want());
   };
+  /* 捲軸指的那一站 */
+  const want = () => {
+    const r = Math.min(0.07, 60 / (z * (N > Z1 ? p.leg : 1)));
+    return x(ne > 0 ? Math.ceil(N - r) : Math.floor(N + r), 0, A - 1);
+  };
+  /* 每一格看一次現在放行到第幾站（gs）：一次只往前一站，不管捲多大力；到站先停 p.dwell，停的時候還在捲（或又捲了）才去下一站。
+     手指放開以後的慣性不算「還在捲」，所以手機一滑就是一顆。還在路上就往回捲：馬上回頭。點選單、刻度、按鍵不經過這裡，直接過去 */
+  let gs = -1, came = 0, ask = 0, byHand = !1; /* -1 ＝ 還沒開始：第一格照捲軸 */
+  const gate = (t) => {
+    if (hold || gt || u) return;
+    if (gs < 0) gs = want();
+    if (Ie) return void ((byHand = !0), (gs = want()), (came = ask = 0));
+    const s = Qv(va), to = want(), d = Math.sign(to - gs);
+    if (!came && Math.abs(s - gs) < p.near) came = t;
+    if (d && !came && (gs - s) * d < 0) return void ((gs = d > 0 ? Math.ceil(s) : Math.floor(s)), (ask = 0)); /* 回頭 */
+    if (d && came && Pe > came + 34 && !byHand) ask = d;
+    if (ask && came && t - came >= p.dwell) ((gs = x(gs + ask, 0, A - 1)), (came = ask = 0));
+    /* 手機：慣性跑過頭就收回來，下一次手指放上去才會從這一站接著走（畫面看的是 gs，看不出來） */
+    if (byHand && Math.abs(N - gs) > 0.3 && (N - gs) * ne > 0) (scrollTo(0, on(gs)), (ae = scrollY), (N = toN(ae)));
+  };
+  const pass = (n) => ((gs = Math.round(n)), (came = ask = 0));
   let M = 0,
     N = 0,
     va = 0,
@@ -711,7 +733,7 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
     }
   }
   function st(t) {
-    ((N = t), put(Vq(t)), (U = 0), (_ = t), scrollTo(0, on(t)), (ae = scrollY));
+    ((N = t), pass(t), put(Vq(t)), (U = 0), (_ = t), scrollTo(0, on(t)), (ae = scrollY));
   }
   function Se(t) {
     const e = E.cloneNode();
@@ -909,7 +931,7 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
   };
   function gn(t) {
     Ae = 0;
-    seeY();
+    (seeY(), gate(t));
     const e = t - an > p.idle,
       n = Math.abs(aim() - va) > 2e-4 || Math.abs(U) > 0.001 || (u && !u.full) || gather?.busy,
       r = t - et;
@@ -1242,7 +1264,7 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
     ((Pe = performance.now()), seeY(), B());
   };
   function ca(t) {
-    if (u || Ie || gt || hold || Y.matches || t - Pe < p.calm || Math.abs(toY(Math.round(N)) - scrollY) < 2) return;
+    if (u || Ie || gt || hold || ask || Y.matches || t - Pe < p.calm || Math.abs(on(Math.round(Qv(aim()))) - scrollY) < 2) return;
     const a = Math.round(Qv(aim())),
       i = ne;
     (scrollTo(0, on(a)), (ae = scrollY), (ne = i));
@@ -1251,7 +1273,7 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
   function K(t) {
     if (((t = x(t, 0, A - 1)), $)) return ce[t].scrollIntoView();
     if (Y.matches || Math.abs(Vq(t) - va) < 0.01) return st(t);
-    ((N = t), (hold = !1), scrollTo(0, on(t)), (ae = scrollY), (Pe = performance.now()), B());
+    ((N = t), pass(t), (hold = !1), scrollTo(0, on(t)), (ae = scrollY), (Pe = performance.now()), B());
   }
   const En = (t, e) => {
     if (u || !Vt) return null;
@@ -1310,6 +1332,7 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
   addEventListener(
     "wheel",
     (t) => {
+      byHand = !1;
       if ((B(), !(t.ctrlKey || $))) {
         if (u) {
           t.preventDefault();
@@ -1452,7 +1475,7 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
         (st(t), B());
       },
       at: (t) => {
-        ((N = t), put(Vq(t)), (U = 0), (hold = !0), scrollTo(0, toY(t)), B());
+        ((N = t), pass(t), put(Vq(t)), (U = 0), (hold = !0), scrollTo(0, toY(t)), B());
       },
       open: (t) => rt(b[t]),
       shut: V,

@@ -229,7 +229,9 @@ export async function createDrops(ctx) {
   const v4 = (n = 4) => Array.from({ length: n }, () => new THREE.Vector4()), D = v4(), Sh = v4(), Ti = v4(), Wa = v4(), B = v4(), Pt = v4(BEADS), Pv = v4(BEADS);
   const rip = ctx.ripple.uniforms, tank = createTank(rip), u = { ...U, ...rip, env: { value: env }, uSA: { value: new THREE.Vector4() }, uSB: { value: new THREE.Vector4() }, uAz: { value: new THREE.Vector2() }, uDown: { value: 0 }, uLay: { value: new THREE.Vector3(0, .02, 1.12) }, uGlint: { value: new THREE.Vector3(1, .95, .86) }, uD: { value: D }, uS: { value: Sh }, uIc: { value: Ti }, uW: { value: Wa }, uAll: { value: 0 }, uSway: { value: 0 }, uWord: { value: null }, uFit: { value: SHEET.w / SHEET.h } };
   const gu = { ...u, uB: { value: B }, uC: { value: new THREE.Vector4() }, uQ: { value: new THREE.Vector4(3, .2, .02, 50) }, uX: { value: new THREE.Vector2(1, 1) }, uLay: { value: new THREE.Vector3(0, .02, 1.12) } };
-  const word = createWord(renderer, { GLASS, HEAD, uniforms: u }); u.uWord.value = gu.uWord.value = word.texture;
+  const word = createWord(renderer, { GLASS, HEAD, uniforms: u });
+  word.rt.resolveDepthBuffer = false; // 字標只取顏色，仍保留繪製用的 4x MSAA 深度測試。
+  u.uWord.value = gu.uWord.value = word.texture;
   const quad = n => { const p = [], a = [], x = []; for (let i = 0; i < n; i++) { for (const [X, Y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { p.push(X, Y, 0); a.push(i); } x.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3); } const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setAttribute("aI", new THREE.Float32BufferAttribute(a, 1)); g.setIndex(x); return g; };
   const base = { glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
   const four = quad(4), one = quad(1), ten = quad(BEADS), mesh = (g, vertexShader, fragmentShader, uniforms, order) => { const m = new THREE.Mesh(g, new THREE.RawShaderMaterial({ ...base, vertexShader, fragmentShader, uniforms })); m.frustumCulled = false; m.renderOrder = order; return m; };
@@ -250,10 +252,10 @@ export async function createDrops(ctx) {
   const api = { object, S, look: L, time: T, D, u, gu, word, update };
   ctx.app.riverDrops = S;
   /* ---------- 小水珠 ---------- */
-  const drip = Array.from({ length: BEADS }, () => ({ t: 9, life: 0, x: 0, y: 0, z: 0, u: 0, v: 0, w: 0, r: 0, R: 1 })), GRAVITY = 8.5; let nextDrip = 0, seed = 1;
+  const drip = Array.from({ length: BEADS }, () => ({ t: 9, life: 0, x: 0, y: 0, z: 0, u: 0, v: 0, w: 0, r: 0, R: 1 })), GRAVITY = 8.5; let nextDrip = 0, seed = 1, airborne = false;
   const any = () => { seed = seed * 16807 % 2147483647; return seed / 2147483647; };
-  const throwDrip = (x, y, z, u1, v1, w1, r, R, wait = 0) => { const o = drip[nextDrip++ % BEADS]; Object.assign(o, { t: -wait, life: 1.6, x, y, z, u: u1, v: v1, w: w1, r, R }); };
-  function fly(dt) { let n = 0; for (let i = 0; i < BEADS; i++) { const o = drip[i]; Pv[i].w = 0; if (o.t > o.life) continue; o.t += dt; if (o.t < 0) { n++; continue; } o.v -= GRAVITY * o.R * dt; o.x += o.u * dt; o.y += o.v * dt; o.z += o.w * dt; if (o.y < -o.r) { o.t = 9; continue; } n++; Pt[i].set(o.x, o.y, o.z, o.r); Pv[i].set(o.u / o.R, o.v / o.R, o.w / o.R, ss(0, .06, o.t)); } beads.visible = n > 0; return n; }
+  const throwDrip = (x, y, z, u1, v1, w1, r, R, wait = 0) => { airborne = true; const o = drip[nextDrip++ % BEADS]; Object.assign(o, { t: -wait, life: 1.6, x, y, z, u: u1, v: v1, w: w1, r, R }); };
+  function fly(dt) { if (!airborne) return 0; let n = 0; for (let i = 0; i < BEADS; i++) { const o = drip[i]; Pv[i].w = 0; if (o.t > o.life) continue; o.t += dt; if (o.t < 0) { n++; continue; } o.v -= GRAVITY * o.R * dt; o.x += o.u * dt; o.y += o.v * dt; o.z += o.w * dt; if (o.y < -o.r) { o.t = 9; continue; } n++; Pt[i].set(o.x, o.y, o.z, o.r); Pv[i].set(o.u / o.R, o.v / o.R, o.w / o.R, ss(0, .06, o.t)); } airborne = beads.visible = n > 0; return n; }
   /* ---------- 球和海面 ---------- */
   const body = { c: 9, V: 0, fresh: true, p: 0 };
   const under = c => { const d = clamp(1 - c, 0, 2); return d * d * (3 - d) / 4; };   /* 球泡在水裡幾成 */
@@ -291,15 +293,15 @@ export async function createDrops(ctx) {
   function update(f) {
     const p = f.q;
     const dt = Math.min(.05, f.dt || .016), place_ = f.stage !== "under" && f.stage !== "earth" && !f.explore, on = place_ && p > T.rise[0] && p < T.sink[1];
-    rip.uOrbs.value = on && p < .970 ? 1 : 0; rip.uOrbA.value.fill(0); rip.uBall.value.w = 0;
+    rip.uOrbs.value = 0; rip.uOrbA.value.fill(0); rip.uBall.value.w = 0;
     if (!on) {
       S.a = 0; feel.first = true; balls.visible = blob.visible = wet.visible = false; rip.uTouch.value.y = rip.uTouch.value.w = 0; body.fresh = true;
       if (!place_ || p < 1 || p > 1.4) { if (tank.alive) tank.reset(); rip.uRip.value.w = 0; for (const o of drip) o.t = 9; object.visible = false; return; }
       tank.step(dt); const A = ctx.road().LAND; object.visible = splash(p, f, dt, A, A.R); return;                /* 球不見了，水圈還在往外走 */
     }
-    object.visible = wet.visible = true;
+    object.visible = true; wet.visible = false;
     W = f.w; H = f.h; const clock = still ? 0 : f.time;
-    cam.getWorldDirection(fwd); u.uDown.value = ss(.28, .52, -fwd.y); foc = cam.projectionMatrix.elements[5] * H * .5;
+    fwd.setFromMatrixColumn(cam.matrixWorld,2).normalize().negate(); u.uDown.value = ss(.28, .52, -fwd.y); foc = cam.projectionMatrix.elements[5] * H * .5;
     word.eye.setFromMatrix4(cam.matrixWorld);
     /* 海平線在畫面的哪裡：環平行海面，前後的高低和大小都照真的透視 */
     w.set(fwd.x, 0, fwd.z).normalize().multiplyScalar(1e4).add(cam.position); w.y = cam.position.y; w.project(cam); const sky = (.5 - w.y * .5) * H;
@@ -316,7 +318,11 @@ export async function createDrops(ctx) {
     const scene = p < .76 ? ss(.53, .72, p) : 1 + ss(.80, .985, p), station = Math.min(1, scene | 0), A = STAND[station], Z = STAND[station + 1];
     u.uSA.value.set(A[0][0], A[0][1], A[0][2], station); u.uSB.value.set(Z[0][0], Z[0][1], Z[0][2], station + 1); u.uAz.value.set(A[1], Z[1]); u.uLay.value.x = gu.uLay.value.x = scene - station;
     const day = U.uDay.value; u.uGlint.value.set(mix(.95, 1, day), mix(.985, .95, day), mix(1.02, .86, day));
-    balls.material.depthTest = !(hold >= 1 && close < 1);   /* 排成弧的時候永遠在最前面，後面的山不會切到水滴 */ four.setDrawRange(0, single ? 6 : 24); balls.visible = !gluing; blob.visible = gluing; u.uAll.value = single ? 1 : 0; u.uSway.value = sway; S.a = p < T.close[1] ? ss(.511, .542, p) : 0; const orb = (i, P, a) => { rip.uOrb.value[i].copy(P); rip.uOrbA.value[i] = a; };
+    balls.material.depthTest = !(hold >= 1 && close < 1);   /* 排成弧的時候永遠在最前面，後面的山不會切到水滴 */ four.setDrawRange(0, single ? 6 : 24); balls.visible = !gluing; blob.visible = gluing; u.uAll.value = single ? 1 : 0; u.uSway.value = sway; S.a = p < T.close[1] ? ss(.511, .542, p) : 0; const orb = (i, P, a) => {
+      // 海面是 y=0，原本片元的反射距離上限是 8R。稍微放寬浮點邊界。
+      if (p >= .970 || a < .00399 || Math.abs(P.y) > P.w * 8.001) return;
+      rip.uOrbs.value = 1; rip.uOrb.value[i].copy(P); rip.uOrbA.value[i] = a;
+    };
     const side = Math.min(W * mix(L.slim, L.wide, clamp((W / H - .6) / .8)), H * L.tall, W * .5 - guide * 1.7 - (W > 760 && H > 480 ? 150 : 8)), cx = W * .5, mid = Math.max(H * (W > H ? .392 : .405), sky + guide * 3.6), cy1 = line(p);   /* 匯聚的中心：落點的正上方，跟著一路往下 */
     const ink = ss(T.ink[0], T.ink[1], p);   /* 字不自己飛走：跟著水滴一起被水收進去 */
     const yaw = (still ? 0 : .10 * Math.sin(clock * .5)) + (1 - ink) * -.35;
@@ -376,6 +382,8 @@ export async function createDrops(ctx) {
       }
       o.was = o.rise;
     }
+    // 和 VW 同一個可見門檻；四組震波都結束後，不再提交空白四邊形。
+    wet.visible = Wa[0].z >= .00399 || Wa[1].z >= .00399 || Wa[2].z >= .00399 || Wa[3].z >= .00399;
     fly(dt);
   }
   api.ready = (async () => { await renderer.compileAsync?.(object, cam, ctx.scene); await renderer.compileAsync?.(word.scene, word.cam); word.draw({ yaw: 0, ink: 1 }); })().catch(() => {});

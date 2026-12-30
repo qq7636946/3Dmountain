@@ -81,6 +81,9 @@ void main(){ vec3 vr=vec3((2.*v-1.+uLens.zw)*uLens.xy,-1.), ray=normalize(uView*
   function rest() { if (!S.on) return; S.on = false; canvas.style.visibility = "hidden"; if (glassMod) glass(); clearTimeout(parkT); parkT = setTimeout(async () => { await calm?.(); if (!S.on && !S.parked) { S.parked = true; scene.park?.(); } }, 1200);   /* 還顯示卡記憶體會頓一下：等手停下來才做 */ }
   function move(dt) { S.y = heightAt(ease(S.t)); S.sample = optic.sampleWaterline(S.y); const down = dt ? (was - S.y) / dt : 0; if (was < -.43 && S.y >= -.43 || was > .72 && S.y <= .72) S.splashAt = S.clock; if (down > .38 && S.sample.proximity > .45 && S.clock - S.burstAt > 1.5) { S.burstAt = S.clock; S.burst = ss(.38, 2, down); } was = S.y; } S.burstAt = -99; S.burst = 0;
   function draw(live) { const y = S.y, q = S.sample, o = q.oceanOpacity; if (o > 1e-4) { const m = 1 - ss(4, 10.5, -y), fov = baseFov * (1 - .14 * ss(.9, 3.4, -y)), w = args.waterline; const fl = pulse && live ? pulse.float(ss(-9, -13.6, y)) : null; args.camY = y + (fl ? fl.y : 0); args.camX = fl ? fl.x : 0; if (beam) beam.value = beam0 * ss(6.4, 11.5, -y); args.pitch = base + (optic.underwaterPitch(-y) - base) * q.ceilingLook; args.surf = 1.14 + Math.max(0, -y - 2.8) * .08; args.ceil = .92 + .08 * ss(2.1, 5, -y); args.deep = .275 * ss(0, 14, -y); args.time = S.clock; args.live = live; w.fov = 62 + (fov - 62) * m; w.shallow = m; w.advance = optic.advanceAtHeight(y); w.spray = S.burst * (1 - ss(.15, 1.1, S.clock - S.burstAt)); w.shiftY = 0; scene.render(args); S.drawn++; }
-    canvas.style.opacity = o.toFixed(4); canvas.style.visibility = o > 1e-4 ? "visible" : "hidden"; if (glassMod) glass(); }
+    const opacity=o.toFixed(4), visible=o>1e-4?"visible":"hidden";
+    if(canvas.style.opacity!==opacity && +canvas.style.opacity!==+opacity) canvas.style.opacity=opacity;
+    if(canvas.style.visibility!==visible) canvas.style.visibility=visible;
+    if(glassMod) glass(); }
   move(0); if (glassMod) await Promise.race([cast().catch(async e => { console.warn("玻璃 LOGO 沒有做成，改用氣泡字：", e.message); spell(await getWord()); }), new Promise(ok => setTimeout(ok, late ? 9000 : 1400))]); return api;
 }

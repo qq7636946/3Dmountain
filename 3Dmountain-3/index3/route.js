@@ -18,7 +18,7 @@ export const PASS = {
 };
 export const DOWN = -65.8 * Math.PI / 180, FALL = 23, REST = 13;   /* 碰到水、整顆沒入那兩刻往下的速度（半徑／p） */
 /* 大水滴在畫面上的半徑（點），跟 drops.js 同一條算式 */
-export const bigPx = (W, H) => { const g = clamp(Math.min(H * .0341, W * .0649), Math.min(22, W * .066), 43); return Math.max(g * 1.9, Math.min(84, H * .072)); };
+export const bigPx = (W, H) => { const g = clamp(Math.min(H * .0341, W * .0649), Math.min(22, W * .066), 43); return .9 * Math.max(g * 1.9, Math.min(84, H * .072)); };   /* .9：合起來那顆再小一成（2026-12-30）；落水和開口都照這個大小算 */
 /* 碰到水以後，球心離水面幾個半徑：先被水輕輕拉進去，再慢慢停。碰到水以前的高度由畫面上那條線決定（LAND.yt、LAND.ys，見 fit），兩邊速度剛好接上 */
 const hop = (x0, y0, m0, x1, y1, m1, x) => { const h = x1 - x0, t = (x - x0) / h, s = t * t, c = s * t; return (2 * c - 3 * s + 1) * y0 + (c - 2 * s + t) * h * m0 + (3 * s - 2 * c) * y1 + (c - s) * h * m1; };
 export const height = p => p <= PASS.touch ? 1 + FALL * (PASS.touch - p) : p < PASS.gone ? hop(PASS.touch, 1, -FALL, PASS.gone, -1.16, -REST, p) : -1.16 - REST * (p - PASS.gone);

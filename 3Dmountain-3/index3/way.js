@@ -4,7 +4,7 @@
    每一格只寫 transform，不讀版面。 */
 import { plan as makePlan, onward } from "./plan.js";
 const HERE = new URL("./photos/", import.meta.url).href;
-export const TITLE = { eye: "03 / 為何選擇我們", en: ["WHY", "FINNOVATION"], lead: "以科技洞察市場，以紀律創造長期價值", body: "恒灝聚焦量化研究、公開市場、成長型企業與金融工具，透過資料分析、產業理解與風險管理，建立穩健且多元的投資布局" };
+export const TITLE = { en: ["WHY", "FINNOVATION"], lead: "為何選擇我們", body: ["恒灝以科技洞察市場，以紀律管理風險，", "聚焦量化研究、公開市場、成長型企業與金融工具，", "將資料與產業理解，化為穩健多元的投資布局"] };
 export const STOPS = [
   { id: "research", t: "RESEARCH", s: "深度研究，理解價值", b: "從資料、產業與市場脈絡出發，讓每一個判斷都有清晰的依據", k: ["資料研究", "產業脈絡", "價值判斷"], pic: "responsibility-team", pos: "50% 50%" },
   { id: "technology", t: "TECHNOLOGY", s: "以科技，拓展洞察", b: "連結資料分析與金融專業，將複雜訊號轉化為可驗證的投資思考", k: ["資料分析", "模型驗證", "金融專業"], pic: "governance-architecture", pos: "10% 50%" },
@@ -20,7 +20,7 @@ const row = (tag, cls, html, i, more = "") => `<span class="w-row ${cls}-row"><$
 export async function createWay({ app = {}, sea = null, plan = makePlan, host = document.getElementById("story"), ahead = null, idle = null } = {}) {
   document.getElementById("way-css") || await new Promise(ok => { const l = document.createElement("link"); l.id = "way-css"; l.rel = "stylesheet"; l.href = new URL("./way.css", import.meta.url).href; l.onload = l.onerror = ok; document.head.append(l); });
   const still = !!app.still, root = document.createElement("section"); root.id = "way"; root.setAttribute("aria-labelledby", "way-title");
-  root.innerHTML = `<div class="w-at w-intro"><div class="w-words">${row("p", "w-eye", TITLE.eye, 0)}${row("h2", "w-title", TITLE.en.map(x => `<span class="w-l">${x}</span>`).join(" "), 1, ` id="way-title" lang="en"`)}${row("p", "w-lead", TITLE.lead, 2)}${row("p", "w-body", TITLE.body.split(/(?<=，)/).map((x, i) => `<span class="w-l">${i ? x : x.replace(/(?<=公開市場、)/, "<br class=\"w-br\">")}</span>`).join(""), 3)}${row("p", "w-path", STOPS.map(s => s.t).join(" → "), 4, ` lang="en" aria-hidden="true"`)}</div></div>`
+  root.innerHTML = `<div class="w-at w-intro"><div class="w-words">${row("h2", "w-title", TITLE.en.map(x => `<span class="w-l">${x}</span>`).join(" "), 0, ` id="way-title" lang="en"`)}${row("p", "w-lead", TITLE.lead, 1)}${row("p", "w-body", TITLE.body.map(x => `<span class="w-l">${x.replace(/(?<=公開市場、)/, "<br class=\"w-br\">")}</span>`).join(""), 2)}${row("p", "w-path", STOPS.map(s => s.t).join(" → "), 3, ` lang="en" aria-hidden="true"`)}</div></div>`
     + STOPS.map((s, i) => `<article class="w-at w-stop" aria-labelledby="way-${s.id}"><div class="w-disc"><i class="w-wave"></i><i class="w-wave"></i><button type="button" class="w-photo" aria-label="前往 ${s.t}：${s.s}"><span><img alt="" decoding="async" draggable="false" style="object-position:${s.pos}"></span></button><i class="w-ring"></i></div><div class="w-side"><div class="w-words">${row("p", "w-num", `0${i + 1}.`, 0, ` aria-hidden="true"`)}${row("h3", "w-name", s.t, 1, ` id="way-${s.id}" lang="en"`)}${row("p", "w-tag", s.s, 2)}${row("p", "w-text", cut(s.b), 3)}${row("p", "w-keys", s.k.map(k => `<b>${k}</b>`).join(""), 4)}</div></div></article>`).join("");
   host && host.isConnected ? host.prepend(root) : document.body.append(root);
 
@@ -44,6 +44,7 @@ export async function createWay({ app = {}, sea = null, plan = makePlan, host = 
     root.dataset.kind = P.kind;
     set("--f-title", wide ? Math.max(36, 56 * u) : P.kind === "tall" ? 45 * u : 35 * u); set("--f-lead", wide ? Math.max(16, 20.5 * u) : Math.max(16, 17.5 * u)); set("--f-body", wide ? Math.max(13.5, 14.5 * u) : Math.max(13.5, 14.5 * u));
     set("--f-name", wide ? Math.max(28, 40 * u) : P.kind === "tall" ? 36 * u : 30 * u); set("--f-tag", wide ? Math.max(15, 17 * u) : 16 * u); set("--f-keys", Math.max(12, 13 * u)); set("--f-mono", Math.max(11, 11.5 * u)); set("--f-path", P.kind === "tall" ? Math.min(11.5 * u, w * .0268) : Math.max(11, 11.5 * u));
+    const mono = Math.max(11, 11.5 * u), big = wide ? Math.max(36, 56 * u) : P.kind === "tall" ? 45 * u : 35 * u; root.style.setProperty("--w-top", Math.round(mono * 1.2 + big * .34) + "px");   /* 上面那行小字拿掉了，標題還是站在原本的高度 */
     set("--r", P.stops[0].r * h); set("--g", P.stops[0].ring * h); lastPan = NaN;
   }
   function read() {
@@ -77,7 +78,7 @@ export async function createWay({ app = {}, sea = null, plan = makePlan, host = 
     read(); root.classList.add("is-ready"); await frame(); await idle?.(); if (live) return painted();
     /* 載入畫面還蓋著：照真的樣子擺出來畫一次（半透明的一次、不透明的一次，瀏覽器是兩種畫法）。已經開場了：濃度壓到幾乎是零再畫 */
     const play = async cls => { poses(); for (const b of blocks) { b.see = .5; b.el.style.opacity = .5; } root.classList.add(cls); await frame(); await frame(); for (const b of blocks) if (!live) { b.el.classList.add("is-on", "is-hit"); await frame(); await frame(); } await nap(cls === "is-dry" ? 900 : 140); await frame(); if (!live) for (const b of blocks) b.el.style.opacity = ""; await frame(); await frame(); if (cls !== "is-dry" && !live) root.classList.remove(cls); endDry(true); };
-    if (!await app.behind?.do(() => play("is-live"))) await play("is-dry"); dry = true; painted();
+    if (!await app.behind?.do(() => play("is-live"), true)) await play("is-dry"); dry = true; painted();
   }
   /* 排練的時候每一塊站在畫面裡 */
   const poses = () => { for (const b of blocks) { const s = P.stops[b.i - 1], r = place(b.pin, b.ay, 0), x = Math.min(r.x, W * .7); b.el.classList.add("is-near"); if (s) { const q = place(s.x, s.y, 0); put(b.disc, Math.min(q.x, W * .7), q.y, b, "d"); put(b.side, x, r.y + b.oy, b, "s"); } else put(b.el, x, r.y + b.oy, b, "s"); } };

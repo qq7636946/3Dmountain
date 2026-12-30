@@ -76,7 +76,7 @@ if (!reduced && !mq('(prefers-reduced-transparency: reduce)')) (async () => {
   } catch (e) { console.warn('選單的水底：', e?.message || e); } })();
 
 /* ---------- 環境水聲（按了才拿、才開）---------- */
-{ const both = [$('sound'), $('hear')].filter(Boolean); let on = false, S = null; const press = async () => { on = !on; for (const b of both) b.setAttribute('aria-pressed', on); try { S ??= await import('../index-v4/life/sound.js'); S.where('news'); await S.sound(on); } catch (e) { console.warn('水聲：', e?.message || e); } }; for (const b of both) b.addEventListener('click', e => { press(); if (e.detail) b.blur(); }); }
+{ const both = [$('sound'), $('hear')].filter(Boolean); let on = false, S = null; const press = async () => { on = !on; for (const b of both) b.setAttribute('aria-pressed', on); try { S ??= await import('../index3/music/music.js?v=3'); S.where('news'); await S.sound(on); } catch (e) { console.warn('水聲：', e?.message || e); } }; for (const b of both) b.addEventListener('click', e => { press(); if (e.detail) b.blur(); }); }
 
 /* ---------- 滑鼠：小圓圈、玻璃邊的光、照片那片玻璃跟著轉一點 ---------- */
 if (fine) {

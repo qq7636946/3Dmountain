@@ -3231,7 +3231,7 @@ async function start() {
   app.project = q => { v.set(q.x, q.y, q.z); out.d = v.distanceTo(cam.position); v.applyMatrix4(cam.matrixWorldInverse); out.front = v.z < 0; v.applyMatrix4(cam.projectionMatrix); out.x = (v.x * .5 + .5) * W; out.y = (.5 - v.y * .5) * H; return out; };
   app.canvas = () => under && under.S.on && under.S.t < .6 ? under.canvas : drawn ? canvas : null;
   app.begin = () => { if (begun) return; begun = performance.now(); if (under && !under.dry) under.S.clock = 0; tell("open"); };
-  app.sound = async v => { S.sound = !!v; try { (await import("./index-v4/life/sound.js")).sound(S.sound); sounds ||= (await import("./index-v4/life/sound.js")).where; } catch (e) { console.warn("聲音：", e.message); } tell("sound", S.sound); }; let sounds = null;
+  app.sound = async v => { S.sound = !!v; try { (await import("./index3/music/music.js?v=3")).sound(S.sound); sounds ||= (await import("./index3/music/music.js?v=3")).where; } catch (e) { console.warn("聲音：", e.message); } tell("sound", S.sound); }; let sounds = null;
   let holdT = 0; app.menu = v => { S.menu = !!v; clearTimeout(holdT); holdT = setTimeout(() => { held = S.menu; }, S.menu ? 260 : ui?.veiled?.() ? 0 : 60); tell("menu", S.menu); };
   app.explore = v => { v = !!v && S.ready && !S.later && !busy; if (v === S.explore) return; if (!v) R.goTo(clamp(S.p, .5, .93)); else R.setExplore(true); S.explore = v; tell("explore", v); };
 

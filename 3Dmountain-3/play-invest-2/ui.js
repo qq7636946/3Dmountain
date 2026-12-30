@@ -99,7 +99,7 @@ window.GO_UI = (() => {
 
   /* ---------- 環境水聲（和首頁同一支）：按了才載、才響 ---------- */
   let water = null, loud = false;
-  async function hush() { loud = !loud; for (const b of doc.querySelectorAll("[data-sound]")) b.setAttribute("aria-pressed", loud); try { water ||= await import(new URL("../index-v4/life/sound.js", HERE)); water.where("under"); await water.sound(loud); } catch (e) { console.warn("聲音：", e.message); } }
+  async function hush() { loud = !loud; for (const b of doc.querySelectorAll("[data-sound]")) b.setAttribute("aria-pressed", loud); try { water ||= await import(new URL("../index3/music/music.js?v=3", HERE)); water.where("reef"); await water.sound(loud); } catch (e) { console.warn("聲音：", e.message); } }
 
   /* ---------- 滑鼠：玻璃裡跟著走的光、小圓圈 ---------- */
   let lit = null, lr = null; W.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; const b = e.target.closest?.("[data-lit], .btn, .ico") || null; if (b !== lit) { lit?.classList.remove("is-lit"); lit = b; if (b) { lr = b.getBoundingClientRect(); b.classList.add("is-lit"); } } if (b) { b.style.setProperty("--x", Math.round(e.clientX - lr.left) + "px"); b.style.setProperty("--y", Math.round(e.clientY - lr.top) + "px"); } }, { passive: true });

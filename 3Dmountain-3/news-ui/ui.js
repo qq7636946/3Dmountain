@@ -164,8 +164,8 @@ const calm = async () => { do await nap(F.state.menu ? 30 : 120); while (doc.hid
 const wanted = new Promise(r => { const near = e => { if (e.pointerType === 'mouse' && e.clientX > innerWidth * .66 && e.clientY < innerHeight * .34) { removeEventListener('pointermove', near); r(); } }; if (fine) addEventListener('pointermove', near, { passive: true }); for (const k of ['focus', 'pointerdown', 'click']) burger.addEventListener(k, r, { once: true }); });
 if (!reduced && !mq('(prefers-reduced-transparency: reduce)')) (async () => { try { await wanted; if (!await F.edgeReady) return; const { createDeep } = await import('../index-v4/ui/deep.js'), d = createDeep(F.edge, { phone: innerWidth <= 760, calm, later: begun.then(() => nap(200)) }); if (d && await d.ready) { deep = d; if (F.state.menu && !veil) late(); d.gone = () => { veil = false; ui.classList.remove('is-veil', 'is-clear'); nav.classList.remove('is-deep'); }; } } catch (e) { console.warn('選單的水底：', e?.message || e); } })();
 
-/* ---------- 環境水聲（和首頁同一支 index-v4/life/sound.js，按了才拿、才開） ---------- */
-{ const both = [$('sound'), $('hear')].filter(Boolean); let on = false, S = null; const press = async () => { on = !on; for (const b of both) b.setAttribute('aria-pressed', on); try { S ??= await import('../index-v4/life/sound.js'); S.where('news'); await S.sound(on); } catch (e) { console.warn('水聲：', e?.message || e); } };
+/* ---------- 配樂和水聲（和首頁同一支 index3/music/music.js，按了才拿、才開） ---------- */
+{ const both = [$('sound'), $('hear')].filter(Boolean); let on = false, S = null; const press = async () => { on = !on; for (const b of both) b.setAttribute('aria-pressed', on); try { S ??= await import('../index3/music/music.js?v=3'); S.where('news'); await S.sound(on); } catch (e) { console.warn('水聲：', e?.message || e); } };
   for (const b of both) b.addEventListener('click', e => { press(); if (e.detail) b.blur(); }); }
 
 /* ---------- 按鈕 ---------- */

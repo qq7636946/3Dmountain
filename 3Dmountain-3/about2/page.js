@@ -151,9 +151,9 @@ export function createPage() {
   nav.addEventListener("pointermove", e => { if (nav.classList.contains("is-deep")) deep?.move(e.clientX, e.clientY); else if (e.pointerType === "mouse") { G.tx = e.clientX; G.ty = e.clientY; drift(); } }, { passive: true });
   nav.addEventListener("pointerdown", e => { if (nav.classList.contains("is-deep")) deep?.drop(e.clientX, e.clientY); }, { passive: true });
 
-  /* 環境水聲（sound.js，和首頁同一支）：按了才載、才響 */
+  /* 配樂和水聲（和首頁同一支）：按了才載、才響 */
   let water = null, loud = false; const taps = [...doc.querySelectorAll("[data-sound]")];
-  async function hush() { loud = !loud; for (const b of taps) b.setAttribute("aria-pressed", loud); try { water ||= await import("./sound.js"); water.where(P.at >= n ? "coast" : "canyon"); await water.sound(loud); } catch (e) { console.warn("聲音：", e.message); } }
+  async function hush() { loud = !loud; for (const b of taps) b.setAttribute("aria-pressed", loud); try { water ||= await import("../index3/music/music.js?v=3"); water.where(P.at >= n ? "coast" : "canyon"); await water.sound(loud); } catch (e) { console.warn("聲音：", e.message); } }
   /* 滑鼠的小圓圈（和首頁一樣） */
   if (matchMedia("(hover: hover) and (pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const box = doc.createElement("div"); box.className = "cm-cursor"; box.setAttribute("aria-hidden", "true"); box.innerHTML = "<i></i><i></i>"; doc.body.append(box); const [o, dot] = box.children, C = { x: 0, y: 0, rx: 0, ry: 0, s: 1, hot: false, on: false }; let id = 0, was = 0;

@@ -22,7 +22,7 @@ export function createStory(app) {
   /* 手機：手指離開時走到滑的方向的下一站，一滑就是一站，不會停在落海或開口的中間 */
   const FROM = 1.036, stops = () => app.STOPS.filter(s => s.p !== null && s.p >= FROM).map(s => s.p);
   addEventListener("pointerdown", e => { hold = e.pointerType === "touch" && e.isPrimary && !e.target.closest?.("[data-scroll],[role=dialog]") ? { y: e.clientY, p: app.S.target } : null; }, { passive: true });
-  addEventListener("pointerup", e => { const h = hold, S = app.S; hold = null; if (!h || !e.isPrimary || !S.ready || S.menu || S.explore || S.later || S.busy) return; const d = h.y - e.clientY, to = S.target; if (Math.abs(d) < 24 || (d > 0 ? to : h.p) < FROM - .02 || d > 0 && to > 1.998) return;
+  addEventListener("pointerup", e => { const h = hold, S = app.S; hold = null; if (app.hand /* 頁面自己管手指（2026-12-30，index.html 的 byHand）*/ || !h || !e.isPrimary || !S.ready || S.menu || S.explore || S.later || S.busy) return; const d = h.y - e.clientY, to = S.target; if (Math.abs(d) < 24 || (d > 0 ? to : h.p) < FROM - .02 || d > 0 && to > 1.998) return;
     const all = [...new Set(stops())], go = d > 0 ? all.find(x => x > h.p + .02) : all.findLast(x => x < h.p - .02); if (go && Math.abs(go - to) > .002) app.go(go); }, { passive: true });
   return { update, warm };
 }

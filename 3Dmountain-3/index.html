@@ -1265,9 +1265,9 @@ if(h.getAttribute("data-page-turn")==="home"&&i.animate)i.animate({opacity:[1,0]
 <link rel="modulepreload" href="index-v4/core/input.js">
 
 <link rel="modulepreload" href="index-v4/ui/data.js">
-<link rel="modulepreload" href="index3/news.js?v=early-1">
+<link rel="modulepreload" href="index3/news.js?v=hand-1">
 <link rel="modulepreload" href="index3/plan.js">
-<link rel="modulepreload" href="index3/way.js?v=copy-1230">
+<link rel="modulepreload" href="index3/way.js?v=hand-1">
 <link rel="preload" as="style" href="index3/way.css">
 <link rel="modulepreload" href="index-v4/end/water-edge.js">
 <link rel="modulepreload" href="index3/under.js?v=crest-1">
@@ -3122,8 +3122,8 @@ async function start() {
   const scroll = { goal: 0, lead: 0, rate: 42, wheelAt: 0, touch: false, smoothDt: 1 / 60, syncedTarget: 0, at: 0, dir: 0 };
   {
     const rawSet = R.set, rawGoTo = R.goTo;
-    R.set = p => { ride.dir = 0; ride.land = null; rawSet(p); scroll.goal = scroll.lead = scroll.syncedTarget = R.target; };
-    R.goTo = (p, cut) => { if (!cut && !still && gate >= END && !R.explore && !R.fly && inside(p) && inside(R.p) && Math.abs(p - R.p) > .05) return rideOn(p > R.p ? 1 : -1); ride.dir = 0; ride.land = null; rawGoTo(p, cut); scroll.goal = scroll.lead = scroll.syncedTarget = R.target; };
+    R.set = p => { slip.on = false; ride.dir = 0; ride.land = null; rawSet(p); scroll.goal = scroll.lead = scroll.syncedTarget = R.target; };
+    R.goTo = (p, cut) => { if (!cut && !still && gate >= END && !R.explore && !R.fly && inside(p) && inside(R.p) && Math.abs(p - R.p) > .05) return rideOn(p > R.p ? 1 : -1); slip.on = false; ride.dir = 0; ride.land = null; rawGoTo(p, cut); scroll.goal = scroll.lead = scroll.syncedTarget = R.target; };
   }
   /* 匯聚 → 往下沉 → 沒入水面 → 水面打開 → 停在標題：一個完整的動作，用一條連續的速度走完，中間不停、不往上，也不跟著滾輪一格一格跳。
      中途再往前捲只會稍微快一點；往回捲就平順地倒著收回去。快到的時候手還在捲，就不停下來，直接接著往前走 */
@@ -3160,11 +3160,13 @@ async function start() {
   }
   function advanceScroll(dt, open) {
     if (R.target !== scroll.syncedTarget) scroll.goal = scroll.syncedTarget = R.target;
-    if (R.explore) return;
-    if (ride.dir) return rides(dt);
+    if (R.explore) { slip.on = false; return; }
+    if (finger && !finger.done && !input.held) letGo();
+    if (ride.dir) { slip.on = false; return rides(dt); }
+    if (slip.on) return slides(dt);
     if (still) { scroll.lead = scroll.goal; R.p = R.target = scroll.syncedTarget = scroll.goal; R.v = 0; return; }
     if (scroll.lead !== scroll.goal) {
-      let to = Math.min(scroll.goal, Math.max(gate, R.p)); if (scroll.touch && R.p < BEADS[3] + .03) { const c = mix(.30, .085, ss(.40, .56, R.p)); to = clamp(to, R.p - c, R.p + c); }   /* 手指滑再大力，橫移也是同一個舒服的速度 */ scroll.lead += (to - scroll.lead) * (1 - Math.exp(-dt * scroll.rate));
+      let to = Math.min(scroll.goal, Math.max(gate, R.p)); if (scroll.touch && R.p < BY.rivers.p) { const c = mix(.30, .085, ss(.40, .56, R.p)); to = clamp(to, R.p - c, R.p + c); }   /* 手指滑再大力，快到第一顆水滴也會先慢下來 */ scroll.lead += (to - scroll.lead) * (1 - Math.exp(-dt * scroll.rate));
       if (Math.abs(to - scroll.lead) < 1e-5) scroll.lead = to;
     }
     let p = R.p, v = R.v;
@@ -3201,7 +3203,7 @@ async function start() {
   app.explore = v => { v = !!v && S.ready && !S.later && !busy; if (v === S.explore) return; if (!v) R.goTo(clamp(S.p, .5, .93)); else R.setExplore(true); S.explore = v; tell("explore", v); };
 
   /* ---------- 介面最先，載入畫面才會馬上出現 ---------- */
-  const [mkUI, mkStory, mkEdge] = await Promise.all([createV5UI, load("../index3/news.js?v=early-1", "createStory"), load("./end/water-edge.js", "createWaterEdge")]);
+  const [mkUI, mkStory, mkEdge] = await Promise.all([createV5UI, load("../index3/news.js?v=hand-1", "createStory"), load("./end/water-edge.js", "createWaterEdge")]);
   try { edge = app.edge = mkEdge ? mkEdge({ host: document.body, exitPicture: new URL("end/exit-sea.webp", base).href, zIndex: 19 }) : null; } catch (e) { console.warn("水面開口：", e); }
   try { ui = mkUI ? await mkUI(app) : null; } catch (e) { console.error("介面：", e); } try { story = mkStory ? await mkStory(app) : null; } catch (e) { console.error("為何選擇：", e); }
   const progress = value => {
@@ -3332,24 +3334,42 @@ async function start() {
   let nudge = 0, nudgeT = 0, sat = 0, want = null; const meant = d => { const t = performance.now(); if (t - nudgeT > 320 || nudge * d < 0) nudge = 0; nudgeT = t; nudge += d; return Math.abs(nudge) > .3; };   /* 觸控板輕輕碰到不算 */
   /* 要從最新消息走到地球（或往回）：這一次手勢要在那裡才開始、總共滑夠多，一次只算一回 */
   let topAt = 0; const means = (o, n, since = 0) => { const g = o.g; return !(!g || g.used || g.t0 < since - 40 || Math.abs(g.sum) < (o.touch ? 20 : 36) || g.sum * n < 0) && (g.used = true); }, long = o => (o.big ?? Math.abs(o.px || 0) >= 40) || o.steady;
-  /* 手指（2026-12-30）：四條河這一段，一次滑動最多到下一顆水滴；前面滑過頭的力道到第一顆就收住，不會一路衝到第四顆。從這次手指放下時畫面在哪裡算起 */
-  let finger = null; const BEADS = [BY.rivers.p, BY.public.p, BY.private.p, BY.derivatives.p, PASS.why], near3 = () => { const a = finger ? finger.from ??= R.p : R.p; return [a > BEADS[0] + .02 ? BEADS.filter(b => b < a - .02).pop() : 0, BEADS.find((b, i) => b > a + (i ? .02 : .004)) ?? END, a]; };
-  const slow3 = p => 1 - .3 * ss(.55, .61, p) * (1 - ss(.93, .985, p));
+  /* 手指（2026-12-30）：從第一顆水滴到最新消息，一次滑動就是一站。拖著的時候跟手指走一小段，放開以後自己平順走完、剛好停好；
+     還沒走到就又滑的，不會再往前加，所以不會一路衝過頭。大水滴往下沉的途中滑，只會推它快一點，標題一定會停下來給人看 */
+  let finger = null; const HAND = ["rivers", "public", "private", "derivatives", "why", "research", "technology", "discipline", "partnership", "news"], hands = () => [...new Set(HAND.map(n => BY[n].p))];
+  app.hand = true;
+  const slip = { on: false, t: 0, T: 1, a: 0, b: 0, v: 0, i: 0, dir: 0 };
+  function slide(b, i, dir) { const a = R.p, d = Math.abs(b - a), v = R.v || 0; if (still || d < 1e-5) { slip.on = false; scroll.goal = scroll.lead = scroll.syncedTarget = R.target = b; return; }
+    let T = clamp(.80 + d * 4.4, .7, 1.7); if (v * (b - a) > 0) T = Math.max(.35, Math.min(T, 2 * d / Math.abs(v))); Object.assign(slip, { on: true, t: 0, T, a, b, v: v * T, i, dir }); }
+  function slides(dt) { const L = slip, D = L.b - L.a, u = L.v; L.t = Math.min(1, L.t + dt / L.T); const t = L.t, q = t * t, c3 = 10 * D - 6 * u, c4 = 8 * u - 15 * D, c5 = 6 * D - 3 * u;
+    R.p = t >= 1 ? L.b : L.a + u * t + q * t * (c3 + t * (c4 + t * c5)); scroll.vNext = t >= 1 ? 0 : (u + q * (3 * c3 + t * (4 * c4 + t * 5 * c5))) / L.T; if (t >= 1) L.on = false; R.target = R.p; scroll.goal = scroll.lead = L.b; }
+  /* 放開手指：走到滑的方向的下一站；只動了一點點、或又往回拉，就回到原來那一站 */
+  function letGo() { const g = finger; g.done = true; if (!g.L || g.free || ride.dir || R.fly || busy) return; const dir = Math.sign(g.go), far = Math.abs(g.go) >= 24 && g.tail * dir > -2;
+    if (slip.on && (!far || dir === slip.dir && slip.t < .62)) return; const i = slip.on ? slip.i : g.i, L = g.L, j = far ? i + dir : i; if (j < 0 || j >= L.length) return;
+    if (!still && far && L[i] === SHUT && dir > 0) { slip.on = false; scroll.dir = 1; scroll.rate = 8; scroll.goal = scroll.syncedTarget = R.target = GO + .012; return; }
+    if (!still && far && L[i] === BY.why.p && dir < 0) { slip.on = false; scroll.dir = -1; return rideOn(-1); }
+    slide(L[j], j, dir); }
+  function byHand(o) {
+    if (under && !under.dry || !BY.rivers.p) return false; if (o.fling) return !!finger?.L && !finger.free; const g = o.g;
+    if (g !== finger) { finger = g; g.go = g.tail = 0; g.held = ride.dir || g.used; if (!g.held && R.p >= BY.rivers.p - .004) { g.L = hands(); g.i = slip.on ? slip.i : g.L.reduce((m, p, i) => Math.abs(p - R.p) < Math.abs(g.L[m] - R.p) ? i : m, 0); } }
+    if (g.held) return !ride.dir; if (!g.L || g.free) return false; g.go += o.px; g.tail = g.tail * .6 + o.px; const dir = Math.sign(g.go), L = g.L, a = L[g.i], b = L[g.i + dir]; if (!dir) return true;
+    if (b === undefined) { if (dir < 0) { g.free = true; slip.on = false; return false; } return R.p < END - .006; }
+    if (!slip.on) { const most = a === SHUT && dir > 0 ? .03 : a === BY.why.p && dir < 0 ? .008 : Math.abs(b - a) * (a > 1.3 && a < 1.9 && b < 1.9 ? .1 : .22);   /* 按住不放的時候，這一站的字還留在畫面上 */ scroll.rate = 40; scroll.goal = scroll.syncedTarget = R.target = a + dir * most * (1 - Math.exp(-Math.abs(g.go) / innerHeight * 3)); }
+    scroll.at = performance.now(); scroll.dir = dir; return true;
+  }
   function move(n, o) {
     if (!S.ready) { if (Math.abs(n) > .03 && !want?.id) want = n > 0 ? { at: performance.now(), p: STEP } : null; return; } if (busy) return; if (S.explore) { if (o.key) return; }
     const E = end?.E, now = performance.now();
     if (E && (E.t > 0 || E.to > 0)) {   /* 雲、地球、理念、頁尾 */
       if (E.t < 1 || E.to < 1) { if (E.to === 1 && E.t > end.T_CUT + .08 && (n > 0 || E.target > 0)) { E.target = clamp(E.target + o.px * (o.touch || o.fling ? 1 : 1.12), 0, end.hold); return; }   /* 雲散開、看得到地球了：滾輪直接轉地球 */ if (means(o, n)) end.push(n > 0 ? 1 : -1); return; }
       if (n < 0 && E.target <= 0) { if (E.y < 30) { topAt ||= now; if (means(o, n, topAt) || now - topAt > 620 && long(o)) { topAt = 0; end.push(-1); } } return; } topAt = 0; end.scroll(o.px * (o.touch || o.fling ? 1 : 1.12)); return; }
-    if (o.touch) { finger = o.g; scroll.touch = true; } else if (!o.fling) scroll.touch = false;
+    if (o.touch || o.fling) { scroll.touch = true; if (byHand(o)) return; } else { scroll.touch = false; slip.on = false; }
     if (o.fling) {
       /* 觸控離手慣性：山道與四條河平滑滑行；海岸段（>=1.005）交由 why.js 原生單滑換站，互不干擾 */
       if (scroll.goal >= 1.005 || (under && !S.explore && !under.dry)) return;
-      const s0 = stride(scroll.goal), fd = clamp(o.px / Math.max(320, innerHeight) * 1.65, -4.5, 4.5) * STEP * s0, [lo, hi, a] = near3();
+      const s0 = stride(scroll.goal), fd = clamp(o.px / Math.max(320, innerHeight) * 1.65, -4.5, 4.5) * STEP * s0;
       scroll.rate = 22;
-      let to = clamp(scroll.goal + fd, lo, Math.min(hi, 1.005));
-      if (a > BEADS[0] - .004 && a < BEADS[3] + .02) { scroll.rate = 8; to = fd > 0 ? hi > 1 ? Math.max(to, GO + .012) : hi : lo || to; }   /* 輕輕一撥，剛好到下一顆（或上一顆）；第四顆再撥就開始匯聚 */
-      scroll.goal = to;
+      scroll.goal = clamp(scroll.goal + fd, 0, BY.rivers.p);   /* 山道裡滑過頭的力道，到第一顆水滴就收住 */
       R.target = scroll.syncedTarget = scroll.goal;
       return;
     }
@@ -3358,7 +3378,7 @@ async function start() {
       const gap = now - scroll.wheelAt, px = Math.abs(o.px || 0); scroll.wheelAt = now;
       scroll.rate = gap < 28 && px < 75 ? 58 : 28;   /* 觸控板連續流近乎即時跟手；實體滾輪刻度以 C² 前導柔化消除頓挫 */
     } else scroll.rate = 24;
-    const s0 = stride(scroll.goal), d = n * STEP * .5 * (s0 + stride(clamp(scroll.goal + n * STEP * s0, 0, END))) * (o.touch ? slow3(scroll.goal) : 1);
+    const s0 = stride(scroll.goal), d = n * STEP * .5 * (s0 + stride(clamp(scroll.goal + n * STEP * s0, 0, END)));
     if (!under && n < 0 && scroll.goal <= .006) wadeIn(true);   /* 已經捲到頂了，第一幕還沒載：馬上載 */
     if (under && !S.explore) {
       if (under.S.to < 1 || under.moving) {
@@ -3374,7 +3394,7 @@ async function start() {
     }
     if (ride.dir) { scroll.at = now; scroll.dir = Math.sign(d); if (scroll.dir === ride.dir) { ride.turn = 0; ride.push = Math.min(o.touch ? .3 : 1.15, ride.push + Math.abs(d) * 13); } else if ((ride.turn += Math.abs(d)) > .011) rideOn(-ride.dir); return; }
     if (R.p >= END - .006 && d > 0) { if (E && sat && (now - sat > 320 && means(o, n, sat) || now - sat > 880 && long(o))) end.push(1); R.target = scroll.syncedTarget = scroll.goal = END; return; }   /* 停一下再捲就走；一直沒停的滾輪，在這裡等不到一秒也會自然推開雲層 */
-    scroll.goal = clamp(scroll.goal + d, 0, END); if (o.touch) { const [lo, hi] = near3(); scroll.goal = clamp(scroll.goal, lo, hi); } scroll.at = now; scroll.dir = Math.sign(d); if (scroll.goal >= END - 1e-4) scroll.goal = END;
+    scroll.goal = clamp(scroll.goal + d, 0, END); if (o.touch && R.p < BY.rivers.p + .02) scroll.goal = Math.min(scroll.goal, BY.rivers.p); scroll.at = now; scroll.dir = Math.sign(d); if (scroll.goal >= END - 1e-4) scroll.goal = END;
     R.target = scroll.syncedTarget = scroll.goal;
   }
   const input = createInput({ canvas, move, orbit: { zoom: k => R.zoom(k), drag: (x, y, p) => R.drag(x, y, p) }, exploring: () => S.explore, busy: () => S.menu, page: (d, again) => { if (!S.ready || S.later || S.explore || busy) return false; if (!again) app.step(d); return true; }, home: () => app.jump("under"), end: () => app.jump("contact") });
@@ -3402,7 +3422,7 @@ async function start() {
   const get = (f, n) => import(f).then(m => m[n]).catch(e => { S.errors.push(f + "：" + e); console.error(f, e); return null; });
   const quietly = async () => { if (S.ready && app.behind.shut) await calm(); };   /* 載入畫面還沒收：不用等，直接做 */
   let shownUI; const uiDry = new Promise(r => shownUI = r);   /* 三個畫布都開好了才預演介面：瀏覽器準備畫法的時候，開畫布要排隊等 */
-  const wayCode = Promise.all([get("./index3/plan.js", "plan"), get("./index3/way.js?v=copy-1230", "createWay")]).then(async ([plan, mkWay]) => { planner = plan; if (plan && W) rests(); if (plan && mkWay) way3 = window.V5.way = await mkWay({ app, plan, ahead: uiDry.then(() => { ui?.rehearse?.(); }), idle: quietly }); }).catch(e => { S.errors.push("路：" + e); console.error("路：", e); });
+  const wayCode = Promise.all([get("./index3/plan.js", "plan"), get("./index3/way.js?v=hand-1", "createWay")]).then(async ([plan, mkWay]) => { planner = plan; if (plan && W) rests(); if (plan && mkWay) way3 = window.V5.way = await mkWay({ app, plan, ahead: uiDry.then(() => { ui?.rehearse?.(); }), idle: quietly }); }).catch(e => { S.errors.push("路：" + e); console.error("路：", e); });
   const wayDry = wayCode.then(() => way3?.warm?.()).then(() => story?.warm?.(quietly)).catch(e => console.warn("預演：", e)); app.behind.rest = () => Promise.race([wayDry, nap(2500)]);   /* 開場前等它們做完；網路很慢就不等（2026-12-30）*/
   /* 海、路：載入、編譯、上傳都分小塊，在手停下來的時候做；備好之前捲動在球落下前輕輕等一下 */
   let opening = null; const openSea = () => opening ||= (async () => {

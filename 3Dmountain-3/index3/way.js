@@ -133,7 +133,7 @@ export async function createWay({ app = {}, sea = null, plan = makePlan, host = 
       const w4 = words[b.i]; w4[0] = x0; w4[1] = y0; w4[2] = x1; w4[3] = y1;
       let ok; const h = b.on ? 1 : 0;
       if (wide) { const left = s ? 60 - 30 * h : P.title.sx * H - (h ? Math.max(34, W * .026) : 8), right = W - 20 + 14 * h; ok = L > left && Rr < right; }
-      else { const d = Math.abs(way - P.ways[b.i]) * P.total * H + (on[0] > .012 ? on[0] * H * 2.4 : 0); ok = d < W * (h ? .13 : .17); }
+      else { const d = Math.abs(way - P.ways[b.i]) * P.total * H + (on[0] > .012 ? on[0] * H * 2.4 : 0); ok = d < W * (h ? .13 : .17) || P.ways[b.i] > way && d < W * .36 && Rr < W - (h ? 0 : 8); }   /* 從右邊來的：整塊都在畫面裡就先出來，中間不會空太久（2026-12-30）*/
       const far = Math.max(Math.hypot(L - W / 2, T - H / 2), Math.hypot(Rr - W / 2, T - H / 2), Math.hypot(L - W / 2, B - H / 2), Math.hypot(Rr - W / 2, B - H / 2));
       /* 濃度跟著開口：整塊都在圓裡面才看得見；往回捲，圓縮到以前就已經沒有了 */
       const see = open >= 1 ? 1 : Math.round(ease((R - far) / H / .12) * ease((open - .64) / .16) * 100) / 100; if (see !== b.see) { b.see = see; b.el.style.opacity = see === 1 ? "" : see; }

@@ -1,7 +1,7 @@
 /* 關於我們的控制（2026-12-29）：字、按鈕、章節、選單、打開水滴後的畫面。介面和首頁同一套，樣子在 ui.css、版面在 page.css；3D 在 3d/engine.js（ride.js 叫起來）。
    內容全部寫在 HTML 裡（後台輸出什麼就顯示什麼），這裡只負責出場、退場和按下去的反應。每一格只改 transform 和 opacity */
 const doc = document, root = doc.documentElement, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const svg = d => `<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`, I = { prev: "M10 3 5 8l5 5", next: "m6 3 5 5-5 5", close: "m4 4 8 8M12 4l-8 8", go: "M3 8h10M9 4l4 4-4 4" };
+const svg = d => `<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`, I = { prev: "M9.8 3.8 5.6 8l4.2 4.2", next: "M6.2 3.8 10.4 8l-4.2 4.2", close: "m4 4 8 8M12 4l-8 8", go: "M3 8h10M9 4l4 4-4 4" };
 
 export function createPage() {
   const main = doc.getElementById("iv"), canvas = doc.getElementById("iv-land"), secs = [...main.querySelectorAll(".iv-sec")], stopEls = secs.filter(s => s.classList.contains("iv-stop")), n = stopEls.length, d = main.dataset;
@@ -41,7 +41,7 @@ export function createPage() {
   /* 捲到哪裡記在 at：每一格直接問瀏覽器的話，它要先把整頁排版算完才能回答，慢的電腦一格多花一毫秒 */
   const preS = q => q < 1 ? (q - 1) * 2.65 : q - 1;
   let at = scrollY; addEventListener("scroll", () => { at = scrollY; if (!api?.S?.ready && tops.length) { const q = where(); P.step(q, preS(q)); P.course(q); } }, { passive: true }); const jump = y => { scrollTo({ top: y, behavior: "instant" }); at = y; };
-  /* 2026-12-30 客戶:「滾動順暢度要跟 play-invest-2.html 兩個節奏要一樣」。同一套做法、同一組數字:
+  /* 2026-12-30 滾動節奏和 play-invest-2 一樣。同一套做法、同一組數字:
      N = 捲到第幾站(0 開場、1–n 每一站、n+1 結尾),每一站捲的長度一樣(page.css 的 --step);滾一下就直接走向那個方向的下一站,不等捲動停下來;
      手停 0.17 秒以後,捲軸自己對齊到那一站(看不出來)。手指按著的時候跟著手指,每一站附近會黏一下。鏡頭怎麼走過去在 engine.js 的 glide()。
      q 是舊的尺(開場和結尾各長 1.5),介面和字都還在用;QS、SQ 兩把尺互相換算 */
@@ -70,7 +70,7 @@ export function createPage() {
     keep(q) { jump(Math.round(toY(SQ(q)))); lastY = at; pass(SQ(q)); },
     canvas, stops, held: false, world: d.world || "index-v4/",
     where, measure, go(i, now) { way1 = Math.sign(i + 1 - toN(at)) || way1; pass(clamp(i + 1, 0, n + 1)); jump(Math.round(yOf(i))); if (now) at = scrollY; lastY = at; still = performance.now(); },
-    /* 字跟在水滴旁邊（12-26 客戶）：橫的排在球的左邊或右邊、上下對齊球心；直的排在球的正下方。x y r 是球在畫面上的位置（點），gap 是離球幾個半徑、out 是走過去以後往外散開一點。
+    /* 字跟在水滴旁邊（12-26）：橫的排在球的左邊或右邊、上下對齊球心；直的排在球的正下方。x y r 是球在畫面上的位置（點），gap 是離球幾個半徑、out 是走過去以後往外散開一點。
        上下慢半拍跟過去；停穩了就對齊整點，字才利 */
     follow(i, x, y, r, gap, out, dt, now, calm) { const b = box[i], el = says[i]; if (!el) return; const w = innerWidth, tall = w < H, away = (v, o) => o + (v - o) * out, left = stopEls[i].dataset.at === "left", g = Math.max(tall ? 26 : 34, r * gap), X = tall ? 24 : clamp(away((left ? x - r - g - b.w : x + r + g) + b.w / 2, w / 2) - b.w / 2, padL, Math.max(padL, w - b.w - padR)), Y = tall ? clamp(y + r + g, 96, Math.max(96, floor - b.h)) : clamp(away(y, H / 2) - b.h / 2, roof, Math.max(roof, floor - b.h)), t = performance.now(); b.y = now || b.y === null || t - b.at > 300 ? Y : b.y + (Y - b.y) * (1 - Math.exp(-dt * 9)); b.at = t; b.x = X; if (calm && Math.abs(Y - b.y) < .3) b.y = Y; const s = calm ? `translate3d(${Math.round(X)}px,${Math.round(b.y)}px,0)` : `translate3d(${X.toFixed(2)}px,${b.y.toFixed(2)}px,0)`; if (s !== b.s) el.style.transform = b.s = s; },
     /* 現在亮著的那一塊字在畫面的哪裡（engine.js 把那裡的景暗一點） */

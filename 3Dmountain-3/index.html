@@ -1167,15 +1167,38 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1d3446; ove
 }
 
 /* 底部四項投資策略膠囊同步升級為全透明水晶玻璃 + 當前項目微光珠點 */
+/* 地球上的城市（2026-12-30）：和左側導覽同一種實心亮點，字和上方章節膠囊同一套；台北是總部，點大一點、名字放在膠囊裡。
+   膠囊是平的底色，不用即時霧化：它跟著地球一直動，霧化每一格都要重算。 */
+#end .en-pin { contain:layout style; color:rgb(255 255 255 / .94); font:500 11px/1 var(--ios-sans); letter-spacing:.125em; }
+#end .en-pin > i { left:-3px; top:-3px; width:6px; height:6px; border-radius:50%; background:#fff; box-shadow:0 0 7px rgb(190 238 255 / .85), 0 0 14px rgb(8 34 60 / .42); transform:none; }
+#end .en-pin > span { left:14px; top:0; transform:translateY(-50%); text-shadow:0 1px 8px rgb(4 18 36 / .5), 0 0 3px rgb(4 18 36 / .28); }
+#end .en-pin.is-home > i { left:-4.5px; top:-4.5px; width:9px; height:9px; box-shadow:0 0 9px rgb(190 238 255 / .95), 0 0 22px rgb(168 226 255 / .62); }
 #end .en-pin.is-home > span {
-  background: var(--ios-fill-deep);
-  background-color: transparent !important;
-  box-shadow: var(--ios-shadow);
-  -webkit-backdrop-filter: var(--ios-fx);
-  backdrop-filter: var(--ios-fx);
-  color: #fff;
+  left:17px; box-sizing:border-box; height:50px; padding:11px 22px 0; border-radius:999px; font-weight:600; font-size:12px; line-height:15px; color:#fff; text-shadow:0 1px 8px rgb(4 18 36 / .3);
+  background:linear-gradient(168deg, rgb(255 255 255 / .15), rgb(230 245 255 / .06) 50%, rgb(206 236 252 / .1)); background-color:rgb(30 72 108 / .3); box-shadow:var(--ios-shadow);
 }
-#end .en-pin.is-home small { color: rgb(255 255 255 / .78); }
+/* 細邊和全站的膠囊、按鈕同一條：左上亮、往右下淡 */
+#end .en-pin.is-home > span::after, #end .en-go::after { content:""; position:absolute; inset:0; padding:1px; border-radius:inherit; pointer-events:none; background:var(--ios-rim-orb); -webkit-mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+#end .en-pin.is-home small { font-weight:500; font-size:10.5px; color:rgb(255 255 255 / .8); }
+#end .en-pin.is-home small:not(.at)::before { content:""; display:inline-block; width:1px; height:9px; margin:0 9px 0 4px; background:linear-gradient(180deg, transparent, rgb(255 255 255 / .6), transparent); }
+#end .en-pin.is-home small.at { letter-spacing:.05em; font-variant-numeric:tabular-nums; }
+/* 地球標題下面的按鈕：大小跟「查看投資項目」一樣，底和細邊跟全站按鈕一樣（文字和連結在 index3/end.js 最上面的 MORE） */
+#end .en-go {
+  position:relative; box-sizing:border-box; height:46px; margin-top:clamp(20px, 3.4vh, 34px); padding:0 22px 0 26px; gap:14px;
+  font-size:calc(var(--fs-note) + 2px); letter-spacing:.1em; color:#fff; text-decoration:none; text-shadow:none; cursor:pointer;
+  background:linear-gradient(168deg, rgb(255 255 255 / .2), rgb(230 245 255 / .1) 50%, rgb(206 236 252 / .14)); background-color:rgb(30 72 108 / .24); box-shadow:var(--ios-shadow);
+  transition:background-color .35s var(--soft);
+}
+#end.is-on .en-go { pointer-events:auto; }
+#end .en-talk svg { width:28px; height:28px; stroke-width:.84; }   /* 頁尾大圓鈕：同一個箭頭放大，線的粗細不變 */
+#ui .cm-pill button svg { width:13.5px; height:13.5px; stroke-width:1.45; }   /* 手機下方膠囊的 ‹ ›：和上方膠囊、內頁同一個大小 */
+@media (hover:hover) { #end .en-go:hover { background-color:rgb(112 168 206 / .42); } }
+@media (min-width:2200px) and (min-height:1100px) { #end .en-go { height:54px; padding:0 26px 0 32px; } #end .en-pin { font-size:13px; } #end .en-pin.is-home > span { height:58px; padding:13px 26px 0; font-size:14px; line-height:17px; } #end .en-pin.is-home small { font-size:12px; } }
+@media (max-width:760px) {
+  #end .en-pin.is-home > span { height:34px; padding:0 15px; line-height:34px; }
+  #end .en-go { height:42px; margin-top:16px; padding:0 18px 0 22px; gap:12px; font-size:14px; }
+}
+@media (max-height:480px) { #end .en-words { top:max(20vh, 72px); } #end .en-go { height:34px; margin-top:7px; padding:0 16px 0 20px; font-size:13.5px; } }   /* 橫拿的手機：按鈕收在下方導覽膠囊的上面 */
 #ui .sea-row b { box-shadow: 0 0 8px rgb(210 245 255 / .5); }
 #ui .sea-row button.is-now, #ui .sea-row.is-warm button {
   color: #fff;
@@ -1272,7 +1295,7 @@ if(h.getAttribute("data-page-turn")==="home"&&i.animate)i.animate({opacity:[1,0]
 <link rel="modulepreload" href="index-v4/core/input.js">
 
 <link rel="modulepreload" href="index-v4/ui/data.js">
-<link rel="modulepreload" href="index3/news.js?v=hand-1">
+<link rel="modulepreload" href="index3/news.js?v=arrow-1">
 <link rel="modulepreload" href="index3/plan.js?v=mid-1">
 <link rel="modulepreload" href="index3/way.js?v=mid-1">
 <link rel="preload" as="style" href="index3/way.css?v=mid-1">
@@ -1302,7 +1325,7 @@ if(h.getAttribute("data-page-turn")==="home"&&i.animate)i.animate({opacity:[1,0]
 <link rel="modulepreload" href="index3/drops.js?v=surface-2">
 <link rel="modulepreload" href="index3/drops-wave.js">
 <link rel="modulepreload" href="index3/drops-word.js">
-<link rel="modulepreload" href="index3/end.js?v=early-2">
+<link rel="modulepreload" href="index3/end.js?v=more-1">
 <link rel="modulepreload" href="index3/earth.js?v=orbit-2">
 <link rel="modulepreload" href="index-v4/core/road.js">
 <link rel="modulepreload" href="index-v4/end/clouds.js">
@@ -2659,6 +2682,8 @@ const createV5Post = (() => {
 
 /* V5 介面。四個項目那一排留在本頁，不改共用的 ui.js。 */
 import { TITLES as WORDS, SECTIONS, MENU, LOGO, svg } from "./index-v4/ui/data.js";
+/* 全站按鈕的箭頭（2026-12-30）：有字的按鈕一律 →，圓鈕的上一個、下一個一律 ‹ ›；內頁用同一組畫法 */
+const ARROW = Object.fromEntries(Object.entries({ go: "M3 8h10M9 4l4 4-4 4", prev: "M9.8 3.8 5.6 8l4.2 4.2", next: "M6.2 3.8 10.4 8l-4.2 4.2" }).map(([k, d]) => [k, `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`]));
 const TITLES = WORDS.map(t => t.id === "under" ? { ...t, en: t.en.map(s => s.replace(/\.$/, "")) } : t);   /* 第一幕的標題不要句點（2026-12-30）*/
 const createV5UI = (()=>{
 /* 介面（2026-12-26）：載入、上面、選單、左邊五章、標題、下面四個項目、手機。
@@ -2678,7 +2703,7 @@ const ROW = [["AI量化", .512, .632], ["上市櫃投資", .676, .722], ["未上
 const ROW_HTML = `<div class="sea-dim" aria-hidden="true"></div>
 ${ROW.map(([zh],i)=>`<button type="button" class="sea-hit" aria-label="探索${zh}" data-river="${i}" tabindex="-1" hidden></button>`).join("")}
 <ol class="sea-row" aria-label="投資策略" inert>${ROW.map(([zh], i) => `<li>${i ? "<i><b></b></i>" : ""}<button type="button" data-river="${i}">${zh}</button></li>`).join("")}</ol>
-<a class="sea-go v4-pill v4-glass is-go" data-lit href="play-invest.html" inert>查看投資項目${svg("next")}</a>`;
+<a class="sea-go v4-pill v4-glass is-go" data-lit href="play-invest.html" inert>查看投資項目${ARROW.go}</a>`;
 const LAST = SECTIONS.length - 1;
 const SEC_EN = s => s.go === "news" ? "LATEST NEWS" : s.en;
 const TOT_NO = String(SECTIONS.length).padStart(2, "0");
@@ -2731,7 +2756,7 @@ const HTML = `
 <div class="cm-titles">${TITLES.map(t => `<hgroup class="cm-title" data-id="${t.id}"><h2 class="v4-title" lang="en"><em>${t.en[0]}</em> ${t.en[1]}</h2>${t.zh ? `<p class="v4-lead">${cut(t.zh)}</p>` : ""}</hgroup>`).join("")}</div>
 <p class="cm-hint" role="status"><span><span class="w">向下滾動</span><span class="t">向上滑動</span></span><span class="down" aria-hidden="true">${svg("down")}</span></p>
 ${ROW_HTML}
-<nav class="cm-pill v4-glass cm-ctl" aria-label="章節"><button type="button" data-turn="-1" aria-label="上一章">${svg("prev")}</button><p class="cm-now" aria-live="polite"><b class="v4-num"></b><span></span></p><button type="button" data-turn="1" aria-label="下一章">${svg("next")}</button></nav>
+<nav class="cm-pill v4-glass cm-ctl" aria-label="章節"><button type="button" data-turn="-1" aria-label="上一章">${ARROW.prev}</button><p class="cm-now" aria-live="polite"><b class="v4-num"></b><span></span></p><button type="button" data-turn="1" aria-label="下一章">${ARROW.next}</button></nav>
 <div class="cm-menu" id="cm-menu" role="dialog" aria-modal="true" aria-label="選單"><i class="cm-glow" aria-hidden="true"></i><ol>${MENU.map(([go, en, zh], i) => `<li style="--i:${i}"><button type="button" data-go="${go}"><span class="zh">${zh}</span><span class="en" lang="en">${en}</span></button></li>`).join("")}</ol>
   <footer><button type="button" class="cm-hear" aria-pressed="false" aria-label="環境水聲"><span>環境水聲</span>${BEAT}</button></footer></div>`;
 
@@ -3211,7 +3236,7 @@ async function start() {
   app.explore = v => { v = !!v && S.ready && !S.later && !busy; if (v === S.explore) return; if (!v) R.goTo(clamp(S.p, .5, .93)); else R.setExplore(true); S.explore = v; tell("explore", v); };
 
   /* ---------- 介面最先，載入畫面才會馬上出現 ---------- */
-  const [mkUI, mkStory, mkEdge] = await Promise.all([createV5UI, load("../index3/news.js?v=hand-1", "createStory"), load("./end/water-edge.js", "createWaterEdge")]);
+  const [mkUI, mkStory, mkEdge] = await Promise.all([createV5UI, load("../index3/news.js?v=arrow-1", "createStory"), load("./end/water-edge.js", "createWaterEdge")]);
   try { edge = app.edge = mkEdge ? mkEdge({ host: document.body, exitPicture: new URL("end/exit-sea.webp", base).href, zIndex: 19 }) : null; } catch (e) { console.warn("水面開口：", e); }
   try { ui = mkUI ? await mkUI(app) : null; } catch (e) { console.error("介面：", e); } try { story = mkStory ? await mkStory(app) : null; app.spell?.(); } catch (e) { console.error("為何選擇：", e); }
   const progress = value => {
@@ -3472,7 +3497,7 @@ async function start() {
   /* 四條河的水滴（2026-12-28）：另外一個檔，沒載到也不影響其他的 */
   const beads = import("./index3/drops.js?v=surface-2"), createDrops = async c => (await beads).createDrops({ ...c, app, ripple: { uniforms: RIP, GLSL: RIP_GLSL } });
   const LIST = [createWorld,createSky,createMirror,createSea,createRiver,createDrop,createGulls,createGrass,createDrops].map(make => [make,make.name]);
-  const codes = LIST.map(([make]) => Promise.resolve(make)), endCode = load("../index3/end.js?v=early-2", "createEnd").then(m => m || load("./end/end.js", "createEnd"));   /* 自己的一份：地球加光加雲、轉多一點慢一點 */
+  const codes = LIST.map(([make]) => Promise.resolve(make)), endCode = load("../index3/end.js?v=more-1", "createEnd").then(m => m || load("./end/end.js", "createEnd"));   /* 自己的一份：地球加光加雲、轉多一點慢一點 */
   /* 地形自己一條線，其他的跟在旁邊排隊，下載不會互相等；更新的順序還是照 LIST */
   let loaded = 0;
   /* 天空、河、海、草……開場前真的拿不到的，開場後每隔一陣子再拿一次，拿到就放回原位（2026-12-30：不會再一直是乾河床）*/

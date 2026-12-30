@@ -9,12 +9,16 @@ import { createClouds, filmP, CUT } from "../index-v4/end/clouds.js";
 import { createEarth, ORBIT } from "./earth.js?v=orbit-2";
 import { createPrinciples } from "../index-v4/end/principles.js";
 import { HTML } from "../index-v4/end/page.js";
+const GO = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';   /* 全站按鈕同一個箭頭 */
+/* 地球標題下面的按鈕（2026-12-30）。內頁做好以後，把網址填進 href 就會連過去，例如 href: "global.html" */
+const MORE = { text: "查看全球布局", href: "" };
 const SEC = 3.7, GLIDE = 10.8;
 let T_CUT = 0; for (let a = 0, b = 1, i = 0; i < 24; i++) { T_CUT = (a + b) / 2; filmP(T_CUT) < CUT ? a = T_CUT : b = T_CUT; }
 
 export function createEnd({ renderer, tier, phone, still, app, newsBox, hurry }) {
   const root = document.createElement("section"); root.id = "end"; root.className = "v4"; root.setAttribute("aria-label", "全球布局、理念與聯絡資訊"); root.inert = true; root.innerHTML = HTML; document.getElementById("story").after(root);
   if (document.fonts?.check?.('400 16px "Noto Sans TC"', "恒")) for (const n of root.querySelectorAll(".en-words, .en-chapter")) n.classList.add("is-tc");   /* 字型已經到了：一開始就用對的字，不用排兩次（2026-12-30）*/
+  { const a = document.createElement("a"); a.className = "en-go v4-pill is-go"; a.innerHTML = MORE.text + GO; if (MORE.href) a.href = MORE.href; else { a.setAttribute("role", "link"); a.setAttribute("aria-disabled", "true"); } root.querySelector(".en-words").append(a); root.querySelector(".en-talk > span").innerHTML = GO; }
   const credit = root.querySelector(".en-credit a");
   if (credit) {
     credit.href = "https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/";
@@ -38,10 +42,10 @@ export function createEnd({ renderer, tier, phone, still, app, newsBox, hurry })
   }, turned = () => clamp(E.y / hold());
 
   /* 量版面：只在大小變了、字型到齊的時候量一次 */
-  function measure(foot = E.y > 0 && E.y >= E.max - 2) { page.style.transform = "none"; const zero = page.getBoundingClientRect().top; const long = Math.max(1, page.offsetHeight - H); E.max = long + hold(); blocks = [...page.querySelectorAll(".en-words, .en-chapter > header, .en-lead, .en-cards > article")].map(el => { const r = el.getBoundingClientRect(); return { el, a: r.top - zero, b: r.bottom - zero, hero: el.classList.contains("en-words"), o: -1 }; }); { const r = page.querySelector(".en-words").getBoundingClientRect(); title = [r.left, r.top - zero, r.right, r.bottom - zero]; } back.measure(W, H, zero, long); E.target = clamp(E.target, 0, E.max); E.y = clamp(E.y, 0, E.max); if (foot) E.y = E.target = E.max; /* 手機轉個方向，本來在頁尾就還在頁尾 */ key = ""; place(); }
+  function measure(foot = E.y > 0 && E.y >= E.max - 2) { page.style.transform = "none"; const zero = page.getBoundingClientRect().top; const long = Math.max(1, page.offsetHeight - H); E.max = long + hold(); blocks = [...page.querySelectorAll(".en-words, .en-chapter > header, .en-lead, .en-cards > article")].map(el => { const r = el.getBoundingClientRect(); return { el, a: r.top - zero, b: r.bottom - zero, hero: el.classList.contains("en-words"), o: -1 }; }); { const w = page.querySelector(".en-words"), r = w.getBoundingClientRect(); title = [r.left, r.top - zero, r.right, w.querySelector(".v4-body").getBoundingClientRect().bottom - zero];   /* 只算文字，不算按鈕：地球在字後面壓暗的範圍不變 */ } back.measure(W, H, zero, long); E.target = clamp(E.target, 0, E.max); E.y = clamp(E.y, 0, E.max); if (foot) E.y = E.target = E.max; /* 手機轉個方向，本來在頁尾就還在頁尾 */ key = ""; place(); }
   function place() { const k = pageY().toFixed(1); if (k !== key) { key = k; page.style.transform = `translate3d(0,${-k}px,0)`; } }
   /* 字：從下面進來、從上面離開，只淡入淡出 */
-  function words(show) { const y = pageY(); for (const b of blocks) { const o = show * (1 - ss(H * .84, H * .99, b.a - y)) * (b.hero ? ss(W>760?90:68, Math.max(W>760?94:72,Math.min(b.a,W>760?174:124)),b.a-y) : ss(H * .14, H * .27, b.b - y)), v = o < .005 ? 0 : o > .995 ? 1 : +o.toFixed(3); if (v !== b.o) { b.o = v; b.el.style.opacity = v; b.el.style.visibility = v ? "" : "hidden"; } } }
+  function words(show) { const y = pageY(), big = W > 760 && H > 480;   /* 橫拿的手機和直拿用同一組：上方沒有導覽列 */ for (const b of blocks) { const o = show * (1 - ss(H * .84, H * .99, b.a - y)) * (b.hero ? ss(big?90:68, Math.max(big?94:72,Math.min(b.a,big?174:124)),b.a-y) : ss(H * .14, H * .27, b.b - y)), v = o < .005 ? 0 : o > .995 ? 1 : +o.toFixed(3); if (v !== b.o) { b.o = v; b.el.style.opacity = v; b.el.style.visibility = v ? "" : "hidden"; } } }
 
   /* 地球的三層各先畫一次到小小的圖裡（第一次用到著色器會頓，一格只做一層）；字也一屏一屏先畫好。都在別人看不到的地方 */
   async function tryOut(calm) { const small = new THREE.WebGLRenderTarget(16, 16), all = []; earth.scene.traverse(o => o.isMesh && all.push(o)); earth.update({ t: 1, cut: T_CUT, y: 0, time: 0, show: 0 }); earth.below(); for (const m of all) { const was = all.map(o => o.layers.mask); all.forEach(o => o.layers.set(o === m ? 0 : 9)); renderer.setRenderTarget(small); earth.draw(); renderer.setRenderTarget(null); all.forEach((o, i) => { o.layers.mask = was[i]; }); await calm(); } small.dispose(); }

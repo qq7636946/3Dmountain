@@ -16,7 +16,7 @@ window.GO_UI = (() => {
 <div class="ux-body"><p class="ux-name" lang="en" aria-hidden="true">${all[0].en}</p><div class="ux-track">${all.map((s, i) => `<a class="ux-stop" href="#${s.id}" data-go="${i}" style="--t:${(i * 100 / LAST).toFixed(3)}%" tabindex="-1" aria-label="前往 ${two(i + 1)} ${s.zh}"></a>`).join("")}<div class="ux-way" aria-hidden="true"><i></i><span class="ux-bead ux-orb is-blur"></span></div></div></div>
 <p class="ux-flow" aria-hidden="true"><i></i><span lang="en">FLOW</span><span><b>0</b><small>%</small></span></p></aside>
 <button type="button" class="ux-sound ico" data-sound data-lit aria-pressed="false" aria-label="環境水聲">${BEAT}</button>
-<button type="button" class="ux-hint" data-step="1"><span class="is-wheel">向下滾動</span><span class="is-touch">向上滑動</span>${svg("m3.5 5.5 4.5 5 4.5-5")}</button>
+<button type="button" class="ux-hint" data-step="1"><span class="is-wheel">向下滾動</span><span class="is-touch">向上滑動</span>${svg("m4 6 4 4 4-4")}</button>
 <nav class="ux-pill ux-glass" aria-label="章節"><button type="button" class="ux-btn ux-orb" data-step="-1" aria-label="上一站">${PREV}</button><p><b>01</b><span>${all[0].zh}</span></p><button type="button" class="ux-btn ux-orb" data-step="1" aria-label="下一站">${NEXT}</button></nav>`;
   doc.getElementById("page").after(box);
   const $ = s => box.querySelector(s), $$ = s => [...box.querySelectorAll(s)], bar = $(".ux-nav"), rail = $(".ux-rail"), tele = $(".ux-tele"), now = $(".ux-pill p"), hint = $(".ux-hint"), sets = [$$(".ux-node"), $$(".ux-stop")], steps = $$("[data-step]:not(.ux-hint)");

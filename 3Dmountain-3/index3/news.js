@@ -2,7 +2,7 @@
    為何選擇那一段在 way.js；這裡只剩 LATEST NEWS（樣子沿用 why.css 和頁面裡的 #story .news）。 */
 export const LATEST = { en: ["LATEST", "NEWS"], s: "最新消息", b: "分享公司動態、產業觀察與公益實踐，持續了解恒灝的思考與行動。", go: "查看最新消息", href: "news.html" };
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, cut = s => s.split(/(?<=，)/).map(x => `<span class="v4-l">${x}</span>`).join("");
-const ARROW = `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 8h10.4M9 3.9 13.1 8 9 12.1"/></svg>`;
+const ARROW = `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>`;
 export function createStory(app) {
   const root = document.getElementById("story"), still = !!app.still; let k = 0, op = -1, live = false, hold = null;
   root.insertAdjacentHTML("beforeend", `<section class="news" aria-labelledby="news-title" inert><div class="news-box" data-news><div class="news-words"><h2 id="news-title" class="v4-title" lang="en"><em>${LATEST.en[0]}</em> ${LATEST.en[1]}</h2><p class="v4-lead">${LATEST.s}</p><p class="v4-body">${cut(LATEST.b)}</p></div><a class="v4-pill v4-glass is-go" href="${LATEST.href}"><span>${LATEST.go}</span>${ARROW}</a></div></section>`);

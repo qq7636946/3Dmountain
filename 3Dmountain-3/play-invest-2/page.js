@@ -145,7 +145,7 @@
           `<a class="seat" href="#${t.id}"><i><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28.6" pathLength="100"/></svg></i><span>${t.e.dataset.name}</span></a>`,
       )
       .join("") +
-      `<div class="pager">${ue("prev", "上一個", "M10 3 5 8l5 5", "arrow")}${ue("next", "下一個", "m6 3 5 5-5 5", "arrow")}</div>`,
+      `<div class="pager">${ue("prev", "上一個", "M9.8 3.8 5.6 8l4.2 4.2", "arrow")}${ue("next", "下一個", "M6.2 3.8 10.4 8l-4.2 4.2", "arrow")}</div>`,
   );
   (it.setAttribute("aria-label", "其他"), (it.inert = !0), Z("main").after(it));
   const de = [...it.querySelectorAll(".seat")],

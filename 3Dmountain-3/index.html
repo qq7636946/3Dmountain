@@ -748,10 +748,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1d3446; ove
   inset: 10.5px;
   translate: var(--mid, 0px) 0;
   border-radius: 50%;
-  background: #cfdde8;
+  background: #ffffff;   /* 和右邊滑軌圓珠中間那顆亮點同值 */
+  box-shadow: 0 0 7px rgb(190 238 255 / .85);
   transition: opacity .28s var(--soft), transform .38s var(--ios-spring);
 }
-#ui .v5-node.is-past .v5-dot-ring { background: #ffffff; box-shadow: 0 0 6px rgb(186 238 255 / .45); }
 #ui .v5-node[aria-current] .v5-dot-ring { opacity: 0; transform: scale(.4); }
 /* 滑鼠移到白點：長成上面膠囊裡那種數字圈，帶一圈光 */
 #ui .v5-no {
@@ -2830,7 +2830,7 @@ function createUI(app) {
         w = W; h = R; d = D; cap = W; step = (R - W) / LAST; big = W / 50; gap = Math.min(27, W / 2); lx = Math.round((W / 2 - .5) * d) / d;
         cv.width = Math.round(W * d); cv.height = Math.round(R * d); cv.style.width = cv.width / d + "px"; cv.style.height = cv.height / d + "px"; rail.style.setProperty("--mid", (lx - W / 2).toFixed(3) + "px");   /* 白點跟線對同一條中線 */
         const glow = (k, peak, r, s) => { for (let i = 0; i <= 12; i++) { const q = k.line ? (i / 6 - 1) * r : i / 12 * r; k.of.addColorStop(i / 12, `rgb(186 238 255 / ${(peak * Math.exp(-q * q / (2 * s * s))).toFixed(4)})`); } return k.of; };
-        hue = glow({ line: true, of: g.createLinearGradient(lx - 8, 0, lx + 9, 0) }, .06, 8.5, 3); pearl = glow({ of: g.createRadialGradient(0, 0, 0, 0, 0, 12) }, .19, 12, 3.9); draw();
+        hue = glow({ line: true, of: g.createLinearGradient(lx - 8, 0, lx + 9, 0) }, .093, 8.5, 3); pearl = glow({ of: g.createRadialGradient(0, 0, 0, 0, 0, 12) }, .19, 12, 3.9); draw();
       },
       to(v) {
         const now = performance.now(), move = v - to; to = v; if (!w || still) { head = v; if (w) draw(); return; }

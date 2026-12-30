@@ -17,7 +17,9 @@
   const whole = async (u, o) => { for (let i = 0; ; i++) try { const r = await F(u, i ? { ...o, cache: "reload" } : o); if (i < 3 && (r.status === 429 || r.status > 499)) throw Error(r.status); return { r, b: await r.blob() }; } catch (e) { if (i > 2) throw e; await nap(300 * 3 ** i); } }, give = ({ r, b }) => new Response(b, { status: r.status, statusText: r.statusText, headers: { "content-type": r.headers.get("content-type") || b.type } });
   w.fetch = (u, o) => { let a; try { a = abs(u); } catch { return F(u, o); } if (a.origin !== location.origin || (o?.method || u.method || "GET") !== "GET" || o?.signal || a.pathname.includes("/index-v4/world/")) return F(u, o);   /* 岩石自己會重試 */
     const e = got.get(a.href); got.delete(a.href); return (e || whole(u, o)).then(give); };
-  const early = L => { for (const f of L) { const e = whole(f, { priority: "low" }); e.catch(() => { }); got.set(abs(f).href, e); } };
+  /* 頁面的程式先到，大的圖和模型緊接著（2026-12-30）：下載的總量一樣，只是不再一起搶頻寬、讓主程式最後才到。瀏覽器不會先抓程式的話就不等 */
+  const link = document.createElement("link").relList, code = w.__CODE__ = link?.supports?.("modulepreload") ? new Promise(r => { document.addEventListener("load", e => { if (/three\.module/.test(e.target.href || "")) r(); }, true); document.addEventListener("error", e => { if (e.target.rel === "modulepreload") r(); }, true); setTimeout(r, 2500); }) : Promise.resolve();
+  const early = L => { for (const f of L) { const e = code.then(() => whole(f, { priority: "low" })); e.catch(() => { }); got.set(abs(f).href, e); } };
   if (matchMedia("(pointer: fine), (min-width: 760px) and (min-height: 760px)").matches) early(["index-v4/start/far.bin"]);
   early(["index-v4/water/sea-far.webp", "index-v4/water/sea-cirrus.webp", "index-v4/water/sea-wave.webp", "index-v4/water/sea-foam.webp", "index-v4/water/sea-map.webp", "index-v4/water/river-info.json", "index-v4/water/river-mesh.bin", "index-v4/water/river-map.webp", "index-v4/water/river-tile.webp", "index-v4/life/drop.json", "index-v4/life/gull.json", "index-v4/life/gull.bin", "index-v4/life/grass.json", "index-v4/life/grass.bin", "index-v4/end/clouds-v4.webp"]);
 })(window);
@@ -27,7 +29,7 @@
   const at = "index-v4/world/", dev = /[?&]w(t|tier|fmt)=/.test(location.search), get = (u, o) => fetch(u, o).then(r => { if (!r.ok) throw Error(r.status + " " + u); return r; }), M = window.__MAP__ = {};
   if (dev) return;
   window.__LAND__ = (async () => {
-    const w = new Worker(at + "unpack.js"), [meta, bin] = await Promise.all([M.meta = get(at + "world.json").then(r => r.json()), get("index3/shore-1228.bin").then(r => r.blob())]);
+    const w = new Worker(at + "unpack.js"), [meta, bin] = await Promise.all([M.meta = get(at + "world.json").then(r => r.json()), Promise.resolve(window.__CODE__).then(() => get("index3/shore-1228.bin")).then(r => r.blob())]);
     if (meta.bin !== "world.bin" || meta.len?.[6] !== 347046) { w.terminate(); return null; }
     const url = URL.createObjectURL(bin);
     return new Promise((ok, no) => { w.onmessage = e => { URL.revokeObjectURL(url); e.data.error ? no(Error(e.data.error)) : ok(e.data); }; w.onerror = e => no(Error(e.message)); w.postMessage({ url, chunks: meta.chunks, enc: meta.enc, len: meta.len }); });
@@ -38,16 +40,21 @@
   try {
     const h = M.hands = new Worker(at + "compress.js"), wait = {}; h.onmessage = e => wait[e.data.id]?.(e.data.error ? null : e.data); h.onerror = () => { M.hands = null; for (const k in wait) wait[k](null); };
     h.postMessage({ warm: [] }); M.made = {};
-    const file = J.map(n => { const f = get(at + n, { priority: "high" }).then(r => r.blob()); f.catch(() => { }); return f; });
+    const file = J.map(n => { const f = Promise.resolve(window.__CODE__).then(() => get(at + n, { priority: "high" })).then(r => r.blob()); f.catch(() => { }); return f; });
     M.start = (...F) => { M.start = null; if (!M.hands || F.includes("rgba")) return; h.postMessage({ warm: [[F[0]], [F[1], true]] });
       J.forEach((n, i) => { const id = "first" + i; M.made[new URL(at + n, location.href).href] = { fmt: F[i], done: file[i].then(b => { const url = URL.createObjectURL(b); return new Promise(r => { wait[id] = r; h.postMessage({ url, fmt: F[i], pri: "high", two: !!i, id }); }).finally(() => URL.revokeObjectURL(url)); }).catch(() => null) }; }); };
   } catch { M.hands = null; }
 })();
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" media="print" onload="this.media='all'">
+<!-- 字型（2026-12-30）：以前向 Google 拿 26 個檔 1.6 MB，每到一個整頁的字就重排一次。現在是自己的兩個小檔，字形相同，只裝這一頁用到的字。
+     改文案用到新的字：這一頁會自己去拿完整的字型補上；要補進小檔，照 docs/index-效能-1230/說明.md 重裁一次 -->
+<link rel="preload" as="font" type="font/woff2" crossorigin href="index3/fonts/dm-sans-latin.woff2?v=89c7ce3aa">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="index3/fonts/noto-tc-index.woff2?v=2c39256fe">
+<style>
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:300 600;font-display:swap;src:url(index3/fonts/dm-sans-latin.woff2?v=89c7ce3aa) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400 600;font-display:swap;src:url(index3/fonts/noto-tc-index.woff2?v=2c39256fe) format("woff2");unicode-range:U+20-7E,U+A0-FF,U+2013-2015,U+2018-2019,U+201C-201D,U+2026,U+2192,U+3000-3002,U+3008-300F,U+30FB,U+4E00,U+4E0A-4E0B,U+4E0D,U+4E2D,U+4E4B,U+4E5F,U+4E86,U+4E92,U+4E9E,U+4EA4,U+4EAB,U+4EAE,U+4EBA,U+4ECA,U+4ED6,U+4EE5,U+4EF6,U+4EFD,U+4F01,U+4F34,U+4F55,U+4F5C,U+4F60,U+4F86,U+4F9D,U+4FDD,U+4FE1,U+500B,U+5011,U+5019,U+503C,U+5047,U+504F,U+5065,U+50CF,U+50F9,U+5143,U+5149,U+5165,U+5167-5168,U+516C,U+5171,U+5177,U+518D,U+51FA,U+5206,U+5224,U+5230,U+523B,U+524D,U+5275,U+529B,U+529F-52A0,U+52D5,U+52D9,U+52E2,U+5316,U+532F,U+539F,U+53EF-53F0,U+53F8,U+5408,U+540C,U+5411,U+544A,U+54C1,U+5546,U+554F,U+555F,U+55AE,U+5668,U+56DE,U+570B,U+5718,U+5728,U+5730,U+5740,U+578B,U+57DF,U+57F7,U+5831,U+5834,U+5883,U+5916,U+591A,U+5925,U+5927,U+5929,U+5931,U+594F,U+5951,U+5979,U+597D,U+5982,U+59CB,U+5B57,U+5B83,U+5B88,U+5B8C,U+5BA2,U+5BB9,U+5BDF,U+5BE6,U+5C07-5C08,U+5C0D-5C0E,U+5C11,U+5C31,U+5C3A,U+5C40,U+5C55,U+5C71,U+5CFD,U+5DE5,U+5E02-5E03,U+5E73-5E74,U+5EA6,U+5EFA,U+5F37,U+5F62,U+5F71,U+5F7C,U+5F80,U+5F85,U+5F8B-5F8C,U+5F97,U+5F9E,U+5FC3,U+5FF5,U+601D,U+6027,U+6052,U+606F,U+60F3,U+614B,U+6210-6211,U+6216,U+6236,U+624D,U+6253,U+627E,U+6280,U+628A,U+6295,U+62D3,U+6301,U+63A2,U+63DB,U+64C7,U+64DA,U+652F,U+653E,U+6557,U+6574,U+6587,U+6599,U+65B0,U+65B7,U+65B9,U+65BC,U+65E5,U+660E,U+6613,U+6628,U+662F,U+6642,U+666F-6670,U+667A,U+66F4,U+6700,U+6703,U+6708-6709,U+670D,U+671F,U+672A,U+672C,U+6790,U+67E5,U+6821,U+6838,U+689D,U+696D,U+6A21,U+6A5F,U+6AA2,U+6AC3,U+6B21,U+6B63-6B65,U+6BB5,U+6BCF,U+6C23,U+6C34,U+6C38,U+6C7A,U+6C92,U+6CB3,U+6CD5,U+6CE8,U+6D1E,U+6D32,U+6D3B,U+6D41,U+6D77,U+6D88,U+6DF1,U+6E05,U+6E90,U+6E96,U+6ED1,U+6EFE,U+6F5B,U+700F,U+705D,U+7063,U+70BA,U+7126,U+724C,U+73FE,U+7403,U+7406,U+74B0,U+751F,U+7522,U+7528,U+7565,U+756B,U+767C,U+7684,U+76CA,U+76EE,U+76F8,U+770B,U+771F,U+773C,U+77E5,U+7814,U+79D1,U+7A0D,U+7A4D,U+7A69,U+7A76,U+7A7A,U+7A7F,U+7ACB,U+7AD9,U+7AE0,U+7B56,U+7BA1,U+7BB1,U+7BC0,U+7D00,U+7D22,U+7D2F,U+7D50,U+7D61,U+7D93,U+7DAD,U+7DB2,U+7E6B,U+7E8C,U+7F8E,U+8003,U+800C,U+805A,U+806F,U+8072,U+80CC,U+80FD,U+8108,U+81EA,U+81F4,U+8207,U+8272,U+85CD,U+8655,U+865F,U+878D,U+884C-884D,U+8861,U+8868,U+8907,U+8981,U+898B,U+8996,U+89BD,U+89C0,U+89D2,U+89E3,U+8A08,U+8A0A,U+8A2D,U+8A66,U+8A71,U+8AAA,U+8ABF,U+8ACB,U+8B49,U+8B58,U+8B77,U+8B8A,U+8B93,U+8C37,U+8CC7,U+8CE6,U+8D70,U+8D77,U+8DA8,U+8DB3,U+8DE8,U+8DEF,U+8E10,U+8F09,U+8F49,U+8FA8,U+8FD4,U+9001,U+900F,U+9019,U+9020,U+9023,U+9031-9032,U+904B,U+904E,U+9060,U+9078,U+9084,U+90F5,U+90FD,U+916C,U+91CD,U+91CF,U+91D1,U+9577,U+9589,U+958B,U+9593,U+95DC,U+966A,U+9670,U+967D,U+968A,U+968E,U+969B,U+96A8,U+96AA,U+96DC,U+96F2,U+96FB,U+9762,U+9801,U+9805,U+9818,U+984C,U+98A8,U+9996,U+9A57,U+9AD4,U+9AD8,U+FF01,U+FF05,U+FF08-FF09,U+FF0C,U+FF0F-FF1B,U+FF1F}
+</style>
+<script>/* 先解好：主程式擺字的時候就已經是對的字，不用排兩次 */ try { document.fonts.load('400 16px "DM Sans"', "a"); document.fonts.load('400 16px "Noto Sans TC"', "恒"); } catch { }</script>
 <link rel="stylesheet" href="index-v4/ui/ui.css"><link rel="stylesheet" href="index-v4/ui/glass.css"><link rel="stylesheet" href="index-v4/ui/why.css"><link rel="stylesheet" href="index-v4/end/end.css">
 <style>
 html, body { margin: 0; height: 100%; overflow: hidden; background: #1d3446; overscroll-behavior: none; touch-action: none; }
@@ -1270,7 +1277,7 @@ if(h.getAttribute("data-page-turn")==="home"&&i.animate)i.animate({opacity:[1,0]
 <link rel="modulepreload" href="index3/way.js?v=mid-1">
 <link rel="preload" as="style" href="index3/way.css?v=mid-1">
 <link rel="modulepreload" href="index-v4/end/water-edge.js">
-<link rel="modulepreload" href="index3/under.js?v=crest-1">
+<link rel="modulepreload" href="index3/under.js?v=early-2">
 <link rel="modulepreload" href="index-v4/start/fullscreen.js">
 <link rel="modulepreload" href="index-v4/start/pulse.js" media="(pointer: fine), (min-width: 760px) and (min-height: 760px)">
 <link rel="modulepreload" href="index-v4/start/breath.js" media="(pointer: coarse) and (max-width: 759.9px), (pointer: coarse) and (max-height: 759.9px)">
@@ -1295,7 +1302,7 @@ if(h.getAttribute("data-page-turn")==="home"&&i.animate)i.animate({opacity:[1,0]
 <link rel="modulepreload" href="index3/drops.js?v=surface-2">
 <link rel="modulepreload" href="index3/drops-wave.js">
 <link rel="modulepreload" href="index3/drops-word.js">
-<link rel="modulepreload" href="index3/end.js?v=early-1">
+<link rel="modulepreload" href="index3/end.js?v=early-2">
 <link rel="modulepreload" href="index3/earth.js?v=orbit-2">
 <link rel="modulepreload" href="index-v4/core/road.js">
 <link rel="modulepreload" href="index-v4/end/clouds.js">
@@ -2732,6 +2739,7 @@ function createUI(app) {
   const S = app.S, still = !!app.still, fine = mq("(hover: hover) and (pointer: fine)"), Q = new URLSearchParams(location.search);
   const ui = doc.getElementById("ui"), loader = doc.getElementById("loader"), shade = Object.assign(doc.createElement("div"), { id: "shade", innerHTML: "<i></i><i></i>" }); shade.setAttribute("aria-hidden", "true");
   ui.classList.add("is-wait"); ui.insertAdjacentHTML("beforeend", HTML); ui.before(shade);
+  const spell = () => { if (doc.fonts?.check?.('400 16px "Noto Sans TC"', "恒")) for (const n of [loader, ...ui.children, ...(doc.getElementById("story")?.children || [])]) if (n.classList.contains("cm-pill") || n.textContent.trim()) n.classList.add("is-tc"); }; app.spell = spell; spell();   /* 字型已經到了：一開始就用對的字，不用排兩次（2026-12-30）*/
   const $ = s => ui.querySelector(s), $$ = s => [...ui.querySelectorAll(s)], on = (n, c, v) => { if (!n) return; const k = "$" + c.replace(/-/g, ""); if (n[k] !== v) { n[k] = v; n.classList.toggle(c, v); } };
   const V = { w: innerWidth, h: innerHeight, small: false, flat: false, rail: 320, teleH: 206, opened: false, words: false, menu: false, station: null, tone: "", sec: -1, k: -1, landed: 0, flowPct: -1 };
 
@@ -2757,7 +2765,7 @@ function createUI(app) {
     }); } catch (e) { console.warn("水面開口：", e); }
     begin(); if (!done) loader.classList.add("is-done"); words(); controls(); setTimeout(() => V.missed || loader.remove(), done ? 0 : 1100); rest();
   }
-  let warmed = null, closing = null;   /* 預演：引擎在載地景的時候就叫（2026-12-29），開場少等半秒多 */
+  let inked; const dressed = new Promise(r => inked = r); let warmed = null, closing = null;   /* 預演：引擎在載地景的時候就叫（2026-12-29），開場少等半秒多 */
   async function warm() {
     const tick = () => new Promise(r => { const t = setTimeout(r, 70); requestAnimationFrame(() => { clearTimeout(t); r(); }); }); if (kd < 0) { chapter(app.f); applyProgress(0); }   /* 先擺成第一格的樣子：儀表的弧線有畫到才算預演過 */
     for (const g of [[shade, $(".cm-titles"), hint], [brand, topNav, top, $(".cm-burger"), railIn, tele, sound, pill], [row, dim, more], [nav]]) { for (const n of g) n && n.classList.add("is-warm", "is-cool"); await tick(); await tick(); await tick(); for (const n of g) n && n.classList.remove("is-warm"); await tick(); for (const n of g) n && n.classList.remove("is-cool"); }
@@ -2872,7 +2880,7 @@ function createUI(app) {
     if (link && link.media && link.media !== "all") await Promise.race([new Promise(r => link.addEventListener("load", r)), late(9000)]);
     try { await Promise.race([Promise.all([400, 500, 600].map(w => doc.fonts.load(w + ' 16px "Noto Sans TC"', text))), late(9000)]); } catch { }
     for (const n of [loader, ...ui.children, ...(doc.getElementById("story")?.children || [])]) if (n === pill || n.textContent.trim()) { n.classList.add("is-tc"); if (V.opened) await new Promise(requestAnimationFrame); }
-    try { await Promise.race([doc.fonts.ready, late(2000)]); } catch { } requestAnimationFrame(measure);
+    inked(); try { await Promise.race([doc.fonts.ready, late(2000)]); } catch { } requestAnimationFrame(measure);
   })();
 
   /* ---------- 標題 ---------- */
@@ -3083,7 +3091,7 @@ function createUI(app) {
   /* ---------- 每一格 ---------- */
   measure(); app.on?.("sound", heard); app.on?.("menu", v => { if (!v && V.menu) menu(false); });
   function update(f) { title(f); chapter(f); river(f); }
-  return { setLoad, setReady, rehearse: () => warmed ||= app.behind.do(warm), update, resize: () => { clearTimeout(sizeT); sizeT = setTimeout(measure, 140); }, title: titles.under.el, miss, get deep() { return deep; }, veiled: () => !!V.veil, sealed: async () => { const t = performance.now(); while (V.veil && !deep.full && performance.now() - t < 1500) await nap(30); }, lift };
+  return { setLoad, setReady, rehearse: () => warmed ||= Promise.race([dressed, nap(800)]).then(() => app.behind.do(warm, true)),   /* 和結尾、路上的字一起預演，不排隊 */ update, resize: () => { clearTimeout(sizeT); sizeT = setTimeout(measure, 140); }, title: titles.under.el, miss, get deep() { return deep; }, veiled: () => !!V.veil, sealed: async () => { const t = performance.now(); while (V.veil && !deep.full && performance.now() - t < 1500) await nap(30); }, lift };
 }
 
 return createUI;
@@ -3205,7 +3213,7 @@ async function start() {
   /* ---------- 介面最先，載入畫面才會馬上出現 ---------- */
   const [mkUI, mkStory, mkEdge] = await Promise.all([createV5UI, load("../index3/news.js?v=hand-1", "createStory"), load("./end/water-edge.js", "createWaterEdge")]);
   try { edge = app.edge = mkEdge ? mkEdge({ host: document.body, exitPicture: new URL("end/exit-sea.webp", base).href, zIndex: 19 }) : null; } catch (e) { console.warn("水面開口：", e); }
-  try { ui = mkUI ? await mkUI(app) : null; } catch (e) { console.error("介面：", e); } try { story = mkStory ? await mkStory(app) : null; } catch (e) { console.error("為何選擇：", e); }
+  try { ui = mkUI ? await mkUI(app) : null; } catch (e) { console.error("介面：", e); } try { story = mkStory ? await mkStory(app) : null; app.spell?.(); } catch (e) { console.error("為何選擇：", e); }
   const progress = value => {
     S.wait = value;
     ui?.setLoad(value);
@@ -3438,19 +3446,21 @@ async function start() {
   })();
 
   /* ---------- 水下、地景和轉場預熱共用開場進度 ---------- */
+  /* 載入畫面還蓋著：這一格做不到 10 毫秒就接著做，做滿了才讓一格，圓環照樣順。以前每一小步都等一格，光等就要半秒以上（2026-12-30）*/
+  let sliceAt = performance.now(); const breathe = async () => { if (performance.now() - sliceAt < 10) return; await frame(); sliceAt = performance.now(); };
   const calm = async () => {
-    if (!S.ready) return frame();
+    if (!S.ready) return breathe();
     while (!hurry && $("loader")) await nap(60);   /* 開場的水面正在打開：什麼都不做，讓它順順開完 */
     if (hurry) return;
     do await nap(goes.open >= 1 ? 34 : 90); while (S.moving && !hurry && !(gate < END && R.p > gate - .05) && !(goes.open >= 1 && R.p < 1.90) && R.p < 1.97);   /* 一直捲不停也要備得好：停在球落下前等海的時候、和海面的路上（很輕），一小塊一小塊做 */
     await frame();
   };
-  const feed = x => strips(renderer, x, S.ready ? calm : frame).catch(() => { x.dispose(); x.needsUpdate = true; renderer.initTexture(x); });   /* 切條送不成，就整張一次送 */
+  const feed = x => strips(renderer, x, calm).catch(() => { x.dispose(); x.needsUpdate = true; renderer.initTexture(x); });   /* 切條送不成，就整張一次送 */
   const ctx = { road: () => R.road, renderer, scene, camera: cam, tier, phone, still, base, calm, feed }, back = performance.getEntriesByType?.("navigation")[0]?.type === "back_forward" && !Q.has("p") && !Q.has("part") && history.state?.v4 || null, direct = !!back || Q.has("p") || Q.has("part") || Q.get("under") === "0";
   const spot = () => { try { const v = S.ready && S.rise === 1 && { p: +S.p.toFixed(4), part: S.later ? S.part : null, y: end?.E.y | 0 }; history.replaceState({ ...history.state, v4: v || null }, ""); } catch { } }; addEventListener("pagehide", spot); document.querySelector(".sea-go")?.addEventListener("click", spot);   /* 離開前記下走到哪裡 */
   Object.assign(window.V4, { renderer, scene, cam, R, mods, step, ctx, go: app.go, jump: app.jump, set: p => app.go(p, { fast: true }) });
   Object.defineProperties(window.V4, { under: { get: () => under }, ui: { get: () => ui }, end: { get: () => end }, drop: { get: () => drop } });
-  resize(); const dive = late => import("./index3/under.js?v=crest-1").then(m => m.createUnder({ tier, phone, late, calm: () => calm(), copy: ui?.title, dropAt: o => { try { return drop?.at && (under || !late) ? drop.at(o, under, wide) : 0; } catch { return 0; } } })).catch(e => (console.warn("水下沒有載入，直接從河面開始：", e), null)), wade = direct ? null : dive(false);
+  resize(); const dive = late => import("./index3/under.js?v=early-2").then(m => m.createUnder({ tier, phone, late, opened: () => shownUI(), calm: () => calm(), copy: ui?.title, dropAt: o => { try { return drop?.at && (under || !late) ? drop.at(o, under, wide) : 0; } catch { return 0; } } })).catch(e => (console.warn("水下沒有載入，直接從河面開始：", e), null)), wade = direct ? null : dive(false);
   /* 直接到中間打開的（按上一頁回來、?part=、?p=）：開場不等水下，打開以後閒著再補；沒有它，往上捲和點 LOGO 都回不到第一幕（2026-12-29）。
      now：人已經捲到頂、或按了要去第一幕，馬上載，不等手停。沒載成的話，下次再捲到頂會再試一次 */
   let wading = null, soon = false; wadeIn = now => { soon ||= !!now; return wading ||= under || Q.get("under") === "0" ? Promise.resolve() : (async () => {
@@ -3462,7 +3472,7 @@ async function start() {
   /* 四條河的水滴（2026-12-28）：另外一個檔，沒載到也不影響其他的 */
   const beads = import("./index3/drops.js?v=surface-2"), createDrops = async c => (await beads).createDrops({ ...c, app, ripple: { uniforms: RIP, GLSL: RIP_GLSL } });
   const LIST = [createWorld,createSky,createMirror,createSea,createRiver,createDrop,createGulls,createGrass,createDrops].map(make => [make,make.name]);
-  const codes = LIST.map(([make]) => Promise.resolve(make)), endCode = load("../index3/end.js?v=early-1", "createEnd").then(m => m || load("./end/end.js", "createEnd"));   /* 自己的一份：地球加光加雲、轉多一點慢一點 */
+  const codes = LIST.map(([make]) => Promise.resolve(make)), endCode = load("../index3/end.js?v=early-2", "createEnd").then(m => m || load("./end/end.js", "createEnd"));   /* 自己的一份：地球加光加雲、轉多一點慢一點 */
   /* 地形自己一條線，其他的跟在旁邊排隊，下載不會互相等；更新的順序還是照 LIST */
   let loaded = 0;
   /* 天空、河、海、草……開場前真的拿不到的，開場後每隔一陣子再拿一次，拿到就放回原位（2026-12-30：不會再一直是乾河床）*/
@@ -3489,7 +3499,11 @@ async function start() {
     progress(.2 + .6 * ++loaded / LIST.length);
     await calm();
   };
-  R.set(0); R.step(0, 1, W / H); const scenery = Promise.all([one(0), one(LIST.length - 1), (async () => { for (let i = 1; i < LIST.length - 1; i++) await one(i); })()]); scenery.catch(() => { });   /* 地景不等水下（2026-12-29）：下載和解壓縮在背景，兩邊同時做，開場早一點 */
+  R.set(0); R.step(0, 1, W / H); const scenery = Promise.all(LIST.map((_, i) => one(i)));   /* 每一樣同時準備，不排隊（2026-12-30）；放進畫面的順序照 slot */ scenery.catch(() => { });   /* 地景不等水下（2026-12-29）：下載和解壓縮在背景，兩邊同時做，開場早一點 */
+  const ending = (async () => { const mkEnd = await endCode; if (mkEnd) try { end = mkEnd({ renderer, tier, phone, still, app, hurry: () => { hurry = true; }, newsBox: newsOpening }); tuneEarth(end.earth); end.resize(W, H);
+    const newsBox=document.querySelector("#story .news-box");
+    if(newsBox && window.ResizeObserver) new ResizeObserver(()=>end?.fit()).observe(newsBox);
+    await end.load(calm, feed); } catch (e) { S.errors.push("end：" + e); console.error("結尾：", e); end = null; } })();   /* 跟地景同時準備，不排在後面（2026-12-30）*/
   under = await wade; shownUI();
   if (under) {
     if (under.pulse?.look) tuneWaterLight(under.pulse.look, phone);
@@ -3497,10 +3511,6 @@ async function start() {
     under.step(0, !still);
   }
   progress(.2);
-  const ending = (async () => { const mkEnd = await endCode; if (mkEnd) try { end = mkEnd({ renderer, tier, phone, still, app, hurry: () => { hurry = true; }, newsBox: newsOpening }); tuneEarth(end.earth); end.resize(W, H);
-    const newsBox=document.querySelector("#story .news-box");
-    if(newsBox && window.ResizeObserver) new ResizeObserver(()=>end?.fit()).observe(newsBox);
-    await end.load(calm, feed); } catch (e) { S.errors.push("end：" + e); console.error("結尾：", e); end = null; } })();   /* 跟地景同時準備，不排在後面（2026-12-30）*/
   await scenery; mods.push(...slot.filter(Boolean)); packed();
   await ending; progress(.85);
 
@@ -3583,6 +3593,8 @@ async function start() {
   await openSea(); hurry = false;
   if (end && !end.E.ready) await end.loadRest(calm, feed);
   if (direct) wadeIn();
+  { const own = [...document.fonts].find(f => /Noto Sans TC/.test(f.family)), has = (own?.unicodeRange || "").split(",").map(r => r.trim().slice(2).split("-").map(x => parseInt(x, 16))), miss = [...new Set(["ui", "story", "way", "end"].map(k => $(k)?.textContent || "").join("").match(/[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/g) || [])].filter(c => !has.some(([a, b = a]) => c.charCodeAt(0) >= a && c.charCodeAt(0) <= b));
+    if (miss.length) { console.warn("字型小檔裡沒有這些字，改拿完整的字型：" + miss.join("")); document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&display=swap" })); } }
 }
 start().catch(async e => { console.error(e); S.errors.push(String(e)); const none = !document.createElement("canvas").getContext("webgl2"); if (ui?.miss) return ui.miss(none ? "none" : "part"); try { (await import("./index-v4/ui/plain.js")).plain(none ? "none" : "part"); } catch { $("loader").textContent = none ? "這個瀏覽器打不開立體畫面，請換 Chrome、Edge 或 Safari 再試" : "立體地景沒有載完，請重新整理一次"; } });
 </script>

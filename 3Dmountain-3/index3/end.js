@@ -14,6 +14,7 @@ let T_CUT = 0; for (let a = 0, b = 1, i = 0; i < 24; i++) { T_CUT = (a + b) / 2;
 
 export function createEnd({ renderer, tier, phone, still, app, newsBox, hurry }) {
   const root = document.createElement("section"); root.id = "end"; root.className = "v4"; root.setAttribute("aria-label", "全球布局、理念與聯絡資訊"); root.inert = true; root.innerHTML = HTML; document.getElementById("story").after(root);
+  if (document.fonts?.check?.('400 16px "Noto Sans TC"', "恒")) for (const n of root.querySelectorAll(".en-words, .en-chapter")) n.classList.add("is-tc");   /* 字型已經到了：一開始就用對的字，不用排兩次（2026-12-30）*/
   const credit = root.querySelector(".en-credit a");
   if (credit) {
     credit.href = "https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/";
@@ -59,7 +60,7 @@ export function createEnd({ renderer, tier, phone, still, app, newsBox, hurry })
     if (!app.behind) return; let here = false; const soon = ms => new Promise(r => setTimeout(r, ms)), own = [...new Set(root.textContent.match(/[\u3000-\u9fff\uff00-\uffef]/g) || [])].join("");
     const font = (async () => { await Promise.all([...document.querySelectorAll('link[rel="stylesheet"]')].filter(l => /fonts\.googleapis/.test(l.href) && l.media && l.media !== "all").map(l => new Promise(r => { l.addEventListener("load", r); l.addEventListener("error", r); }))); const got = await document.fonts.load('400 16px "Noto Sans TC"', own); here = got.length > 0; })().catch(() => { });
     await Promise.race([font, soon(1500), app.behind.last]);
-    await app.behind.do(async () => { if (here && !shown) { for (const n of page.querySelectorAll(".en-words, .en-chapter")) n.classList.add("is-tc"); measure(); dressed = true; } await early(); shownOnce = dressed; });
+    await app.behind.do(async () => { if (here && !shown) { for (const n of page.querySelectorAll(".en-words, .en-chapter")) n.classList.add("is-tc"); measure(); dressed = true; } await early(); shownOnce = dressed; }, true);   /* 和介面的預演同時做，不排隊（2026-12-30）*/
   }
 
   const api = {

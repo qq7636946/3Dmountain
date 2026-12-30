@@ -18,7 +18,7 @@ export async function createUnder(o) {
   try { return await build(o, back); } finally { back(); }
 }
 /* late：頁面已經打開了才在背景補載（按上一頁回來、?part= 進來）。做的過程全部藏著，不會蓋到畫面 */
-async function build({ tier = "high", phone = false, copy = null, dropAt = null, calm = null, late = false }, loaded) {
+async function build({ tier = "high", phone = false, copy = null, dropAt = null, calm = null, late = false, opened = null }, loaded) {
   for (const k in FLAGS) if (!html.hasAttribute(k)) html.setAttribute(k, FLAGS[k]); window.__RISE_OCEAN__ = true;
   const canvas = Object.assign(document.createElement("canvas"), { id: "under" }); canvas.setAttribute("aria-hidden", "true"); canvas.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none;visibility:hidden"; document.getElementById("land").after(canvas);
   const getWord = () => import(P + "rise/rise-bubble-logo.js?v=18-centre-w11").catch(e => (console.warn("氣泡字沒有載入：", e.message), null));
@@ -28,7 +28,7 @@ async function build({ tier = "high", phone = false, copy = null, dropAt = null,
   const half = (full, min) => Math.max(min || 512, Math.round(full * .5)), scale = () => phone ? Math.min(devicePixelRatio || 1, 1.5) * .8 : Math.min(devicePixelRatio || 1, 1) * (tier === "high" ? .8 : .68);   /* 手機螢幕點很密，太省會糊 */
   let logo = null; const opening = { pitch: shot.openingShot.pitch, sun: new THREE.Vector3().fromArray(shot.openingShot.sun) };
   const scene = mod.createGorge({ canvas, tune: { depth: 18 }, phone: false, riseWaterline: true, pictureOnly: phone, seaVideo: V + "images/opt2d/sea-h13.webp", dpr: scale(), oceanSurface: "./ocean-surface-n-512.webp", mono: "RL Mono", parallelPrepare: true, warmDrop: !!dropAt,
-    texTier: { tier: "medium", scale: .5, size: half, url: (b, full, ext, min) => (/^https?:/.test(b) ? "" : V) + b + "-" + half(full, min) + "." + (ext || "webp"), pick: m => m && (m.medium || m.high) || null }, onUnderwaterFrame: (s, light) => { logo?.update(s, light); held(s); pulse?.frame(s); } });
+    texTier: { tier: "medium", scale: .5, size: half, url: (b, full, ext, min) => (/^https?:/.test(b) ? "" : V) + b + "-" + half(full, min) + "." + (ext || "webp"), pick: m => m && (m.medium || m.high) || null }, onUnderwaterFrame: (s, light) => { logo?.update(s, light); held(s); pulse?.frame(s); } }); opened?.();   /* 畫布開好了：介面的預演可以開始，不用等水下的圖和著色器（2026-12-30）*/
   /* 第一幕的光跟著同一道浪走。?act1=0＝原來的光 */
   let pulse = null; if (light) try { const o = { tier, phone, reduced: matchMedia("(prefers-reduced-motion: reduce)").matches }; pulse = phone ? (await light).createBreath(scene, ocean, o) : (await light).createPulse(scene, ocean, o); } catch (e) { console.warn("第一幕用原來的光：", e.message); }
   /* 水線還沒掃過水滴以前，水下那一顆先留著；掃過去的地方露出河谷裡的那一顆，兩顆剛好在同一個位置，中間不會空一格 */

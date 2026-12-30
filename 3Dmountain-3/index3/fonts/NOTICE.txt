@@ -1,0 +1,2 @@
+noto-tc-index.woff2  Noto Sans TC 2.004 (subset). Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. SIL Open Font License 1.1: https://openfontlicense.org
+dm-sans-latin.woff2  DM Sans (latin). SIL Open Font License 1.1, see DM-Sans-OFL.txt

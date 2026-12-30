@@ -42,6 +42,12 @@
 #way .w-tag-row { margin-bottom: 8px; }
 #way .w-text-row { margin-bottom: 11px; }
 
+/* 直的手機：全部置中（2026-12-30） */
+#way[data-mid] .w-words { text-align: center; }
+#way[data-mid] .w-stop .w-words { padding-left: 0; }
+#way[data-mid] .w-num-row { margin-left: 0; }
+#way[data-mid] .w-row > .w-keys { justify-content: center; }
+
 #way .w-br { display: none; }
 #way[data-kind="tall"] .w-br { display: inline; }      /* 直的手機：第一句太長，在頓號多換一行 */
 #way[data-kind="low"] .w-path-row { display: none; }   /* 橫的手機太矮，路從標題下面過 */

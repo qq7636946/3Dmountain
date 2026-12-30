@@ -5,6 +5,8 @@
 export const CAM = { tilt: 24.2, fov: 42 };
 const TT = Math.tan(CAM.tilt * Math.PI / 180), TF = Math.tan(CAM.fov * Math.PI / 360);
 export const persp = y => 1 - (.5 - y) * 2 * TF * TT;
+/* 直的手機要不要全部置中（2026-12-30）：<html data-way-mid>，由頁面決定；沒寫的舊頁照原本靠左 */
+const MID = () => !!globalThis.document?.documentElement.hasAttribute("data-way-mid");
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* 最後一站以後不停下來：鏡頭沿著路再往前飛、慢慢升高，一路進到雲裡（雲也是這樣往左、往後退的）。
@@ -36,7 +38,7 @@ export function plan(w, h) {
   /* un：某個 pan 的時候，螢幕上 (sx, sy)（以螢幕高度算）是水面的哪一點 */
   const un = (sx, sy, pan) => pan + a / 2 + (sx - a / 2) / persp(sy);
   const px = 1 / h;                       // 一個 css px
-  let u, r, ring, X, Y, side, pans, title, before, after, knee = [];
+  let u, r, ring, X, Y, side, pans, title, before, after, knee = [], mid = false;
   if (kind === "wide") {                  // 圖二的構圖：40 / 71 / 102 / 133 vw
     u = clamp(Math.min(w / 1600, h / 900), .7, 1.6);
     r = 76 * u * px; ring = 100 * u * px;
@@ -61,9 +63,10 @@ export function plan(w, h) {
     r = 80 * u * px; ring = 104 * u * px;
     const g = 1.12 * a; Y = [.385, .365, .385, .365]; side = ["below", "below", "below", "below"];
     pans = [0, 1, 2, 3, 4].map(k => k * g);
-    X = pans.slice(1).map((p, i) => un(.075 * a + ring + .01, Y[i], p));
+    mid = MID(); X = pans.slice(1).map((p, i) => un(mid ? .5 * a : .075 * a + ring + .01, Y[i], p)); if (mid) X[3] += onward(1.8, 0, a)[0];   /* 最後一站停下來時鏡頭已經往前走了一點點，先補回來 */
     title = { sx: .075 * a, x: un(.075 * a, .35, 0), y: .2, w: .85 * a, h: 345 * u * px };
     before = [-.3 * a, .88]; after = [pans[4] + 1.9 * a, .4];
+    if (mid) Object.assign(title, { sx: .5 * a, x: un(.5 * a, .35, 0), y: .5 - (3 + 186 * u) * px /* 上下也在正中間 */ });
     knee[0] = [un(.88 * a, .64, 0), title.y + title.h + .025];
   } else {                                // 橫的手機：一撥一站，照片在左、文字在右
     u = clamp(h / 390, .84, 1.2);
@@ -77,16 +80,16 @@ export function plan(w, h) {
     knee = pans.map((p, k) => [un((k ? .62 : .34) * a, .92, p), .92]);
   }
   const ids = ["research", "technology", "discipline", "partnership"], total = pans[4];
-  const stops = X.map((x, i) => ({ id: ids[i], n: i + 1, x, y: Y[i], r, ring, side: side[i] }));
+  const stops = X.map((x, i) => ({ id: ids[i], n: i + 1, x, y: Y[i], r, ring, side: side[i], isle: mid ? un(.075 * a + ring + .01, Y[i], pans[i + 1]) : x }));   /* isle：島照原本的位置擺，不跟著照片移到中間 */
   const path = smoothPath([before, ...stops.flatMap((s, i) => knee[i] ? [knee[i], [s.x, s.y]] : [[s.x, s.y]]), ...knee[4] ? [knee[4]] : [], after]);
   /* 字在讀的時候佔的地方（水面上的座標）：島、浪花、海鷗要讓開。[x0, y0, x1, y1] */
-  const boxes = [[un(title.sx, .5, 0), title.y - .02, un(title.sx + (kind === "wide" ? 370 * Math.max(.88, u) * px : title.w), .5, 0), title.y + title.h + .02],
-    ...stops.map((s, i) => { const p = pans[i + 1], t = textH(u) * px, gx = kind === "low" ? ring + 38 * px : kind === "wide" ? -64 * u * px : -r, y0 = s.side === "below" ? s.y + ring + 12 * u * px : s.side === "above" ? s.y - ring - 12 * u * px - t : s.y - t / 2; return [s.x + gx - .01, y0 - .02, s.x + gx + (22 + 245 * Math.max(.93, u)) * px, y0 + t + .02]; })];
+  const boxes = [[un(title.sx - (mid ? title.w / 2 : 0), .5, 0), title.y - .02, un(title.sx + (mid ? title.w / 2 : kind === "wide" ? 370 * Math.max(.88, u) * px : title.w), .5, 0), title.y + title.h + .02],
+    ...stops.map((s, i) => { const p = pans[i + 1], t = textH(u) * px, gx = kind === "low" ? ring + 38 * px : kind === "wide" ? -64 * u * px : mid ? -135 * u * px : -r, y0 = s.side === "below" ? s.y + ring + 12 * u * px : s.side === "above" ? s.y - ring - 12 * u * px - t : s.y - t / 2; return [s.x + gx - .01, y0 - .02, s.x + gx + (22 + 245 * Math.max(.93, u)) * px, y0 + t + .02]; })];
   /* 沿路的長度，畫點線用（一樣以螢幕高度算） */
   let L = 0; const line = path.map((p, i) => { if (i) L += Math.hypot(p[0] - path[i - 1][0], p[1] - path[i - 1][1]); return [p[0], p[1], L]; });
   const curve = x => { let lo = 0, hi = path.length - 1; if (x <= path[0][0]) return path[0][1]; if (x >= path[hi][0]) return path[hi][1]; while (hi - lo > 1) { const m = lo + hi >> 1; path[m][0] < x ? lo = m : hi = m; } const p = path[lo], q = path[hi]; return p[1] + (q[1] - p[1]) * (x - p[0]) / Math.max(1e-6, q[0] - p[0]); };
   return {
-    w, h, a, kind, u, stops, title, boxes, path, line, length: L, curve, un, persp,
+    w, h, a, kind, mid, u, stops, title, boxes, path, line, length: L, curve, un, persp,
     ways: pans.map(p => p / total),       // 每一站讀的時候，way 是多少（wide：標題和第一站在同一個畫面）
     rests: kind === "wide" ? [0, pans[2] / total, pans[3] / total, 1] : pans.map(p => p / total),   // 可以停的地方，不重複
     pan: way => clamp(way, -1, 2) * total, total,

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant" data-page-turn>
+<html lang="zh-Hant" data-page-turn data-way-mid>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1266,9 +1266,9 @@ if(h.getAttribute("data-page-turn")==="home"&&i.animate)i.animate({opacity:[1,0]
 
 <link rel="modulepreload" href="index-v4/ui/data.js">
 <link rel="modulepreload" href="index3/news.js?v=hand-1">
-<link rel="modulepreload" href="index3/plan.js">
-<link rel="modulepreload" href="index3/way.js?v=hand-1">
-<link rel="preload" as="style" href="index3/way.css">
+<link rel="modulepreload" href="index3/plan.js?v=mid-1">
+<link rel="modulepreload" href="index3/way.js?v=mid-1">
+<link rel="preload" as="style" href="index3/way.css?v=mid-1">
 <link rel="modulepreload" href="index-v4/end/water-edge.js">
 <link rel="modulepreload" href="index3/under.js?v=crest-1">
 <link rel="modulepreload" href="index-v4/start/fullscreen.js">
@@ -3422,14 +3422,14 @@ async function start() {
   const get = (f, n) => import(f).then(m => m[n]).catch(e => { S.errors.push(f + "：" + e); console.error(f, e); return null; });
   const quietly = async () => { if (S.ready && app.behind.shut) await calm(); };   /* 載入畫面還沒收：不用等，直接做 */
   let shownUI; const uiDry = new Promise(r => shownUI = r);   /* 三個畫布都開好了才預演介面：瀏覽器準備畫法的時候，開畫布要排隊等 */
-  const wayCode = Promise.all([get("./index3/plan.js", "plan"), get("./index3/way.js?v=hand-1", "createWay")]).then(async ([plan, mkWay]) => { planner = plan; if (plan && W) rests(); if (plan && mkWay) way3 = window.V5.way = await mkWay({ app, plan, ahead: uiDry.then(() => { ui?.rehearse?.(); }), idle: quietly }); }).catch(e => { S.errors.push("路：" + e); console.error("路：", e); });
+  const wayCode = Promise.all([get("./index3/plan.js?v=mid-1", "plan"), get("./index3/way.js?v=mid-1", "createWay")]).then(async ([plan, mkWay]) => { planner = plan; if (plan && W) rests(); if (plan && mkWay) way3 = window.V5.way = await mkWay({ app, plan, ahead: uiDry.then(() => { ui?.rehearse?.(); }), idle: quietly }); }).catch(e => { S.errors.push("路：" + e); console.error("路：", e); });
   const wayDry = wayCode.then(() => way3?.warm?.()).then(() => story?.warm?.(quietly)).catch(e => console.warn("預演：", e)); app.behind.rest = () => Promise.race([wayDry, nap(2500)]);   /* 開場前等它們做完；網路很慢就不等（2026-12-30）*/
   /* 海、路：載入、編譯、上傳都分小塊，在手停下來的時候做；備好之前捲動在球落下前輕輕等一下 */
   let opening = null; const openSea = () => opening ||= (async () => {
     /* 先只下載、解圖；水面打開完、離開水下，就一小塊一小塊上傳，不等手停：一打開就一直捲的人，大水滴落下前也備好了，不必在門口等（2026-12-29） */
     const myTurn = async () => { while (!hurry && ($("loader") || S.moving && S.rise < 1)) await nap(60); await frame(); };
     try {
-      const mkSea = await get("./index3/sea.js?v=early-1", "createSea3"); await wayCode;
+      const mkSea = await get("./index3/sea.js?v=mid-1", "createSea3"); await wayCode;
       const s = mkSea && planner ? await mkSea({ renderer, tier, phone, still, plan: planner, myTurn }) : null;
       if (s) { s.size(W, H, S.dpr); s.update(0, { way: 0, news: 0, time }); await s.warm?.(); await frame(); RIP.tRim.value = s.U.foamT.value; await frame(); sea3 = window.V5.sea = s; await frame(); }
       if (s && way3) { await way3.join(s); await Promise.race([wayDry, nap(6000)]); } else if (way3) { way3.root.remove(); way3 = null; }   /* 字和照片先看不見地畫過一次才放行，打開的時候才不會頓 */

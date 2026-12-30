@@ -2,7 +2,7 @@
    每一塊都釘在水面上的一點（plan.js 的座標），每一格問 sea.place() 那一點在螢幕哪裡，所以和下面的水一起走，不會滑。
    什麼時候出現：整塊完整站在畫面裡才進來，快要被切到以前就退；進退各走自己的時間（CSS），停在哪裡都不會只剩半截。
    每一格只寫 transform，不讀版面。 */
-import { plan as makePlan, onward } from "./plan.js";
+import { plan as makePlan, onward } from "./plan.js?v=mid-1";
 const HERE = new URL("./photos/", import.meta.url).href;
 export const TITLE = { en: ["WHY", "FINNOVATION"], lead: "為何選擇我們", body: ["恒灝以科技洞察市場，以紀律管理風險，", "聚焦量化研究、公開市場、成長型企業與金融工具，", "將資料與產業理解，化為穩健多元的投資布局"] };
 export const STOPS = [
@@ -18,7 +18,7 @@ const row = (tag, cls, html, i, more = "") => `<span class="w-row ${cls}-row"><$
 /* ahead（2026-12-29）：一個 promise，等它好了，趁載入畫面還蓋著就量好、看不見地畫過一次；海備好以後再用 join() 接上來。
    以前等海載好才量、才畫，捲到大水滴落下前會停一下。idle：可以做事的時候才放行（開場的水面正在打開、手正在捲，就等一下） */
 export async function createWay({ app = {}, sea = null, plan = makePlan, host = document.getElementById("story"), ahead = null, idle = null } = {}) {
-  document.getElementById("way-css") || await new Promise(ok => { const l = document.createElement("link"); l.id = "way-css"; l.rel = "stylesheet"; l.href = new URL("./way.css", import.meta.url).href; l.onload = l.onerror = ok; document.head.append(l); });
+  document.getElementById("way-css") || await new Promise(ok => { const l = document.createElement("link"); l.id = "way-css"; l.rel = "stylesheet"; l.href = new URL("./way.css?v=mid-1", import.meta.url).href; l.onload = l.onerror = ok; document.head.append(l); });
   const still = !!app.still, root = document.createElement("section"); root.id = "way"; root.setAttribute("aria-labelledby", "way-title");
   root.innerHTML = `<div class="w-at w-intro"><div class="w-words">${row("h2", "w-title", TITLE.en.map(x => `<span class="w-l">${x}</span>`).join(" "), 0, ` id="way-title" lang="en"`)}${row("p", "w-lead", TITLE.lead, 1)}${row("p", "w-body", TITLE.body.map(x => `<span class="w-l">${x.replace(/(?<=公開市場、)/, "<br class=\"w-br\">")}</span>`).join(""), 2)}${row("p", "w-path", STOPS.map(s => s.t).join(" → "), 3, ` lang="en" aria-hidden="true"`)}</div></div>`
     + STOPS.map((s, i) => `<article class="w-at w-stop" aria-labelledby="way-${s.id}"><div class="w-disc"><i class="w-wave"></i><i class="w-wave"></i><button type="button" class="w-photo" aria-label="前往 ${s.t}：${s.s}"><span><img alt="" decoding="async" draggable="false" style="object-position:${s.pos}"></span></button><i class="w-ring"></i></div><div class="w-side"><div class="w-words">${row("p", "w-num", `0${i + 1}.`, 0, ` aria-hidden="true"`)}${row("h3", "w-name", s.t, 1, ` id="way-${s.id}" lang="en"`)}${row("p", "w-tag", s.s, 2)}${row("p", "w-text", cut(s.b), 3)}${row("p", "w-keys", s.k.map(k => `<b>${k}</b>`).join(""), 4)}</div></div></article>`).join("");
@@ -27,6 +27,7 @@ export async function createWay({ app = {}, sea = null, plan = makePlan, host = 
   const $$ = s => [...root.querySelectorAll(s)], blocks = [$$(".w-intro")[0], ...$$(".w-stop")].map((el, i) => ({ el, i, words: el.querySelector(".w-words"), disc: el.querySelector(".w-disc"), side: el.querySelector(".w-side"), img: el.querySelector("img"), on: false, at: -1e9, near: false, box: [0, 0, 0, 0], sx: 0, sy: 0, fx: 0, fy: 0 }));
   const words = blocks.map(() => [0, 0, 0, 0, 0]), out = { x: 0, y: 0, k: 1 }, xy = [0, 0];
   let P = null, W = 0, H = 0, D = 1, live = false, loaded = false, drawn = 0, lastPan = NaN, calmT = 0, clock = 0, now = -1, was = { way: 0 };
+  const calm3 = document.documentElement.hasAttribute("data-way-mid");   /* 進和退用同一條線：離開的卡片不會一格亮一格暗（2026-12-30）*/
   let on = [0, 0];
   const place = (x, y, way) => { if (sea && sea.place) { const r = sea.place(x, y, out) || out; return r; } P.place(x, y, way, xy); out.x = xy[0]; out.y = xy[1]; return out; };
 
@@ -41,7 +42,7 @@ export async function createWay({ app = {}, sea = null, plan = makePlan, host = 
   function resize(w = innerWidth, h = innerHeight) { fit(w, h); read(); }
   function fit(w, h) {   /* 只算，不讀版面 */
     W = w; H = h; D = devicePixelRatio || 1; P = plan(w, h); const u = P.u, set = (k, v) => root.style.setProperty(k, v.toFixed(2) + "px"), wide = P.kind === "wide";
-    root.dataset.kind = P.kind;
+    root.dataset.kind = P.kind; root.toggleAttribute("data-mid", !!P.mid);
     set("--f-title", wide ? Math.max(36, 56 * u) : P.kind === "tall" ? 45 * u : 35 * u); set("--f-lead", wide ? Math.max(16, 20.5 * u) : Math.max(16, 17.5 * u)); set("--f-body", wide ? Math.max(13.5, 14.5 * u) : Math.max(13.5, 14.5 * u));
     set("--f-name", wide ? Math.max(28, 40 * u) : P.kind === "tall" ? 36 * u : 30 * u); set("--f-tag", wide ? Math.max(15, 17 * u) : 16 * u); set("--f-keys", Math.max(12, 13 * u)); set("--f-mono", Math.max(11, 11.5 * u)); set("--f-path", P.kind === "tall" ? Math.min(11.5 * u, w * .0268) : Math.max(11, 11.5 * u));
     const mono = Math.max(11, 11.5 * u), big = wide ? Math.max(36, 56 * u) : P.kind === "tall" ? 45 * u : 35 * u; root.style.setProperty("--w-top", Math.round(mono * 1.2 + big * .34) + "px");   /* 上面那行小字拿掉了，標題還是站在原本的高度 */
@@ -54,7 +55,7 @@ export async function createWay({ app = {}, sea = null, plan = makePlan, host = 
       const n = b.words, s = P.stops[b.i - 1], gap = s ? (s.ring * h) + 12 * u : 0; n.style.left = n.style.right = n.style.top = n.style.bottom = "auto";
       if (!s) { n.style.left = "0px"; n.style.top = "0px"; }
       else { const lx = s.side === "right" ? gap + 26 : -(wide ? 64 * u : P.kind === "tall" ? s.x0 !== undefined ? s.x0 * h : s.r * h : 0); n.style.left = lx + "px"; if (s.side === "below") n.style.top = "0px"; else if (s.side === "above") n.style.bottom = "0px"; else n.style.top = "0px"; }
-      b.w = n.offsetWidth; b.h = n.offsetHeight; b.x0 = parseFloat(n.style.left) || 0;
+      b.w = n.offsetWidth; b.h = n.offsetHeight; if (P.mid) n.style.left = -Math.round(b.w * D / 2) / D + "px";   /* 置中：字塊的正中間就是那一點 */ b.x0 = parseFloat(n.style.left) || 0;
       /* 字塊釘在自己那一列的水上：先算它在讀的時候要站的地方，再換成水面上的點 */
       if (!s) { b.ax = P.title.x; b.ay = P.title.y + b.h / 2 / h; b.oy = -b.h / 2; b.x = b.ax; b.y = b.ay; b.pin = P.un(P.title.sx, b.ay, 0); }
       else { const way = P.ways[b.i], c = P.place(s.x, s.y, way), cy = s.side === "below" ? c[1] + gap + b.h / 2 : s.side === "above" ? c[1] - gap - b.h / 2 : c[1]; b.ay = cy / h; b.oy = s.side === "above" ? b.h / 2 : -b.h / 2; b.pin = P.un(c[0] / h, b.ay, P.pan(way)); b.rest = way; }
@@ -133,7 +134,8 @@ export async function createWay({ app = {}, sea = null, plan = makePlan, host = 
       const w4 = words[b.i]; w4[0] = x0; w4[1] = y0; w4[2] = x1; w4[3] = y1;
       let ok; const h = b.on ? 1 : 0;
       if (wide) { const left = s ? 60 - 30 * h : P.title.sx * H - (h ? Math.max(34, W * .026) : 8), right = W - 20 + 14 * h; ok = L > left && Rr < right; }
-      else { const d = Math.abs(way - P.ways[b.i]) * P.total * H + (on[0] > .012 ? on[0] * H * 2.4 : 0); ok = d < W * (h ? .13 : .17) || P.ways[b.i] > way && d < W * .36 && Rr < W - (h ? 0 : 8); }   /* 從右邊來的：整塊都在畫面裡就先出來，中間不會空太久（2026-12-30）*/
+      else if (P.mid) { const d = Math.abs(way - P.ways[b.i]) * P.total * H + (on[0] > .012 ? on[0] * H * 2.4 : 0), come = d < b.d - .02; b.d = d; ok = h ? d < W * (come ? .31 : .17) : d < W * (come ? .28 : .14); }   /* 置中：正在靠近的早一點出來，正在離開的碰到邊以前就退（2026-12-30）*/
+      else { const d = Math.abs(way - P.ways[b.i]) * P.total * H + (on[0] > .012 ? on[0] * H * 2.4 : 0); ok = d < W * (h && !calm3 ? .13 : .17) || P.ways[b.i] > way && d < W * .36 && Rr < W - (h ? 0 : 8); }   /* 從右邊來的：整塊都在畫面裡就先出來，中間不會空太久（2026-12-30）*/
       const far = Math.max(Math.hypot(L - W / 2, T - H / 2), Math.hypot(Rr - W / 2, T - H / 2), Math.hypot(L - W / 2, B - H / 2), Math.hypot(Rr - W / 2, B - H / 2));
       /* 濃度跟著開口：整塊都在圓裡面才看得見；往回捲，圓縮到以前就已經沒有了 */
       const see = open >= 1 ? 1 : Math.round(ease((R - far) / H / .12) * ease((open - .64) / .16) * 100) / 100; if (see !== b.see) { b.see = see; b.el.style.opacity = see === 1 ? "" : see; }

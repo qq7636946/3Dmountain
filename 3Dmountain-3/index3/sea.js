@@ -4,7 +4,7 @@
    開口：先畫海，再把海岸那張圖蓋在圓的外面。圓就是落水的第一圈浪：有厚度、有浪花、折射外面的海岸。
    對外：createSea3 → size、update、draw、place、warm、dispose。長度單位＝一個螢幕高（plan）；海裡一個螢幕高＝ U.uH 單位。 */
 import * as THREE from "three";
-import { CAM } from "./plan.js";
+import { CAM } from "./plan.js?v=mid-1";
 import { lipAt } from "./route.js";
 const HERE = import.meta.url, FILE = n => new URL("./sea/" + n + (/^(isles|shore)/.test(n) ? "?v=1229h" : ""), HERE).href, RAD = Math.PI / 180, G3 = THREE.GLSL3;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -94,7 +94,7 @@ void main(){ float y=vR.y, l=vR.x, q=vR.z-.05*y*y, on=smoothstep(-.01,.46,q); ve
     float k=(smoothstep(.34,.86,a.r)*.75+smoothstep(.45,.9,b.r)*.45)*exp(-w*w*3.4)*1.05+exp(-w*w*16.)*(.10+.34*b.r); k*=(.52*exp(-max(q-.2,0.)/.62)+.62)*on*vF*uRun.w*lit; o=vec4(vec3(.40,.66,.84)*k,clamp(k*.30,0.,.6)); }
   float lt=smoothstep(-.004,.03,vR.z); vec2 p=vec2((fract(l/uDot.x)-.5)*uDot.x,y*uRun.y); float pt=clamp(.5-(length(p)-uDot.y*(1.+.25*lt))*uDot.w,0.,1.)*uDot.z*vF*mix(.42,1.,lt); vec3 dc=mix(vec3(.80,.89,.95),vec3(.74,.90,.98),lt); o=vec4(dc*pt,pt)+o*(1.-pt); if(o.a+o.r<.002) discard; C=o; }`;
 
-/* 海鷗：跟 index-v3.html 一模一樣（2026-12-29 客戶指定）。畫法、大小、隊形、速度、拍翅、影子都是那一頁的數值，不要另外調。
+/* 海鷗：跟 index-v3.html 一模一樣（2026-12-29）。畫法、大小、隊形、速度、拍翅、影子都是那一頁的數值，不要另外調。
    aA：x、y（以螢幕中心為 0，單位＝螢幕高，y 往上）、翼展、濃度；aB：頭的方向 cos sin、翅膀張多開、是不是影子；aC：亮度 */
 const GULL_VS = /* glsl */`in vec2 position; in vec4 aA,aB; in float aC; out vec2 vL; flat out vec4 vB;
 void main(){ vec2 c=position*1.15; vL=c; vec2 f=aB.xy, r=vec2(aB.y,-aB.x), p=aA.xy+(c.x*r+c.y*f)*aA.z; gl_Position=vec4(p.x*2.*uCam.w,p.y*2.,0.,1.); vB=vec4(aB.z,aB.w,aC,aA.w); }`;
@@ -170,7 +170,7 @@ export async function createSea3({ renderer, tier = "high", phone = false, still
   /* 路上的 (x, y) 現在在螢幕哪裡；rise＝鏡頭升到平常的幾倍高（往後退，畫面正中央不動） */
   function place(x, y, out = {}) { const a = U.uAx.value, c = U.uCam.value, dz = rowZ(y) - c.z, ze = c.y * a.y - dz * a.x, k = dist / ze; out.k = k; out.x = W * .5 + (x * uH - c.x) * k * H / uH; out.y = rise === 1 ? y * H : H * (.5 + .5 * a.z * (c.y * a.x + dz * a.y) / ze); return out; }
   /* 第 s 站在路上的 x */
-  function at(s) { const S = P.stops, t = narrow ? 0 : S[0].x - (S[1].x - S[0].x); const X = [t, ...S.map(o => o.x)], i = clamp(Math.floor(s), 0, X.length - 2), k = s - i; return X[i] + (X[i + 1] - X[i]) * k; }
+  function at(s) { const S = P.stops, t = narrow ? 0 : S[0].x - (S[1].x - S[0].x); const X = [t, ...S.map(o => o.isle ?? o.x)], i = clamp(Math.floor(s), 0, X.length - 2), k = s - i; return X[i] + (X[i + 1] - X[i]) * k; }
 
   function size(w = W, h = H) {
     W = w; H = h; asp = W / H; narrow = asp < .9; uH = narrow ? Math.min(100, 46 / asp) : D.unit; P = plan(W, H); camera(); road(); fences(); if (ready) lay();

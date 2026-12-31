@@ -1,6 +1,8 @@
 /* 2026-12-30 首頁（index3.html）自己的一份，從 prototypes/home/page-turn.js 來。多了一件事：下一頁如果寫了 data-turn-pic（投資頁：page-turn2.js 那一版），
    水裡面直接就是下一頁的第一張圖，換過去的第一格也是同一張，中間不會黑、不會換顏色；從那一頁回來，水先是深的再打開。其他頁（最新消息）完全照舊。
    原本兩版交接的格式不同，投資頁收不到水面，等於直接打開，黑一秒多。 */
+/* 2026-12-31 換頁不停住：下一頁的圖從按下那一刻起一直慢慢推近（PUSH），水打開、換網址、到了下一頁都是同一個動作，兩頁照同一個時鐘走；
+   水邊一離開畫面就去換網址，不等整段演完再空等。數字只在這裡改，下一頁照紙條上的 z、c 接著演。 */
 /* 首頁 ⇄ 分頁的轉場　2026-12-23，首頁到分頁的進退場
    去：文字先收起 → 從按下的按鈕張開一圈水面（和 news-earth.js makePass 同一條邊：顆粒、水紋、陽光閃點，數字一樣）→ 蓋滿才換頁。
    到：下一頁第一個畫面就是同一片靜止水面（<head> 裡那一小段放的 #turn-still）；下一頁自己的水畫好後呼叫 __TURN__.ready()，再出內容。
@@ -16,6 +18,7 @@
   if (W.__TURN__) return;
   /* 可以調的數字：時間是毫秒；words＝回首頁時水面打開到幾成文字回來；hold＝水面張到幾成，底下的 3D 先停住 */
   const T = { wait: 80, out: 1120, back: 1100, words: .55, hold: .3, still: 220, page: 1200, giveUp: 4000, stuck: 5000 },
+    PUSH = { from: 1.06, ms: 4200, ease: [.25, .46, .45, .94], out: 1.1 }, /* 從多大推到剛好、多久、快慢；out＝水邊離開畫面多遠就換網址 */
     PIC = "images/news/sea.webp"; /* 水面照片（網站根目錄）*/
   const MODE = /[?&]turn=0(&|$)/.test(loc.search) ? null : html.getAttribute("data-page-turn"), ON = MODE !== null, HOME = MODE === "home", KEY = "fi-turn",
     DIR = loc.pathname.replace(/[^/]*$/, ""), HERE = loc.pathname.slice(DIR.length) || "index.html", less = matchMedia("(prefers-reduced-motion: reduce)"),
@@ -26,14 +29,14 @@
   /* ---------- the water and its edge: news-earth.js makePass, the dv branch with the H13D numbers. rev: the page inside, the water outside ---------- */
   const VS = `#version 300 es
 out vec2 v;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);v=p*.5+.5;gl_Position=vec4(p,0.,1.);}`, FS = `#version 300 es
-precision highp float;in vec2 v;out vec4 C;uniform sampler2D sea;uniform float aspect,ap,o,clock,rev,born;uniform vec2 hole;uniform vec3 art;
+precision highp float;in vec2 v;out vec4 C;uniform sampler2D sea;uniform float aspect,ap,o,clock,rev,born,zm;uniform vec2 hole;uniform vec3 art;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
 float spark(vec2 q,float t,vec2 sc,float s){q=mat2(.819,.574,-.574,.819)*q;vec2 g=q*sc;g.x+=g.y*.3;vec2 i=floor(g);float h=hash(i+s);
 vec2 d=(fract(g)-.5-(vec2(hash(i+s+3.1),hash(i+s+7.7))-.5)*.5)/vec2(.17,.19+.14*h);return exp(-dot(d,d))*pow(max(0.,sin(t*(1.7+2.6*h)+h*41.)),3.)*step(.42,h);}
 float blob(vec2 q,float t,vec2 sc,float s){vec2 g=q*sc,i=floor(g);float h=hash(i+s);
 vec2 d=(fract(g)-.5-(vec2(hash(i+s+2.3),hash(i+s+5.9))-.5)*.45)/vec2(.11,.15);return exp(-dot(d,d))*pow(max(0.,sin(t*(1.2+1.8*h)+h*23.)),3.)*step(.7,h);}
-vec3 pic(vec2 u){float pa=art.y;vec2 p=u-.5;p*=aspect>pa?vec2(1.,pa/aspect):vec2(aspect/pa,1.);if(art.x<.5)p=p*.90+vec2(0.,.016);p+=.5;return texture(sea,vec2(p.x,1.-p.y)).rgb;}
+vec3 pic(vec2 u){float pa=art.y;vec2 p=u-.5;p*=aspect>pa?vec2(1.,pa/aspect):vec2(aspect/pa,1.);if(art.x<.5)p=p*.90+vec2(0.,.016);p/=zm;p+=.5;return texture(sea,vec2(p.x,1.-p.y)).rgb;}
 vec3 deep(vec3 c){if(art.z<=0.)return c;vec3 c0=c;vec2 q=(v-vec2(.5,.52))/vec2(.62,.66);c=pow(c,vec3(1.66,1.50,1.42))*vec3(.74,.92,.98);
 return mix(c0,mix(c,vec3(.010,.040,.075),.42*smoothstep(1.15,0.,length(q))+.30*smoothstep(.78,1.,v.y)+.22*smoothstep(.24,0.,v.y)),art.z);}
 void main(){
@@ -70,7 +73,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
   async function linked() {
     const x = gl.getExtension("KHR_parallel_shader_compile"); while (x && !gl.getProgramParameter(prog, x.COMPLETION_STATUS_KHR)) await sleep(20);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw gl.getProgramInfoLog(prog) + gl.getAttachedShaders(prog).map(s => gl.getShaderInfoLog(s));
-    gl.useProgram(prog); const u = {}; for (const k of ["aspect", "ap", "o", "clock", "rev", "born", "hole", "art"]) u[k] = gl.getUniformLocation(prog, k); U = u;
+    gl.useProgram(prog); const u = {}; for (const k of ["aspect", "ap", "o", "clock", "rev", "born", "hole", "art", "zm"]) u[k] = gl.getUniformLocation(prog, k); U = u;
   }
   async function picture() {
     const im = await createImageBitmap(await art.blob, { premultiplyAlpha: "none", colorSpaceConversion: "none" }), D = gl.TEXTURE_2D, t = gl.createTexture();
@@ -80,8 +83,12 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
     box = host.getBoundingClientRect(); const k = Math.min(W.devicePixelRatio || 1, 1.25, Math.sqrt(2.2e6 / (box.width * box.height)), max / box.width), w = Math.round(box.width * k), h = Math.round(box.height * k);
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   }
+  /* 推近：畫布和圖片（CSS）用同一條曲線、同一個起點，換手的時候看不出來 */
+  let since = 0, clock0 = 0; const bez = ([a, b, c, d]) => t => { if (t <= 0 || t >= 1) return Math.min(1, Math.max(0, t)); let p = t; for (let i = 0; i < 8; i++) { const q = 1 - p, x = 3 * q * q * p * a + 3 * q * p * p * c + p * p * p - t; p -= x / (3 * q * q * a + 6 * q * p * (c - a) + 3 * p * p * (1 - c)); } const q = 1 - p; return 3 * q * q * p * b + 3 * q * p * p * d + p * p * p; }, curve = bez(PUSH.ease),
+    zoom = () => since ? PUSH.from + (1 - PUSH.from) * curve((performance.now() - since) / PUSH.ms) : 1,
+    KEYS = [[[{ transform: `scale(${PUSH.from})` }, { transform: "scale(1)" }], { duration: PUSH.ms, fill: "both", easing: `cubic-bezier(${PUSH.ease})` }]];
   function paint(o, rev, ap = 0, born = 0) {
-    const a = box.width / box.height, u = { aspect: [a], o: [o], rev: [rev], ap: [ap], born: [born], clock: [20 + performance.now() / 1e3 % 600], hole: [(at[0] - .5) * a, .5 - at[1]], art: [+art.own, art.own ? art.k : 16 / 9, dark] };
+    const a = box.width / box.height, u = { aspect: [a], o: [o], rev: [rev], ap: [ap], born: [born], clock: [20 + performance.now() / 1e3 % 600], hole: [(at[0] - .5) * a, .5 - at[1]], art: [+art.own, art.own ? art.k : 16 / 9, dark], zm: [zoom()] };
     gl.viewport(0, 0, cv.width, cv.height); for (const k in u) gl[`uniform${u[k].length}f`](U[k], ...u[k]); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   /* t 0…1: slow start, quick middle, soft landing. The opening ends beyond the farthest corner, by then the lens and the rings have died out */
@@ -141,13 +148,14 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
     if (still) i.src = still; return i;
   }
   const fade = async (i, a, b, ms) => { i.style.opacity = a; await next(); i.style.transition = `opacity ${ms}ms linear`; await next(); i.style.opacity = b; await sleep(ms + 30); };
-  async function cover(x, y, u) {
-    state = "covering"; words(true); sound(true); const t0 = performance.now(); art = await Promise.race([artOf(u), sleep(700)]) || SEA; dark = art.own ? 0 : 1; if (!ready()) { if (warming) await Promise.race([warming, sleep(600)]); if (!ready()) await Promise.race([warm(u), sleep(art.own ? 900 : 400)]); }
+  async function cover(x, y, u, soon) {
+    state = "covering"; since = 0; words(true); sound(true); const t0 = performance.now(); art = await Promise.race([artOf(u), sleep(700)]) || SEA; dark = art.own ? 0 : 1; if (!ready()) { if (warming) await Promise.race([warming, sleep(600)]); if (!ready()) await Promise.race([warm(u), sleep(art.own ? 900 : 400)]); }
     if (ready()) { size(); at = [x / box.width, y / box.height]; }
     if (less.matches || !ready()) { if (ready() || art.own) await makeStill(); const i = layer(); if (art.own) { i.style.opacity = 0; await i.decode().catch(() => { }); } await fade(i, 0, 1, art.own ? 320 : 200); }
     else {
       await sleep(T.wait + t0 - performance.now()); open(0, 0); host.style.visibility = "visible";
-      await play(T.out, t => { if (open(t, 0) > T.hold) hold(true); }); await next(); await makeStill(); const i = layer(); if (art.own) await i.decode().catch(() => { }); await next(); await next();
+      let i = null, seen = null; if (art.own) { still = stillOf = art.src; since = performance.now(); clock0 = Date.now(); i = layer(); i.style.opacity = 0; i.animate(...KEYS[0]).startTime = since; seen = i.decode().catch(() => { }); }   /* 圖先在背後解好，還是透明的；水蓋滿才放出來 */
+      await play(T.out, t => { const far = open(t, 0); if (far > T.hold) hold(true); if (i && far > PUSH.out && i.style.opacity) { i.style.opacity = ""; soon?.(seen); } }); if (!i) { await next(); await makeStill(); i = layer(); } await seen; await next(); await next(); if (art.own && gl) host.style.visibility = "";
     }
     state = "covered";
   }
@@ -161,7 +169,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
 
   /* ---------- to another page ---------- */
   /* 投資頁那一版（page-turn2.js）讀的紙條：u ＝ 第一格要放的圖；less、c 很久以前 ＝ 圖已經停好，不用再接著縮放 */
-  const hand2 = a => { try { for (const k of ["-p", "-x"]) sessionStorage.removeItem(KEY + k); sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), from: HERE, c: Date.now() - 1e5, dir: "fwd", less: 1, u: a.src })); } catch (e) { warn(e); } };
+  const hand2 = a => { try { for (const k of ["-p", "-x"]) sessionStorage.removeItem(KEY + k); sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), from: HERE, c: Date.now() - 1e5, dir: "fwd", less: 1, u: a.src, ...since && { c: clock0, z: KEYS } })); } catch (e) { warn(e); } };
   const hand = (s, b) => { for (const k of [s, ""]) try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), from: HERE, s: k, b })); return; } catch { } }; /* b: the browser's own button, this page had no time to leave */
   const take = () => { try { const k = JSON.parse(sessionStorage.getItem(KEY)); sessionStorage.removeItem(KEY); return k && k.from !== HERE && Date.now() - k.t < 15e3 ? k : null; } catch { return null; } };
   const before = url => { const n = W.navigation, i = n?.currentEntry?.index; return i >= 0 ? i > 0 && path(n.entries()[i - 1].url) === path(url) : history.length > 1 && !!doc.referrer && path(doc.referrer) === path(url); };
@@ -172,8 +180,10 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
     lock(true); let s = still;
     if (page()?.water) {
       state = "left"; s = ""; try { await Promise.race([page().leave?.({ to: name(path(url)) }), sleep(T.page)]); s = page().still?.(); } catch (e) { warn(e); }
-    } else { await cover(x, y, new URL(url)); s = still; }
-    if (art?.own) hand2(art); else hand(s || came?.s || ""); stuck = setTimeout(() => state === "left" ? again() : uncover(), T.stuck); leave(url, back);
+    }
+    let left = false; const off = () => { if (left) return; left = true; if (art?.own) hand2(art); else hand(s || came?.s || ""); stuck = setTimeout(() => state === "left" ? again() : uncover(), T.stuck); leave(url, back); };
+    if (state !== "left") { await cover(x, y, new URL(url), seen => seen.then(() => { state = "covered"; off(); })); s = still; }
+    off();
   }
 
   /* ---------- arriving, and coming back through the browser's memory ---------- */
@@ -182,7 +192,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
   if (came && !HOME) late = setTimeout(arrived, T.giveUp);
   addEventListener("pageshow", e => { if (!e.persisted) return; clearTimeout(stuck); came = take() || came; if (state === "covered") uncover(); else if (state === "left") again(); });
   addEventListener("pagehide", e => { /* the browser's own buttons: hand the water over as well, and put it up here, so it opens again on the way back */
-    clearTimeout(stuck); if (busy && state === "covered" && art?.own) { const i = $("turn-still"); if (i) i.src = NAVY; if (gl) host.style.visibility = ""; } if (!ON || busy || art?.own) return; const s = still || came?.s; if (s) hand(s, 1); if (!e.persisted || !still || page()?.water) return;
+    clearTimeout(stuck); if (busy && state === "covered" && art?.own) { const i = $("turn-still"); if (i) { i.getAnimations().forEach(a => a.cancel()); i.src = NAVY; i.style.opacity = ""; } since = 0; if (gl) host.style.visibility = ""; } if (!ON || busy || art?.own) return; const s = still || came?.s; if (s) hand(s, 1); if (!e.persisted || !still || page()?.water) return;
     const r = doc.querySelector("#news-earth.is-copy a[href]")?.getBoundingClientRect(); at = r ? [(r.x + r.width / 2) / innerWidth, (r.y + r.height / 2) / innerHeight] : [.5, .5]; words(true); layer(); state = "covered";
   });
 

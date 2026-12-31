@@ -1277,7 +1277,7 @@ w.__TURN_IN__=k;i=d.createElement("img");i.id="turn-still";i.alt="";i.decoding="
 i.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;max-width:none;margin:0;object-fit:cover;background:#0b2033;z-index:2147483646;pointer-events:none";
 (d.body||h).appendChild(i);
 if(h.getAttribute("data-page-turn")==="home"&&i.animate)i.animate({opacity:[1,0]},{duration:600,delay:300,fill:"forwards",easing:"ease-in-out"}).onfinish=function(){i.remove()}})(document,window)</script>
-<script defer src="index3/turn.js?v=6b09fc6cb"></script>
+<script defer src="index3/turn.js?v=seam-1"></script>
 <script type="importmap">{ "imports": {
 "three": "./versions/rise-smooth-20261215/vendor/three@0.170.0/build/three.module.min.js",
 "three/addons/": "./versions/rise-smooth-20261215/vendor/three@0.170.0/examples/jsm/"
@@ -2802,7 +2802,7 @@ function createUI(app) {
     cool(true); stand(true); await some(3); teleRingFg.style.strokeDashoffset = 40; await some(3); cool(false);
     turn(true); say(1); await some(5); for (const n of [topNav, railIn, tele]) put(n, "is-swap", false); await some(3);
     put(names[0], "is-now", false); put(names[1], "is-now", true); bar(1, .02); put(ui, "is-sea", true); await some(4); put(ui, "is-sea", false); await some(3);
-    cool(true); turn(false); say(0); put(names[1], "is-now", false); bar(1, 0); stand(false); teleRingFg.style.strokeDashoffset = V.arc; V.pillP = -1; await some(2); cool(false);
+    cool(true); turn(false); say(0); put(names[1], "is-now", false); bar(1, 0); stand(false); teleRingFg.style.strokeDashoffset = V.arc; V.pillP = V.sec = -1;   /* 從內頁回到中間的站：章節名要重寫一次，不然會留著預演的「01 核心價值」 */ await some(2); cool(false);
   }
   function miss(why) { if (V.missed) return; V.missed = true; import("./index-v4/ui/plain.js").then(m => m.plain(why, loader)).catch(() => { loader.className = "is-tc"; loader.style.zIndex = 70; if (!loader.isConnected) doc.body.append(loader); loader.innerHTML = `<div class="cm-miss"><p class="v4-lead" role="alert">網路斷了，請重新整理一次</p></div>`; }); }
 
@@ -3160,13 +3160,14 @@ async function start() {
   }
   /* 匯聚 → 往下沉 → 沒入水面 → 水面打開 → 停在標題：一個完整的動作，用一條連續的速度走完，中間不停、不往上，也不跟著滾輪一格一格跳。
      中途再往前捲只會稍微快一點；往回捲就平順地倒著收回去。快到的時候手還在捲，就不停下來，直接接著往前走 */
-  const SHUT = .905, GO = .945, BACK = 1.227, ride = { dir: 0, v: 0, a: 0, push: 0, turn: 0, land: null }, inside = p => p > SHUT - 1e-4 && p < PASS.why + 1e-4;
+  const SHUT = .905, GO = .945, HOLD = 1.018, BACK = 1.227, ride = { dir: 0, v: 0, a: 0, push: 0, turn: 0, land: null }, inside = p => p > SHUT - 1e-4 && p < PASS.why + 1e-4;
   const rideTo = () => ride.dir > 0 ? PASS.why : SHUT;
   function rideOn(dir) { if (ride.dir === dir) return; if (!ride.dir) { ride.v = R.v || 0; ride.a = 0; } ride.dir = dir; ride.turn = 0; ride.land = null; scroll.goal = scroll.lead = scroll.syncedTarget = R.target = rideTo(); }
   function rideOff(p, v, on = 0) { ride.dir = 0; ride.land = null; ride.push = 0; const ahead = clamp(p + v / 2.65, 0, END); scroll.goal = clamp(on ? (v < 0 ? Math.min(p + on, ahead) : Math.max(p + on, ahead)) : p, 0, END); scroll.lead = on ? ahead : p;   /* 彈簧剛好維持現在的速度，交接時不會頓一下 */
     scroll.syncedTarget = R.target = scroll.goal; scroll.rate = 12; scroll.vNext = v; }
   /* 這一段走多快：四滴併成一滴、字浮出來、沉進水裡的時候慢一點，看得清楚；水面打開以後回到原本的速度 */
   const paceAt = p => .086 - .032 * ss(.950, .990, p) * (1 - ss(1.040, 1.100, p));
+  /* 海還沒備好就捲到這裡（2026-12-31）：不再擋在四滴的地方。照樣往下走、照樣併成一滴，越靠近水面越慢（HOLD），停在水面上輕輕浮著、滾輪推一下就動一下；海一好就順著原本的速度下去 */
   function rides(dt) {
     let p = R.p; const to = rideTo(), left = Math.abs(to - p); ride.push *= Math.exp(-dt * 2.2);   /* 手每推一下就快一點、放手慢慢回到原本的速度：跟著手走，但是不會停在半路 */
     if (ride.land) {
@@ -3174,7 +3175,7 @@ async function start() {
       if (t >= 1) { rideOff(to, 0); R.p = R.target = to; scroll.vNext = 0; return; }
     } else {
       /* 速度本身也有慣性：起步、加快、掉頭都是圓的 */
-      const go = paceAt(p) * (ride.dir < 0 ? 1.2 : 1) * (1 + ride.push), w = ride.v * ride.dir > go * 1.1 ? 4 : 7, n = Math.max(1, Math.ceil(dt / .009)), h = dt / n; for (let i = 0; i < n; i++) { ride.a += ((ride.dir * go - ride.v) * w * w - 2 * w * ride.a) * h; ride.v += ride.a * h; p += ride.v * h; }
+      const pace = paceAt(p) * (ride.dir < 0 ? 1.2 : 1) * (1 + ride.push), slow = ride.dir > 0 && gate < END ? (gate + .004 * Math.sin(time * 1.7) + .005 * Math.min(1, ride.push) - p) * 1.5 : 9, go = Math.min(pace, slow), w = slow < pace ? 12 : ride.v * ride.dir > go * 1.1 ? 4 : 7, n = Math.max(1, Math.ceil(dt / .009)), h = dt / n; for (let i = 0; i < n; i++) { ride.a += ((ride.dir * go - ride.v) * w * w - 2 * w * ride.a) * h; ride.v += ride.a * h; p += ride.v * h; }
       const v = Math.abs(ride.v), rest = Math.abs(to - p);
       if (ride.v * ride.dir > 0 && rest <= v * .26) {
         if (!scroll.touch && performance.now() - scroll.at < 150 && scroll.dir === ride.dir) { R.p = p; const was = ride.v; rideOff(p, was, ride.dir * Math.max(rest, .016)); R.p = R.target = p; R.v = was; return; }
@@ -3186,7 +3187,7 @@ async function start() {
   function finish() {
     if (R.fly || R.explore || busy || still || ride.dir) return;
     const g = scroll.goal, p = R.p;
-    if (gate >= END && scroll.dir > 0 && g > GO + .004 && p > GO && p < PASS.why - .045) return rideOn(1);
+    if (scroll.dir > 0 && g > GO + .004 && p > GO && p < PASS.why - .045) return rideOn(1);
     if (scroll.dir < 0 && g < BACK && g > .9 && p < PASS.why + .006 && p > SHUT + .004) return rideOn(-1);
     if (S.menu || input.held || performance.now() - scroll.at < 240) return;
     if (g >= BACK && g < PASS.why - 1e-4) { scroll.goal = R.target = scroll.syncedTarget = PASS.why; scroll.rate = 8; }
@@ -3290,7 +3291,7 @@ async function start() {
   }
   let warm = 0, litP = -1, flew = null; f.q = f.from = 0; f.air = -1; const soft = k => k * k * k * (k * (k * 6 - 15) + 10);
   /* ---------- 為何選擇的海（index3/sea.js）和路（index3/way.js）：開場後閒著才載 ---------- */
-  let sea3 = null, way3 = null, planner = null, gate = .945, lay3 = null; const goes = { open: 0, way: 0, news: 0, dt: 0, time: 0 }, hit = new THREE.Vector3(), mid = { x: 0, y: 0 };
+  let sea3 = null, way3 = null, planner = null, gate = HOLD, lay3 = null; const goes = { open: 0, way: 0, news: 0, dt: 0, time: 0 }, hit = new THREE.Vector3(), mid = { x: 0, y: 0 };
   function rests() { if (!planner) return; lay3 = planner(W, H); const a = lay3.rests, five = a.length > 4, at = i => +pOf(a[i]).toFixed(4), ids = five ? ["why", "research", "technology", "discipline", "partnership"] : [["why", "research"], "technology", "discipline", "partnership"]; ids.forEach((n, i) => { for (const id of [n].flat()) BY[id].p = at(i); });
     const L = ["why", "research", "technology", "discipline", "partnership"].map(id => BY[id]), ps = [...new Set(L.map(s => s.p))]; for (const s of L) { const i = ps.indexOf(s.p); s.from = i ? (ps[i - 1] + s.p) / 2 : 1.12; s.to = i < ps.length - 1 ? (ps[i + 1] + s.p) / 2 - 1e-4 : 1.87; } }
   // 開口展成正圓後，舊海岸只會在浪緣及其外側被取樣。預先填滿內圈深度，
@@ -3379,7 +3380,7 @@ async function start() {
   /* 放開手指：走到滑的方向的下一站；只動了一點點、或又往回拉，就回到原來那一站 */
   function letGo() { const g = finger; g.done = true; if (!g.L || g.free || ride.dir || R.fly || busy) return; const dir = Math.sign(g.go), far = Math.abs(g.go) >= 24 && g.tail * dir > -2;
     if (slip.on && (!far || dir === slip.dir && slip.t < .62)) return; const i = slip.on ? slip.i : g.i, L = g.L, j = far ? i + dir : i; if (j < 0 || j >= L.length) return;
-    if (!still && far && L[i] === SHUT && dir > 0) { slip.on = false; scroll.dir = 1; scroll.rate = 8; scroll.goal = scroll.syncedTarget = R.target = GO + .012; return; }
+    if (!still && far && L[i] === SHUT && dir > 0) { slip.on = false; scroll.dir = 1; return rideOn(1); }   /* 放手就直接往下沉（2026-12-31）：以前先慢慢滑到 GO 才放行，手指連續快滑，每次都被下一次碰到的那一下拉回四滴，永遠下不去 */
     if (!still && far && L[i] === BY.why.p && dir < 0) { slip.on = false; scroll.dir = -1; return rideOn(-1); }
     slide(L[j], j, dir); }
   function byHand(o) {
@@ -3462,10 +3463,10 @@ async function start() {
     /* 先只下載、解圖；水面打開完、離開水下，就一小塊一小塊上傳，不等手停：一打開就一直捲的人，大水滴落下前也備好了，不必在門口等（2026-12-29） */
     const myTurn = async () => { while (!hurry && ($("loader") || S.moving && S.rise < 1)) await nap(60); await frame(); };
     try {
-      const mkSea = await get("./index3/sea.js?v=mid-1", "createSea3"); await wayCode;
-      const s = mkSea && planner ? await mkSea({ renderer, tier, phone, still, plan: planner, myTurn }) : null;
+      const mkSea = await get("./index3/sea.js?v=rush-1", "createSea3"); await wayCode;
+      const s = mkSea && planner ? await mkSea({ renderer, tier, phone, still, plan: planner, myTurn, rush: () => gate < END && R.p > .5 }) : null;
       if (s) { s.size(W, H, S.dpr); s.update(0, { way: 0, news: 0, time }); await s.warm?.(); await frame(); RIP.tRim.value = s.U.foamT.value; await frame(); sea3 = window.V5.sea = s; await frame(); }
-      if (s && way3) { await way3.join(s); await Promise.race([wayDry, nap(6000)]); } else if (way3) { way3.root.remove(); way3 = null; }   /* 字和照片先看不見地畫過一次才放行，打開的時候才不會頓 */
+      if (s && way3) { await way3.join(s); await Promise.race([wayDry, nap(2500)]); } else if (way3) { way3.root.remove(); way3 = null; }   /* 字和照片先看不見地畫過一次才放行，打開的時候才不會頓 */
     } catch (e) { S.errors.push("海：" + e); console.error("海：", e); }
     gate = END; if (!R.explore) R.target = scroll.syncedTarget = scroll.goal; app.S.sea = !!sea3;
   })();
@@ -3477,7 +3478,7 @@ async function start() {
     if (!S.ready) return breathe();
     while (!hurry && $("loader")) await nap(60);   /* 開場的水面正在打開：什麼都不做，讓它順順開完 */
     if (hurry) return;
-    do await nap(goes.open >= 1 ? 34 : 90); while (S.moving && !hurry && !(gate < END && R.p > gate - .05) && !(goes.open >= 1 && R.p < 1.90) && R.p < 1.97);   /* 一直捲不停也要備得好：停在球落下前等海的時候、和海面的路上（很輕），一小塊一小塊做 */
+    do await nap(goes.open >= 1 ? 34 : 90); while (S.moving && !hurry && !(gate < END && R.p > .86) && !(goes.open >= 1 && R.p < 1.90) && R.p < 1.97);   /* 一直捲不停也要備得好：停在球落下前等海的時候、和海面的路上（很輕），一小塊一小塊做 */
     await frame();
   };
   const feed = x => strips(renderer, x, calm).catch(() => { x.dispose(); x.needsUpdate = true; renderer.initTexture(x); });   /* 切條送不成，就整張一次送 */

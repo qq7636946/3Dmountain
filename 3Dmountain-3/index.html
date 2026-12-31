@@ -296,6 +296,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1d3446; ove
 #way .w-intro .w-words {padding-top:var(--w-top, 0px);}
 #way[data-kind="wide"] .w-intro .w-words {padding-left:22px;}
 #end .en-earth {height:131vh; height:131lvh;}
+/* 地球這組字（標題、說明、按鈕）整組在畫面的上下正中間，和右邊刻度同一條中線（2026-12-31）。平板、手機照舊：字要讓開台灣 */
+@media (min-width:761px) and (min-height:521px) and (min-aspect-ratio:155/100) {
+  #end .en-words {top:50vh; translate:0 -50%;}
+  @supports (top:round(1px, 1px)) {#end .en-words {top:round(50vh, 1px); translate:0 round(-50%, 1px);}}   /* 取整數，字才銳利 */
+}
 /* 預演的時候：在載入畫面底下、原本的位置、真正的濃度 */
 #ui .is-warm {opacity:1 !important;} #shade.is-warm {z-index:10;opacity:1;} #end.is-early {visibility:visible;} #end.is-early .en-pin {opacity:1;}
 @media (min-height:481px) {
@@ -384,17 +389,19 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1d3446; ove
   background: radial-gradient(90% 90% at 35% 20%, rgb(255 255 255 / .14), rgb(255 255 255 / .03));
 }
 
-/* 左下 44px 水晶圓形環境音球 + 播放時外圈水波微光環 */
+/* 右邊刻度下面的聲音圓鈕（2026-12-31 從左下搬過來）：大小、底色、細邊都和上面的章節圓一樣 */
 #ui .cm-sound {
-  position: absolute;
-  left: var(--edge);
+  position: relative;
+  left: auto;
   top: auto;
-  bottom: var(--edge);
-  width: 44px;
-  height: 44px;
+  width: var(--dial, 48px);
+  height: var(--dial, 48px);
+  margin: 0;
+  flex: none;
   border-radius: 50%;
-  background: var(--ios-orb-fill);
-  box-shadow: var(--ios-orb-shadow);
+  pointer-events: auto;
+  background: var(--ios-fill);
+  box-shadow: inset 0 1px .5px rgb(255 255 255 / .28);
   -webkit-backdrop-filter: var(--ios-fx-orb);
   backdrop-filter: var(--ios-fx-orb);
   color: #fff;
@@ -404,20 +411,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1d3446; ove
     background .35s var(--soft),
     box-shadow .35s var(--soft),
     transform .38s var(--ios-spring);
-}
-#ui .cm-sound::before {
-  content: "";
-  position: absolute;
-  inset: -5px;
-  border-radius: 50%;
-  border: 1px solid rgb(180 234 255 / 0);
-  transform: scale(.86);
-  pointer-events: none;
-  transition: border-color .45s var(--soft), transform .5s var(--ios-spring);
-}
-#ui .cm-sound[aria-pressed="true"]::before {
-  border-color: rgb(180 234 255 / .28);
-  transform: scale(1);
 }
 #ui .cm-sound .cm-beat i { background: rgb(255 255 255 / .9); }
 #ui .cm-sound[aria-pressed="true"] .cm-beat i { background: #aeeaff; }
@@ -614,9 +607,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1d3446; ove
 }
 
 /* ---------- 2. 左側的章節錨點 2026-12-31 拿掉：章節看上面的膠囊和右邊的刻度，兩個都能點 ---------- */
-/* ---------- 3. 右側：54px 腕錶 12 刻度水晶圓環 + 開放式微刻度 1px 細線滑軌與 22px 透明玻璃圓珠 + FLOW % ---------- */
+/* ---------- 3. 右側：48px 腕錶 12 刻度水晶圓環 + 開放式微刻度 1px 細線滑軌與 22px 透明玻璃圓珠 + 聲音圓鈕 ---------- */
 #ui .v5-tele {
   --track-h: clamp(188px, 23vh, 222px);
+  --dial: 48px;   /* 上面的章節圓、下面的聲音圓鈕，同一個大小 */
   position: absolute;
   z-index: 30;
   right: var(--edge);
@@ -630,11 +624,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1d3446; ove
   font-family: var(--ios-sans);
 }
 
-/* 上段：54×54 水晶全透圓形細錶環 (內嵌 12 格精密鐘錶點狀內環 + 1.3px 圓弧進度線) */
+/* 上段：48×48 水晶全透圓形細錶環 (內嵌 12 格精密鐘錶點狀內環 + 1.3px 圓弧進度線) */
 #ui .v5-tele-dial {
   position: relative;
-  width: 54px;
-  height: 54px;
+  width: var(--dial);
+  height: var(--dial);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -684,8 +678,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1d3446; ove
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
-  transform: translateY(.5px);
 }
 #ui .v5-tele-cur {
   font-family: var(--ios-sans);
@@ -700,22 +692,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1d3446; ove
 #ui .v5-tele.is-swap :is(.v5-tele-cur, .v5-tele-en) {
   animation: v5-ios-swap .42s var(--ios-spring);
 }
-#ui .v5-tele-tot {
-  font-family: var(--ios-sans);
-  font-weight: 400;
-  font-size: 8.5px;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: .05em;
-  color: rgb(228 245 255 / .68);
-}
-
 /* 中段：開放式直書英文 + 帶微米副刻度的 1px 垂直細線軌 + 22px 水晶圓形透鏡游標 */
 #ui .v5-tele-body {
   display: flex;
   align-items: stretch;
   gap: 14px;
-  padding-right: 12px;
+  padding-right: calc(var(--dial) / 2 - 11px);   /* 線和上下兩顆圓同一條中線 */
 }
 #ui .v5-tele-en {
   height: var(--track-h);
@@ -837,58 +819,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1d3446; ove
   box-shadow: 0 0 7px rgb(190 238 255 / .85);
 }
 
-/* 下段：精密 1px 細頂線 + 光點端頭 + FLOW 25% */
-#ui .v5-tele-flow {
-  position: relative;
-  padding-top: 10px;
-  padding-right: 2px;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  white-space: nowrap;
-  text-shadow: 0 1px 10px rgb(6 22 40 / .54);
-}
-#ui .v5-tele-flow::before {
-  content: "";
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 34px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .38));
-}
-#ui .v5-tele-flow > i {
-  width: 4.5px;
-  height: 4.5px;
-  border-radius: 50%;
-  background: #b6ecff;
-  box-shadow: 0 0 7px rgb(182 236 255 / .75);
-  flex: none;
-}
-#ui .v5-tele-flow .k {
-  font-family: var(--ios-sans);
-  font-weight: 500;
-  font-size: 10px;
-  line-height: 1;
-  letter-spacing: .16em;
-  color: rgb(236 247 255 / .74);
-}
-#ui .v5-tele-flow .v {
-  font-family: var(--ios-sans);
-  font-weight: 600;
-  font-size: 11.5px;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: .03em;
-  color: #ffffff;
-}
-#ui .v5-tele-flow .v > small {
-  font-size: 10px;
-  font-weight: 400;
-  margin-left: 1px;
-  color: rgb(225 244 255 / .78);
-}
-
 /* 頁尾 Let's Talk 時優雅淡出周邊導覽 */
 #ui.is-foot :is(.v5-top-nav, .v5-tele, .cm-sound, .cm-pill) {
   opacity: 0;
@@ -903,8 +833,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1d3446; ove
   #ui .v5-top-nav { height: 56px; padding: 7px; grid-template-columns: 42px minmax(392px, auto) 42px; }
   #ui .v5-top-btn { width: 42px; height: 42px; }
   #ui .v5-top-zh { font-size: 16px; }
-  #ui .v5-tele { --track-h: 256px; gap: 22px; }
-  #ui .v5-tele-dial { width: 62px; height: 62px; }
+  #ui .v5-tele { --track-h: 256px; --dial: 55px; gap: 22px; }
   #ui .v5-tele-cur { font-size: 18.5px; }
 }
 @media (max-width: 1240px) {
@@ -2508,8 +2437,7 @@ ${ROW.map(([zh],i)=>`<button type="button" class="sea-hit" aria-label="探索${z
 <a class="sea-go v4-pill v4-glass is-go" data-lit href="play-invest.html" inert>查看投資項目${ARROW.go}</a>`;
 const LAST = SECTIONS.length - 1;
 const SEC_EN = s => s.go === "news" ? "LATEST NEWS" : s.en;
-const TOT_NO = String(SECTIONS.length).padStart(2, "0");
-const IOS_DIAL_SVG = `<svg class="v5-tele-ring" viewBox="0 0 54 54" aria-hidden="true"><defs><linearGradient id="v5IosArc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a8e8ff"/><stop offset="100%" stop-color="#ffffff"/></linearGradient></defs><circle class="bg" cx="27" cy="27" r="26" pathLength="100" vector-effect="non-scaling-stroke"/><circle class="ticks" cx="27" cy="27" r="22.5" pathLength="100" vector-effect="non-scaling-stroke"/><circle class="fg" cx="27" cy="27" r="26" pathLength="100" vector-effect="non-scaling-stroke"/></svg>`;
+const IOS_DIAL_SVG = `<svg class="v5-tele-ring" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="v5IosArc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a8e8ff"/><stop offset="100%" stop-color="#ffffff"/></linearGradient></defs><circle class="bg" cx="24" cy="24" r="23" pathLength="100" vector-effect="non-scaling-stroke"/><circle class="ticks" cx="24" cy="24" r="19.5" pathLength="100" vector-effect="non-scaling-stroke"/><circle class="fg" cx="24" cy="24" r="23" pathLength="100" vector-effect="non-scaling-stroke"/></svg>`;
 
 const HTML = `
 <div class="cm-lid" aria-hidden="true"></div>
@@ -2535,7 +2463,6 @@ const HTML = `
     ${IOS_DIAL_SVG}
     <div class="v5-tele-head">
       <b class="v5-tele-cur">${SECTIONS[0].no}</b>
-      <span class="v5-tele-tot">/ ${TOT_NO}</span>
     </div>
   </div>
   <div class="v5-tele-body">
@@ -2545,9 +2472,8 @@ const HTML = `
       <div class="v5-tele-line" aria-hidden="true"><i class="v5-tele-prog"></i><span class="v5-tele-reticle ios-orb"><b></b></span></div>
     </div>
   </div>
-  <p class="v5-tele-flow" aria-hidden="true"><i></i><span class="k" lang="en">FLOW</span><span class="v"><b class="v5-flow-num">0</b><small>%</small></span></p>
+  <button type="button" class="cm-sound v4-ico v4-glass" data-lit aria-pressed="false" aria-label="環境水聲">${BEAT}</button>
 </aside>
-<button type="button" class="cm-sound v4-ico v4-glass cm-ctl" data-lit aria-pressed="false" aria-label="環境水聲">${BEAT}</button>
 <div class="cm-titles">${TITLES.map(t => `<hgroup class="cm-title" data-id="${t.id}"><h2 class="v4-title" lang="en"><em>${t.en[0]}</em> ${t.en[1]}</h2>${t.zh ? `<p class="v4-lead">${cut(t.zh)}</p>` : ""}</hgroup>`).join("")}</div>
 <p class="cm-hint" role="status"><span><span class="w">向下滾動</span><span class="t">向上滑動</span></span><span class="down" aria-hidden="true">${svg("down")}</span></p>
 ${ROW_HTML}
@@ -2561,7 +2487,7 @@ function createUI(app) {
   ui.classList.add("is-wait"); ui.insertAdjacentHTML("beforeend", HTML); ui.before(shade);
   const spell = () => { if (doc.fonts?.check?.('400 16px "Noto Sans TC"', "恒")) for (const n of [loader, ...ui.children, ...(doc.getElementById("story")?.children || [])]) if (n.classList.contains("cm-pill") || n.textContent.trim()) n.classList.add("is-tc"); }; app.spell = spell; spell();   /* 字型已經到了：一開始就用對的字，不用排兩次（2026-12-30）*/
   const $ = s => ui.querySelector(s), $$ = s => [...ui.querySelectorAll(s)], on = (n, c, v) => { if (!n) return; const k = "$" + c.replace(/-/g, ""); if (n[k] !== v) { n[k] = v; n.classList.toggle(c, v); } };
-  const V = { w: innerWidth, h: innerHeight, small: false, flat: false, rail: 320, teleH: 206, opened: false, words: false, menu: false, station: null, tone: "", sec: -1, k: -1, landed: 0, flowPct: -1 };
+  const V = { w: innerWidth, h: innerHeight, small: false, flat: false, rail: 320, teleH: 206, opened: false, words: false, menu: false, station: null, tone: "", sec: -1, k: -1, landed: 0 };
 
   /* 自己會停的小馬達：載入數字、HUD 阻尼進度、滑鼠圓圈、選單的光 */
   const jobs = new Set; let raf = 0, was = 0;
@@ -2604,7 +2530,7 @@ function createUI(app) {
   /* ---------- 元素快取與尺寸量測（每幀零版面讀取） ---------- */
   const brand = $(".cm-brand"), sound = $(".cm-sound"), pill = $(".cm-pill"), now = $(".cm-now"), turns = $$("[data-turn]"), lid = $(".cm-lid"), top = $(".cm-links"), hint = $(".cm-hint"), row = $(".sea-row"), dim = $(".sea-dim"), more = $(".sea-go"), names = $$(".sea-row button"), bars = $$(".sea-row b");
   const topNav = $(".v5-top-nav"), topNo = $(".v5-top-no"), topZh = $(".v5-top-zh"), topEn = $(".v5-top-en"), topBarFill = $(".v5-top-bar > i");
-  const tele = $(".v5-tele"), teleRingFg = $(".v5-tele-ring .fg"), teleCur = $(".v5-tele-cur"), teleEn = $(".v5-tele-en"), teleTicks = $$(".v5-tele-tick"), teleLine = $(".v5-tele-line"), teleProg = $(".v5-tele-prog"), teleReticle = $(".v5-tele-reticle"), flowNum = $(".v5-flow-num");
+  const tele = $(".v5-tele"), teleRingFg = $(".v5-tele-ring .fg"), teleCur = $(".v5-tele-cur"), teleEn = $(".v5-tele-en"), teleTicks = $$(".v5-tele-tick"), teleLine = $(".v5-tele-line"), teleProg = $(".v5-tele-prog"), teleReticle = $(".v5-tele-reticle");
   const titles = {};
   for (const t of $$(".cm-title")) titles[t.dataset.id] = { el: t };
 
@@ -2618,11 +2544,6 @@ function createUI(app) {
     const arc = Math.round(200 - Math.max(8, prog * 200)) / 2; if (teleRingFg && arc !== V.arc) { V.arc = arc; teleRingFg.style.strokeDashoffset = arc; }
     if (teleReticle) teleReticle.style.transform = `translate3d(0,${(prog * V.teleH).toFixed(2)}px,0)`;
     if (now && V.small !== false) { const q = Math.round(topRatio * 100); if (q !== V.pillP) { V.pillP = q; now.style.setProperty("--p", `${q}%`); } }   /* 手機下面那顆膠囊用的，電腦不寫 */
-    const pctVal = Math.round(prog * 100);
-    if (pctVal !== V.flowPct) {
-      V.flowPct = pctVal;
-      if (flowNum) { if (flowNum.firstChild) flowNum.firstChild.data = pctVal; else flowNum.textContent = pctVal; }   /* 只換字，不拆掉重建 */
-    }
   }
 
   function measure() {
@@ -3250,7 +3171,8 @@ async function start() {
     await calm();
   };
   R.set(0); R.step(0, 1, W / H); const scenery = Promise.all(LIST.map((_, i) => one(i)));   /* 每一樣同時準備，不排隊（2026-12-30）；放進畫面的順序照 slot */ scenery.catch(() => { });   /* 地景不等水下（2026-12-29）：下載和解壓縮在背景，兩邊同時做，開場早一點 */
-  const ending = (async () => { const mkEnd = await endCode; if (mkEnd) try { end = mkEnd({ renderer, tier, phone, still, app, hurry: () => { hurry = true; }, newsBox: newsOpening }); tuneEarth(end.earth); end.resize(W, H);
+  const ending = (async () => { const mkEnd = await endCode; if (mkEnd) try { end = mkEnd({ renderer, tier, phone, still, app, hurry: () => { hurry = true; }, newsBox: newsOpening }); tuneEarth(end.earth); end.resize(W, H); { const was = end.stop; end.stop = id => id === "principles" || id === "contact" || W / H < 1.55 ? was(id) : end.hold * .7; }   /* 字在正中間，台灣剛進來時在標題後面：從選單、刻度跳過來，停在台北已經轉出標題右邊的角度（2026-12-31） */
+   
     const newsBox=document.querySelector("#story .news-box");
     if(newsBox && window.ResizeObserver) new ResizeObserver(()=>end?.fit()).observe(newsBox);
     await end.load(calm, feed); } catch (e) { S.errors.push("end：" + e); console.error("結尾：", e); end = null; } })();   /* 跟地景同時準備，不排在後面（2026-12-30）*/

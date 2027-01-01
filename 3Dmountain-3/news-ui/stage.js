@@ -211,6 +211,7 @@ function begin() { T.from = goal; T.began = 1; T.w = 0; T.enter = reduced ? 1 : 
 T.fresh = 2; requestAnimationFrame(loop);
 window.__TURN_PAGE__ = { enter() { } }; addEventListener('pageshow', e => { if (e.persisted) { T.fresh = 3; still = false; wake(); } });
 if (window.__TURN__?.tune) window.__TURN__.tune.still = 900;   /* 換頁的水面慢慢化開，露出這片海 */
+if (window.__TURN_IN__) { window.__TURN_PUSH__?.(renderer.domElement); await window.__TURN__?.calm?.(); }   /* 換頁過來（2027-01-01）：海和第一張圖同一個大小接著推近；連續幾格都順了，卡片才進場、圖才化開 */
 F.reveal(begin); requestAnimationFrame(() => requestAnimationFrame(() => window.__TURN__?.ready?.()));
 /* 離開時馬上把顯示卡的記憶體還回去（首頁要用）*/
 addEventListener('pagehide', e => { if (!e.persisted) { try { world.dispose(); glass.dispose(); } catch { } renderer.dispose(); renderer.forceContextLoss(); } });

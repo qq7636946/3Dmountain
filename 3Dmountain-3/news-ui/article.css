@@ -5,6 +5,7 @@
 html { background: #0f2b44; scroll-behavior: auto; }
 .water { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 0; background: #0f2b44 url("../images/news/deep.webp") center / cover; }
 #stage { opacity: 0; transition: opacity 1.8s var(--soft); cursor: auto; touch-action: auto; pointer-events: none; } #stage.is-on { opacity: 1; }
+.is-turned .water { background-image: url("../images/news/article-sea-wide.webp"); } @media (max-aspect-ratio: 9/10) { .is-turned .water { background-image: url("../images/news/article-sea-tall.webp"); } }   /* 換頁過來：底下就是同一張圖，化開時不會變暗（2027-01-01） */
 .water.is-pic::after { content: ""; position: absolute; inset: 0; background: url("../images/news/article-sea-wide.webp") center / cover; animation: sea-in 1.8s var(--soft) both; } @keyframes sea-in { from { opacity: 0; } }
 .veil { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 2; pointer-events: none; background: rgb(9 33 54); opacity: 0; will-change: opacity; }
 .shade { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 1; pointer-events: none; background: radial-gradient(56vw 74vh at 20% 54%, rgb(7 32 56 / .62), rgb(7 32 56 / .4) 48%, transparent 78%); }
@@ -82,7 +83,7 @@ html { background: #0f2b44; scroll-behavior: auto; }
   :root { --side: clamp(20px, 5vw, 64px); } .post-body { width: min(100% - 2 * var(--side), 760px); } .more { width: min(100% - 2 * var(--side), 1080px); } .shade { background: linear-gradient(rgb(9 33 54 / .1) 30%, rgb(9 33 54 / .8) 74%); } .post-body { padding-top: clamp(30px, 5vh, 60px); }
 }
 @media (max-width: 760px) {
-  .slab { --t: 7px; border-radius: 24px; } .slab-in { border-radius: 17px; } .post-body { line-height: 1.95; } .post-body figure, .post-body > img { width: calc(100vw - 2 * var(--side)); } .post-body img { border-radius: 16px; } .post-body figure { margin-top: 2.2em; margin-bottom: 2.2em; }
+  .slab { --t: 7px; border-radius: 24px; aspect-ratio: 16 / 9; } .slab-in { border-radius: 17px; } .post-body { line-height: 1.95; } .post-body figure, .post-body > img { width: calc(100vw - 2 * var(--side)); } .post-body img { border-radius: 16px; } .post-body figure { margin-top: 2.2em; margin-bottom: 2.2em; }
   .pair { grid-template-columns: 1fr; gap: 12px; } .near, .near.is-next { grid-template-columns: 112px minmax(0, 1fr); gap: 16px; padding: 10px; border-radius: 22px; text-align: left; } .near.is-next .near-pic { order: 0; } .near.is-next small { justify-content: flex-start; } .near img { height: 84px; } .near-pic { border-radius: 13px; }
 }
 @media (max-height: 480px) and (min-width: 481px) { .post-head { grid-template-columns: 1fr 44vw; align-items: center; } .post-pic { order: 0; } }

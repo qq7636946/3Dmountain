@@ -1,0 +1,33 @@
+/* 最新消息 · 手機版（2026-12-31）：16:9 的卡片一般左右滑、下面直接接條列。寬 760 以下或高 480 以下才套用（html.is-flat，寫在 news.html 的 <head>）。
+   卡片就是頁面上的 <ul id="focus">，玻璃邊和文章內頁那張照片同一種。字級全部來自 type/type.css */
+.is-flat #loader { display: none; } .is-flat { --pad: 20px; --gap: 12px; background: #1d4260; }
+.is-flat body::before { content: ""; position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 0; background: #1d4260 url("../images/news/article-sea-tall.webp") center / cover; }
+@media (min-aspect-ratio: 9/10) { .is-flat body::before { background-image: url("../images/news/article-sea-wide.webp"); } }
+.is-flat #stage { opacity: 0; pointer-events: none; transition: opacity 1.8s var(--soft); } .is-flat #stage.is-on { opacity: 1; }
+.is-flat #words { z-index: 5; background: rgb(9 33 54); opacity: 0; will-change: opacity; }   /* 往下捲時背景沉下去 */
+
+.is-flat .hero { height: auto; padding: calc(var(--line) + 20px) 0 0; user-select: auto; -webkit-user-select: auto; } .is-flat .head { position: static; transform: none; }
+
+/* 輪播 */
+.is-flat #focus { --card: calc(100vw - 2 * var(--pad)); position: relative; display: flex; gap: var(--gap); margin-top: 20px; padding: 0 calc((100vw - var(--card)) / 2) 26px; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; pointer-events: auto; opacity: 0; transition: opacity .9s ease .12s; } .is-flat #focus::-webkit-scrollbar { display: none; } .is-flat .is-in #focus { opacity: 1; }
+.is-flat #focus > li { flex: 0 0 var(--card); scroll-snap-align: center; scroll-snap-stop: always; } .is-flat #focus > li:nth-child(n + 6):not([data-on]) { display: none; }
+.is-flat #focus a { --t: 7px; position: relative; display: grid; grid-template-columns: auto auto; place-content: center; align-items: center; column-gap: .8em; aspect-ratio: 16 / 9; padding: 14px calc(var(--t) + 16px); border-radius: 24px; color: #fff; text-align: center; background: linear-gradient(152deg, rgb(226 246 255 / .62), rgb(150 200 226 / .3) 18%, rgb(120 176 206 / .2) 52%, rgb(168 214 236 / .34) 82%, rgb(230 248 255 / .55)); box-shadow: 0 22px 26px -20px rgb(1 12 28 / .7); -webkit-tap-highlight-color: transparent; }
+.is-flat #focus a::before { content: ""; position: absolute; z-index: 3; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; background: linear-gradient(152deg, #fff, rgb(255 255 255 / .5) 20%, rgb(255 255 255 / .2) 55%, rgb(255 255 255 / .8)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.is-flat #focus a::after { content: ""; position: absolute; z-index: 1; inset: var(--t); border-radius: 17px; pointer-events: none; background: radial-gradient(78% 74% at 50% 52%, rgb(4 24 44 / .5), rgb(4 24 44 / .2) 62%, rgb(4 24 44 / .06)); box-shadow: inset 0 0 0 1px rgb(236 250 255 / .5), inset 0 1.5px 0 rgb(255 255 255 / .55); }
+.is-flat #focus img { position: absolute; inset: var(--t); width: calc(100% - 2 * var(--t)); height: calc(100% - 2 * var(--t)); object-fit: cover; border-radius: 17px; background: #17324a; }
+.is-flat #focus :is(time, .c, .t) { position: relative; z-index: 2; } .is-flat #focus :is(time, .c) { font-size: var(--fs-note); line-height: var(--lh-note); letter-spacing: var(--ls-note); text-shadow: 0 1px 9px rgb(0 10 24 / .85); } .is-flat #focus time { justify-self: end; font-family: var(--mono); color: #c9f0fb; } .is-flat #focus .c { justify-self: start; font-weight: 500; }
+.is-flat #focus .t { grid-column: 1 / -1; justify-self: center; margin-top: .3em; font-size: var(--fs-head); font-weight: 400; line-height: var(--lh-head); letter-spacing: var(--ls-head); text-wrap: balance; display: -webkit-box; padding: 0 12px 2px; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 1px 14px rgb(0 8 20 / .62), 0 0 22px rgb(190 232 248 / .3); }
+.is-flat #focus .s { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* 圓點：和刻度同一種實心亮點 */
+.is-flat .dots { display: flex; justify-content: center; margin-top: -10px; pointer-events: auto; } .is-flat .dots button { width: 26px; height: 30px; display: grid; place-items: center; } .is-flat .dots i { width: 5px; height: 5px; border-radius: 50%; background: #fff; opacity: .42; transition: opacity .35s var(--soft), transform .45s var(--ios-spring), box-shadow .35s var(--soft); } .is-flat .dots [aria-current] i { opacity: 1; transform: scale(1.5); box-shadow: 0 0 8px rgb(190 238 255 / .95); }
+.is-flat .acts { position: static; transform: none; justify-content: center; margin-top: 8px; } .is-flat #toAll { display: none; }
+
+/* 條列：緊接在輪播下面 */
+.is-flat .row > a { grid-template-columns: 132px auto 1fr; } .is-flat .row img { height: auto; aspect-ratio: 16 / 9; }
+.is-flat .all { min-height: 0; margin-top: 30px; padding-top: 42px; background: linear-gradient(transparent, rgb(9 33 54 / .5) 130px); } .is-flat .no-focus .all { margin-top: 0; }
+
+@media (min-width: 481px) and (max-height: 480px) {   /* 橫拿的手機：卡片放得進一個畫面 */
+  .is-flat { --card-h: max(190px, calc(100svh - 176px)); } .is-flat #focus { --card: calc(var(--card-h) * 16 / 9); margin-top: 0; } .is-flat .hero { padding-top: calc(var(--line) + 4px); } .is-flat .head { position: absolute; left: 50%; transform: translateX(-50%); top: 16px; } .is-flat .dots { display: none; } .is-flat .acts { margin-top: -10px; }
+}
+@media (min-width: 481px) and (max-width: 760px) and (min-height: 481px) { .is-flat { --pad: 40px; } }

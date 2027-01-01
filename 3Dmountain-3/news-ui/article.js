@@ -94,7 +94,7 @@ if (fine) {
 /* ---------- 進場 ---------- */
 const photo = q('.slab img', doc), ready = Promise.race([Promise.all([doc.fonts.ready, photo ? photo.decode().catch(() => { }) : 0]), nap(900)]);
 const start = async () => { await ready; await frame(); measure(); flag(ui, 'is-read', y > H * .3); body.classList.add('is-in'); ui.classList.remove('is-wait'); }; start();
-if (TURN) { if (TURN.tune) TURN.tune.still = 520; ready.then(frame).then(() => TURN.ready()); }
+if (TURN) { if (TURN.tune) TURN.tune.still = 900; ready.then(frame).then(() => TURN.ready()); }
 window.__TURN_PAGE__ = { enter() { } }; addEventListener('pageshow', e => { if (e.persisted) { y = scrollY; paint(); A.wake?.(); } });
 
 /* ---------- 背景那片海 ---------- */

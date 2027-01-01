@@ -4,8 +4,8 @@
 window.FI_NEWS = (() => {
 const doc = document, html = doc.documentElement, body = doc.body, $ = id => doc.getElementById(id), ui = $('ui'), q = (s, r = ui) => r.querySelector(s), qa = (s, r = ui) => [...r.querySelectorAll(s)];
 const mod = (a, n) => ((a % n) + n) % n, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mq = s => matchMedia(s).matches, two = n => String(n).padStart(2, '0');
-const reduced = mq('(prefers-reduced-motion: reduce)'), fine = mq('(hover: hover) and (pointer: fine)'), nap = ms => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(r));
-const F = { $, mod, clamp, reduced, fine, drive: null, state: { menu: false, list: false, opened: false } };
+const mm = matchMedia('(max-width: 760px), (max-height: 480px)'), reduced = mq('(prefers-reduced-motion: reduce)'), fine = mq('(hover: hover) and (pointer: fine)'), nap = ms => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(r));
+const F = { $, mod, clamp, reduced, fine, flat: html.classList.contains('is-flat') /* 手機：一般輪播，見 flat.js */, drive: null, state: { menu: false, list: false, opened: false } };
 
 /* ---------- 讀消息 ---------- */
 const EN = { company: 'COMPANY NEWS', insight: 'INSIGHTS', event: 'EVENTS', press: 'PRESS' };   /* 分類的英文；後台可以在 #cats 的連結加 data-en 蓋過 */
@@ -53,7 +53,7 @@ let filled = null; const fill = n => { if (filled === n) return; filled = n;
   $('sMeta').textContent = [n.date, n.c].filter(Boolean).join('　'); $('sTitle').textContent = n.title; $('sLead').textContent = n.lead;
   const box = $('sBody'); box.replaceChildren(...(n.body ? n.body.cloneNode(true).childNodes : [])); box.classList.toggle('is-plain', !box.firstElementChild); };   /* 後台怎麼寫就怎麼放：段落、圖片、連結 */
 function openSheet(n, thumb) {
-  const k = NEWS.indexOf(n), slab = k >= 0 && !!F.drive && !F.state.list && !thumb;
+  const k = NEWS.indexOf(n), slab = k >= 0 && !!F.drive && !F.flat && !F.state.list && !thumb;
   fill(n);
   clearTimeout(closing); lastFocus = doc.activeElement;
   text.scrollTop = 0; sheet.classList.toggle('is-slab', slab); html.classList.toggle('is-over-list', !slab); html.classList.add('is-reading'); ui.classList.add('is-read');
@@ -155,10 +155,11 @@ addEventListener('keydown', e => {
 
 /* 開場那張畫布（和首頁同一支 water-edge.js）：先開好，3D 的畫布在它後面 */
 F.edge = null;
-F.edgeReady = reduced ? Promise.resolve(null) : import('../index-v4/end/water-edge.js').then(async m => { F.edge = m.createWaterEdge({ host: body, exitPicture: 'images/news/sea.webp', zIndex: 15 }); await F.edge.ready; return F.edge; }).catch(e => { console.warn('水面開口：', e?.message || e); return null; });
+const edgeLoad = () => import('../index-v4/end/water-edge.js').then(async m => { F.edge = m.createWaterEdge({ host: body, exitPicture: 'images/news/sea.webp', zIndex: 15 }); await F.edge.ready; return F.edge; }).catch(e => { console.warn('水面開口：', e?.message || e); return null; });
+F.edgeReady = reduced ? Promise.resolve(null) : F.flat ? nap(0).then(() => wanted).then(edgeLoad) : edgeLoad();   /* 手機沒有開場，選單要用到才拿 */
 const begun = new Promise(r => { F.begin = r; });
 /* 開場後趁空檔，把每一則文章的字先排一次：第一次打開才不會頓 */
-begun.then(async () => { for (const n of [...NEWS.slice(1), ...NEWS.slice(0, 1)]) { await calm(); await nap(260); if (isOpen() || F.gaveUp) return; fill(n); void text.scrollHeight; } });
+begun.then(async () => { for (const n of [...NEWS.slice(1), ...NEWS.slice(0, 1)]) { await calm(); await nap(260); if (isOpen() || F.gaveUp || F.flat) return; fill(n); void text.scrollHeight; } });
 const calm = async () => { do await nap(F.state.menu ? 30 : 120); while (doc.hidden || F.drive?.moving?.()); };
 /* 選單的岩石（和首頁同一份圖，0.26 MB）：要用到才拿。滑鼠往右上角走、手指碰到選單鈕、鍵盤走到，就開始 */
 const wanted = new Promise(r => { const near = e => { if (e.pointerType === 'mouse' && e.clientX > innerWidth * .66 && e.clientY < innerHeight * .34) { removeEventListener('pointermove', near); r(); } }; if (fine) addEventListener('pointermove', near, { passive: true }); for (const k of ['focus', 'pointerdown', 'click']) burger.addEventListener(k, r, { once: true }); });
@@ -223,7 +224,7 @@ const walk = async () => { F.resize();
   ui.classList.add('is-wait'); body.classList.remove('is-in'); await tick(); html.classList.remove('is-try'); loader.style.opacity = ''; await tick();
 };
 /* 走一遍：直接打開這一頁時，檔案還在下載就先走（步驟一樣，只是提早）；從首頁轉場過來，照舊等 3D 排好 */
-F.walked = window.__TURN_IN__ ? null : Promise.race([F.fonts, nap(1500)]).then(walk).catch(e => console.warn('先走一遍：', e));
+F.walked = F.flat ? Promise.resolve() : window.__TURN_IN__ ? null : Promise.race([F.fonts, nap(1500)]).then(walk).catch(e => console.warn('先走一遍：', e));
 F.warm = async () => {
   if (!F.walked) return walk(); await F.walked; const first = $('words').firstElementChild; if (!first) return;   /* 正中那片玻璃上的字：排好位置以後才走得到 */
   loader.style.opacity = .997; html.classList.add('is-try', 'is-half'); first.classList.add('is-warm'); await wait(3); first.classList.remove('is-warm'); html.classList.remove('is-try', 'is-half'); loader.style.opacity = ''; await tick();
@@ -240,6 +241,8 @@ F.reveal = async begin => {   /* begin：玻璃開始進場 */
 F.plain = () => { if (F.drive) return; F.gaveUp = true; if (N) html.classList.add('no-gl'); $('focus').querySelectorAll('img').forEach(i => { i.loading = 'eager'; }); loader.classList.add('is-done'); setTimeout(() => loader.remove(), 1100); F.words(); F.controls(); F.begin(); window.__TURN__?.ready?.(); };
 setTimeout(() => { if (!F.state.opened) F.plain(); }, 14000);
 
+/* 視窗跨過手機和電腦的界線：兩種輪播不同，重新開一次 */
+if (!/[?&]flat=0/.test(location.search)) mm.addEventListener('change', () => { if (mm.matches !== F.flat) location.reload(); });
 if (N) F.index(0, true); F.resize(); addEventListener('resize', () => { clearTimeout(F.rt); F.rt = setTimeout(F.resize, 120); });
 return F;
 })();

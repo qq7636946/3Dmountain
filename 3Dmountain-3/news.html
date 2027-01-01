@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-page-turn data-home="index.html">
+<html lang="zh-Hant" data-page-turn data-turn-pic="turn/news.webp?v=1" data-turn-pic-m="images/news/article-sea-tall.webp" data-home="index.html">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,7 +9,7 @@
 <link rel="icon" href="images/logo.svg" type="image/svg+xml">
 <!-- 最新消息 · 第二版（2026-12-29）
      介面＝首頁 index.html；特效＝五片切角玻璃在水光裡輪播，照片在玻璃裡面，往下捲就是列表。
-     檔案：news-ui/ui.css（樣子）、ui.js（消息、列表、文章視窗、選單、左右兩側）、stage.js（鏡頭、輪播、畫面）、glass.js（玻璃）、world.js（背景和光）。
+     檔案：news-ui/ui.css（樣子）、ui.js（消息、列表、文章視窗、選單、左右兩側）、stage.js（鏡頭、輪播、畫面）、glass.js（玻璃）、world.js（背景和光）。手機＝flat.css、flat.js（16:9 一般輪播）。
 
      套程式只看這三段（其餘不用動），說明在 _handoff-20261223/news-套程式說明.md：
        1. <ul id="focus">   焦點：後台有勾「焦點」的消息，最多 5 則，照輸出順序就是輪播順序
@@ -17,30 +17,33 @@
        3. <ol id="rows">    列表：全部消息，新到舊；下面 <nav id="pages"> 是頁碼
      每一則的 <a href="…"> 填文章內頁的網址（示意：news-article.html?n=1）。留 "#" 才會在這一頁用玻璃視窗打開。
      首頁換檔名時，改最上面 <html> 的 data-home。 -->
-<script>(function(w,d){if(!w.WebGL2RenderingContext)return;/* 3D 要的檔案現在就去拿，不等程式載完；拿不到的，用的人自己會再拿一次。__EARLY__＝網址 → 還在路上的那一份 */
+<script>/* 手機（寬 760 以下、或橫拿）：16:9 一般輪播＋條列（news-ui/flat.css、flat.js），不載 3D 玻璃。?flat=0 看原本的 */
+if(matchMedia("(max-width: 760px), (max-height: 480px)").matches&&!/[?&]flat=0/.test(location.search))document.documentElement.classList.add("is-flat")</script>
+<script>(function(w,d){if(!w.WebGL2RenderingContext||d.documentElement.classList.contains("is-flat"))return;/* 3D 要的檔案現在就去拿，不等程式載完；拿不到的，用的人自己會再拿一次。__EARLY__＝網址 → 還在路上的那一份 */
 var c=navigator.connection,E=w.__EARLY__={};function g(p,l){l.split(" ").forEach(function(f){var u=new URL(p+f,d.baseURI).href;E[u]=fetch(u,{priority:"low"}).then(function(r){return r.ok?r:null}).catch(function(){return null})})}
 if(c&&c.saveData)return;var m=matchMedia("(max-width: 760px), (max-aspect-ratio: 9/10)").matches?"-small":"",v="?v=1229h";   /* 首頁那片海和雲：從首頁過來時已經在快取裡 */
 g("index3/sea/","isles"+m+".json"+v+" isles"+m+".bin"+v+" isles"+m+".webp"+v+" shore"+m+".webp"+v+" swell.webp foam.webp");g("index-v4/end/","clouds-v4.webp")})(window,document)</script>
 <!-- 字：全站同一套，字級和字型都在 type/type.css（2026-12-30）。這裡不要加字型的 preload 或 document.fonts.load：量過，第一個畫面會晚 0.3 秒 -->
 <link rel="stylesheet" href="type/type.css?v=e6a309f09">
 <link rel="stylesheet" href="news-ui/ui.css?v=4f9992f00">
-<script>/* 換頁轉場（prototypes/home/page-turn.js）：上一頁交過來的水面，第一個畫面就是它。貼在 <head> 裡、page-turn.js 那一行的前面（放在 <body> 裡會先閃一格底色）*/
-(function(d,w){var h=d.documentElement,k,i;try{k=JSON.parse(sessionStorage.getItem("fi-turn"));sessionStorage.removeItem("fi-turn")}catch(e){}
-if(!k||!h.hasAttribute("data-page-turn")||/[?&]turn=0(&|$)/.test(location.search)||Date.now()-k.t>15e3||k.from===(location.pathname.split("/").pop()||"index.html"))return;
-w.__TURN_IN__=k;i=d.createElement("img");i.id="turn-still";i.alt="";i.decoding="sync";if(k.s)i.src=k.s;
-i.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;max-width:none;margin:0;object-fit:cover;background:#0b2033;z-index:2147483646;pointer-events:none";
-(d.body||h).appendChild(i);
-if(h.getAttribute("data-page-turn")==="home"&&i.animate)i.animate({opacity:[1,0]},{duration:600,delay:300,fill:"forwards",easing:"ease-in-out"}).onfinish=function(){i.remove()}})(document,window)</script>
-<script>document.documentElement.classList.add("js");if(window.__TURN_IN__)document.documentElement.classList.add("is-turned")</script>
-<script defer src="versions/rise-smooth-20261215/prototypes/home/page-turn.js?v=1"></script>
+<link rel="stylesheet" href="news-ui/flat.css?v=5be985086" media="(max-width: 760px), (max-height: 480px)">
+<script>/* 換頁的進場（turn/turn.js，2027-01-01）：上一頁水裡那張圖，就是這一頁的第一個畫面，照同一個時鐘接著推近。一定要在 <head> 裡、turn.js 的前面 */
+(function(d,w){var h=d.documentElement,S,k,i,n;try{S=sessionStorage;k=JSON.parse(S.getItem("fi-turn"));["","-p","-x"].forEach(function(e){S.removeItem("fi-turn"+e)})}catch(e){}n=(performance.getEntriesByType("navigation")[0]||{}).type;
+if(!k||!k.u||!h.hasAttribute("data-page-turn")||/[?&]turn=0(&|$)/.test(location.search)||Date.now()-k.t>15e3||n&&n!=="navigate")return;
+w.__TURN_IN__=k;h.classList.add("is-turned","turn-first");n=d.createElement("style");n.textContent="html.turn-first body{visibility:hidden}";h.appendChild(n);n=w.requestAnimationFrame.bind(w);n(function(){n(function(){h.classList.remove("turn-first")})});i=d.createElement("img");i.id="turn-still";i.alt="";i.decoding="sync";i.src=k.u;
+i.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;max-width:none;margin:0;object-fit:cover;background:#0b2033;z-index:1;pointer-events:none";h.appendChild(i);
+w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)return;a=e.animate(a[0],a[1]);a.startTime=performance.now()-(Date.now()-k.c);a.onfinish=function(){a.cancel()}})};w.__TURN_PUSH__(i)})(document,window)</script>
+<script>document.documentElement.classList.add("js")</script>
+<script defer src="turn/turn.js?v=1"></script>
 <script type="importmap">{ "imports": { "three": "./versions/rise-smooth-20261215/vendor/three@0.170.0/build/three.module.min.js" } }</script>
-<link rel="modulepreload" href="./versions/rise-smooth-20261215/vendor/three@0.170.0/build/three.module.min.js">
-<link rel="modulepreload" href="news-ui/glass.js">
-<link rel="modulepreload" href="news-ui/world.js">
-<link rel="modulepreload" href="news-ui/sea.js">
-<link rel="modulepreload" href="news-ui/plan.js">
-<link rel="modulepreload" href="news-ui/clouds.js">
-<link rel="modulepreload" href="index-v4/end/water-edge.js">
+<link rel="modulepreload" media="(min-width: 761px) and (min-height: 481px)" href="./versions/rise-smooth-20261215/vendor/three@0.170.0/build/three.module.min.js">
+<link rel="modulepreload" media="(min-width: 761px) and (min-height: 481px)" href="news-ui/stage.js?v=turn-1">
+<link rel="modulepreload" media="(min-width: 761px) and (min-height: 481px)" href="news-ui/glass.js">
+<link rel="modulepreload" media="(min-width: 761px) and (min-height: 481px)" href="news-ui/world.js">
+<link rel="modulepreload" media="(min-width: 761px) and (min-height: 481px)" href="news-ui/sea.js">
+<link rel="modulepreload" media="(min-width: 761px) and (min-height: 481px)" href="news-ui/plan.js">
+<link rel="modulepreload" media="(min-width: 761px) and (min-height: 481px)" href="news-ui/clouds.js">
+<link rel="modulepreload" media="(min-width: 761px) and (min-height: 481px)" href="index-v4/end/water-edge.js">
 </head>
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>
@@ -195,7 +198,7 @@ if(h.getAttribute("data-page-turn")==="home"&&i.animate)i.animate({opacity:[1,0]
 <div id="loader"><div class="cm-dial" role="status" aria-label="載入中"><svg class="ring" viewBox="0 0 148 148" aria-hidden="true"><circle class="bg" cx="74" cy="74" r="73" pathLength="100" vector-effect="non-scaling-stroke"/><circle class="fg" cx="74" cy="74" r="73" pathLength="100" vector-effect="non-scaling-stroke"/></svg><p class="cm-pct" aria-hidden="true"><b>0</b><small>%</small></p><p class="cm-wait" aria-hidden="true">載入中</p></div></div>
 
 <script src="type/type.js?v=1717467ff"></script>
-<script type="module" src="news-ui/ui.js?v=music-1"></script>
-<script type="module" src="news-ui/stage.js?v=4a75cc4e2"></script>
+<script type="module" src="news-ui/ui.js?v=turn-1"></script>
+<script type="module">import(document.documentElement.classList.contains("is-flat")?"./news-ui/flat.js?v=593e620d1":"./news-ui/stage.js?v=turn-1")</script>
 </body>
 </html>

@@ -17,7 +17,7 @@
   const W = window, doc = document, html = doc.documentElement, loc = location;
   if (W.__TURN__) return;
   /* 可以調的數字：時間是毫秒；words＝回首頁時水面打開到幾成文字回來；hold＝水面張到幾成，底下的 3D 先停住 */
-  const T = { wait: 80, out: 1120, back: 1100, words: .55, hold: .3, still: 220, page: 1200, giveUp: 4000, stuck: 5000 },
+  const T = { wait: 80, out: 1120, back: 1100, words: .55, hold: .3, still: 700, calm: 1500, page: 1200, giveUp: 15000, stuck: 5000 },
     PUSH = { from: 1.06, ms: 4200, ease: [.25, .46, .45, .94], out: 1.1 }, /* 從多大推到剛好、多久、快慢；out＝水邊離開畫面多遠就換網址 */
     PIC = "images/news/sea.webp"; /* 水面照片（網站根目錄）*/
   const MODE = /[?&]turn=0(&|$)/.test(loc.search) ? null : html.getAttribute("data-page-turn"), ON = MODE !== null, HOME = MODE === "home", KEY = "fi-turn",
@@ -61,7 +61,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
 
   /* ---------- the cover: one small canvas, made ahead of the click, its memory given back afterwards ---------- */
   let host, cv, gl = null, prog, U = null, tex = null, box, art = null, dark = 1, warming = null, still = "", stillOf = "", at = [.5, .5];
-  const SEA = { own: false, src: DIR + PIC }, ready = () => !!(gl && U && tex && tex.of === art) && !gl.isContextLost(), idle = () => busy || new Promise(r => W.requestIdleCallback ? requestIdleCallback(r, { timeout: 400 }) : setTimeout(r, 60));
+  const SEA = { own: true, src: DIR + (innerWidth < innerHeight * .8 ? "images/news/article-sea-tall.webp" : "turn/news.webp?v=1") }, ready = () => !!(gl && U && tex && tex.of === art) && !gl.isContextLost(), idle = () => busy || new Promise(r => W.requestIdleCallback ? requestIdleCallback(r, { timeout: 400 }) : setTimeout(r, 60));
   function makeGL() {
     cv = doc.createElement("canvas"); cv.width = cv.height = 1; cv.style.cssText = "display:block;width:100%;height:100%";
     gl = cv.getContext("webgl2", { antialias: false, depth: false, powerPreference: "high-performance" }); if (!gl) throw "no WebGL2";
@@ -148,8 +148,8 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
     if (still) i.src = still; return i;
   }
   const fade = async (i, a, b, ms) => { i.style.opacity = a; await next(); i.style.transition = `opacity ${ms}ms linear`; await next(); i.style.opacity = b; await sleep(ms + 30); };
-  async function cover(x, y, u, soon) {
-    state = "covering"; since = 0; words(true); sound(true); const t0 = performance.now(); art = await Promise.race([artOf(u), sleep(700)]) || SEA; dark = art.own ? 0 : 1; if (!ready()) { if (warming) await Promise.race([warming, sleep(600)]); if (!ready()) await Promise.race([warm(u), sleep(art.own ? 900 : 400)]); }
+  async function cover(x, y, u, soon, home) {   /* home（2027-01-01）：要去的就是上一頁，它還停在原來的地方，兩邊都用海面 */
+    state = "covering"; since = 0; words(true); sound(true); const t0 = performance.now(); if (home && warming) await warming; art = home ? SEA : await Promise.race([artOf(u), sleep(700)]) || SEA; dark = art.own ? 0 : 1; if (!ready()) { if (warming) await Promise.race([warming, sleep(600)]); if (!ready()) await Promise.race([warm(home ? null : u), sleep(art.own ? 900 : 400)]); }
     if (ready()) { size(); at = [x / box.width, y / box.height]; }
     if (less.matches || !ready()) { if (ready() || art.own) await makeStill(); const i = layer(); if (art.own) { i.style.opacity = 0; await i.decode().catch(() => { }); } await fade(i, 0, 1, art.own ? 320 : 200); }
     else {
@@ -160,8 +160,8 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
     state = "covered";
   }
   async function uncover() {
-    clearTimeout(stuck); state = "opening"; lock(true); const i = $("turn-still"), soft = less.matches; if (!soft && !ready()) await Promise.race([warm(), sleep(600)]);
-    const go = !soft && ready(); if (go) { dark = 1; size(); open(0, 1); if (art.own && i) host.animate({ opacity: [0, 1] }, 200); host.style.visibility = "visible"; if (art.own && i) await sleep(200); await next(); i?.remove(); } /* 深水 → 水面的紋路浮出來 → 打開 */
+    clearTimeout(stuck); state = "opening"; lock(true); const i = $("turn-still"), soft = less.matches; if (!soft) { if (warming) await warming; art = SEA; if (!ready()) await Promise.race([warm(), sleep(700)]); }
+    const go = !soft && ready(); if (go) { dark = 0; since = 0; size(); open(0, 1); host.style.visibility = "visible"; await next(); await next(); i?.remove(); } /* 同一片海面接著打開（2027-01-01） */
     hold(false); sound(false); for (let n = 0; n < 4; n++) await next(); /* the scene is running again */
     if (go) await play(T.back, t => { if (open(t, 1) > T.words) words(false); }); else { words(false); if (gl) host.style.visibility = ""; if (i) await fade(i, 1, 0, soft ? 200 : 600); }
     words(false); if (gl) host.style.visibility = ""; i?.remove(); state = ""; came = take() || came; lock(false); setTimeout(cool, 1500); /* (the note of the page before can arrive a moment after pageshow) */
@@ -181,18 +181,20 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
     if (page()?.water) {
       state = "left"; s = ""; try { await Promise.race([page().leave?.({ to: name(path(url)) }), sleep(T.page)]); s = page().still?.(); } catch (e) { warn(e); }
     }
-    let left = false; const off = () => { if (left) return; left = true; if (art?.own) hand2(art); else hand(s || came?.s || ""); stuck = setTimeout(() => state === "left" ? again() : uncover(), T.stuck); leave(url, back); };
-    if (state !== "left") { await cover(x, y, new URL(url), seen => seen.then(() => { state = "covered"; off(); })); s = still; }
+    let left = false; const off = () => { if (left) return; left = true; if (art?.own && art !== SEA) hand2(art); else if (art?.own) { } else hand(s || came?.s || ""); stuck = setTimeout(() => state === "left" ? again() : uncover(), T.stuck); leave(url, back); };
+    if (state !== "left") { await cover(x, y, new URL(url), seen => seen.then(() => { state = "covered"; off(); }), back && before(url)); s = still; }
     off();
   }
 
   /* ---------- arriving, and coming back through the browser's memory ---------- */
   let told = null, late = 0;
-  const arrived = () => { clearTimeout(late); return told ||= (async () => { enter(); const i = $("turn-still"); if (i) { await fade(i, 1, 0, T.still); i.remove(); } })(); };
+  /* 從內頁來（2027-01-01）：水下的 3D 連續幾格都順了，第一張圖才化開 */
+  const calm = () => new Promise(ok => { let n = 0, was = 0, over = false; const end = () => { if (!over) { over = true; clearTimeout(stop); ok(); } }, stop = setTimeout(end, T.calm); raf(function f(t) { if (over) return; n = was && t - was < 34 ? n + 1 : 0; was = t; n >= 6 ? end() : raf(f); }); });
+  const arrived = () => { clearTimeout(late); return told ||= (async () => { if ($("turn-still")) await calm(); enter(); const i = $("turn-still"); if (i) { await fade(i, 1, 0, T.still); i.remove(); } })(); };
   if (came && !HOME) late = setTimeout(arrived, T.giveUp);
   addEventListener("pageshow", e => { if (!e.persisted) return; clearTimeout(stuck); came = take() || came; if (state === "covered") uncover(); else if (state === "left") again(); });
   addEventListener("pagehide", e => { /* the browser's own buttons: hand the water over as well, and put it up here, so it opens again on the way back */
-    clearTimeout(stuck); if (busy && state === "covered" && art?.own) { const i = $("turn-still"); if (i) { i.getAnimations().forEach(a => a.cancel()); i.src = NAVY; i.style.opacity = ""; } since = 0; if (gl) host.style.visibility = ""; } if (!ON || busy || art?.own) return; const s = still || came?.s; if (s) hand(s, 1); if (!e.persisted || !still || page()?.water) return;
+    clearTimeout(stuck); if (busy && state === "covered" && art?.own) { const i = $("turn-still"); if (i) { i.getAnimations().forEach(a => a.cancel()); i.src = SEA.src; i.style.opacity = ""; } since = 0; if (gl) host.style.visibility = ""; } if (!ON || busy || art?.own) return; const s = still || came?.s; if (s) hand(s, 1); if (!e.persisted || !still || page()?.water) return;
     const r = doc.querySelector("#news-earth.is-copy a[href]")?.getBoundingClientRect(); at = r ? [(r.x + r.width / 2) / innerWidth, (r.y + r.height / 2) / innerHeight] : [.5, .5]; words(true); layer(); state = "covered";
   });
 

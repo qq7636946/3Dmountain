@@ -106,6 +106,7 @@
 .cm-hint.is-on { opacity: 1; transition: opacity 1s var(--soft); }
 .cm-two { display: grid; align-items: center; justify-items: center; } .cm-two > * { grid-area: 1 / 1; transition: opacity .4s var(--soft); } .cm-two:not(.is-b) > :last-child, .cm-two.is-b > :first-child { opacity: 0; }
 .cm-hint .down { animation: cm-nod 2.4s ease-in-out infinite paused; } .cm-hint.is-on .down { animation-play-state: running; }   /* 藏起來時不動，才不會一直叫醒顯示卡 */
+ #ui .cm-hint .load { width: 18px; height: 18px; transform: rotate(-90deg); } .cm-hint .load circle { stroke-width: 1.6; } .cm-hint .bg { stroke: rgb(255 255 255 / .3); } .cm-hint .fg { stroke: var(--acc); stroke-dasharray: 100; stroke-dashoffset: 100; }
 @keyframes cm-nod { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
 .cm-hint .t { display: none; } @media (hover: none) { .cm-hint .w { display: none; } .cm-hint .t { display: inline; } .cm-hint .down { rotate: 180deg; } }
 

@@ -63,12 +63,22 @@ vec3 water(vec3 C,vec3 e,vec3 x,vec3 y,vec3 t,vec2 q1,float s,float px){
   c=mix(c,l*vec3(.79,1.05,1.14),.25)*(vec3(1.)-vec3(.245,.063,.007)*cr);
   vec3 n=t*s-e*nv, r=e+2.*nv*n;
   float g=1.-nv, g2=g*g, F=.0204+.9796*g2*g2*g;
+#ifdef CRYSTAL
+  // 小球與合體沿用同一條光路。壓低內緣透射，讓外圈仍保有天空的薄亮線。
+  float band=(nv-.382)*7.15;
+  c*=(1.-.64*exp(-band*band))*(1.-F);
+#else
   float band=(nv-.277)*8.6;
   c*=(1.-.56*exp(-band*band))*(1.-F);
+#endif
   // 上半球映天空，背光一側映深水，交界跟著相機俯仰移動。
   float sky=smoothstep(-.046,.108,r.y);
   vec3 reflected=mix(vec3(.042,.112,.192),mix(uSkyLow,uSkyUp,.65*max(r.y,0.)),sky);
-  c+=reflected*F+.075*uSkyMid*sky*(1.-.84*uDown*(1.-smoothstep(.45,.95,s)));   /* 從上面看整面都映天空，薄光只留在邊上，中間才透得到海 */
+#ifdef CRYSTAL
+  c+=reflected*F+.061*uSkyMid*sky*(1.-.86*uDown*(1.-smoothstep(.46,.94,s)));
+#else
+  c+=reflected*F+.075*uSkyMid*sky*(1.-.84*uDown*(1.-smoothstep(.45,.95,s)));
+#endif   /* 從上面看整面都映天空，薄光只留在邊上，中間才透得到海 */
   float h=clamp(dot(r,uSunDir),0.,1.);
   c+=uGlint*(2.45*pow(h,716.)+.088*pow(h,72.));
   vec2 up=normalize(vec2(.74*dot(uSunDir,x)-.21+uLay.y,1.));
@@ -76,11 +86,21 @@ vec3 water(vec3 C,vec3 e,vec3 x,vec3 y,vec3 t,vec2 q1,float s,float px){
   float w=(s-.823+.053*q.x)*27.;
   vec2 fleck=q-.686*up-vec2(up.y,-up.x)*.117;
   float spot=1./(1.+dot(fleck,fleck)*762.);
+#ifdef CRYSTAL
+  // 小尺寸的焦散最少留一個像素，讓亮線轉彎時維持穩定。
+  float width=clamp(1.36/max(1.,px),.05,.125);
+  c+=uSkyLow*(peak*peak*exp(-w*w)*1.25+.067*peak*smoothstep(.12,.82,s))+vec3(1.,.985,.94)*spot*spot*2.14;
+  float focus=s-.864+.046*q.x;
+  float caustic=(1.-smoothstep(.003,width,abs(focus)))*smoothstep(.02,.958,-k);
+  c+=vec3(.241,.757,1.035)*((.713-.291*q.x)*caustic+.23*F);
+  c+=uSkyLow*(.285+.39*peak)*smoothstep(.948,.995,s);
+#else
   c+=uSkyLow*(peak*peak*exp(-w*w)*1.04+.09*peak*smoothstep(mix(.06,.25,uDown),mix(.62,.9,uDown),s))+vec3(1.,.99,.95)*spot*spot*1.78;
   float focus=s-.878+.052*q.x;
   float caustic=(1.-smoothstep(.006,.073,abs(focus)))*smoothstep(.12,.985,-k);
   c+=vec3(.27,.708,.99)*((.56-.24*q.x)*caustic+.25*F);
   c+=uSkyLow*(.21+.33*peak)*smoothstep(.951,.995,s);
+#endif
   return c;
 }
 `;
@@ -233,7 +253,7 @@ export async function createDrops(ctx) {
   word.rt.resolveDepthBuffer = false; // 字標只取顏色，仍保留繪製用的 4x MSAA 深度測試。
   u.uWord.value = gu.uWord.value = word.texture;
   const quad = n => { const p = [], a = [], x = []; for (let i = 0; i < n; i++) { for (const [X, Y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { p.push(X, Y, 0); a.push(i); } x.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3); } const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setAttribute("aI", new THREE.Float32BufferAttribute(a, 1)); g.setIndex(x); return g; };
-  const base = { glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
+  const base = { glslVersion: THREE.GLSL3, defines: ctx.crystal ? { CRYSTAL: 1 } : {}, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
   const four = quad(4), one = quad(1), ten = quad(BEADS), mesh = (g, vertexShader, fragmentShader, uniforms, order) => { const m = new THREE.Mesh(g, new THREE.RawShaderMaterial({ ...base, vertexShader, fragmentShader, uniforms })); m.frustumCulled = false; m.renderOrder = order; return m; };
   const wet = mesh(four, VW, FW, u, 7), balls = mesh(four, VS, FS(ctx.ripple.GLSL), u, 8), blob = mesh(one, VG, FG, gu, 8), beads = mesh(ten, VB, FB, { ...U, uP: { value: Pt }, uV: { value: Pv } }, 8), object = new THREE.Group(); object.name = "drops"; object.add(wet, beads, balls, blob); object.visible = false;
   /* ---------- 位置 ---------- */

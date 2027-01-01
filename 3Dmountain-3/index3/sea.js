@@ -132,7 +132,7 @@ void main(){ vec2 q=onWater(vS); float r=length(q), w=uRing.y, R=uRing.x, keep=u
   o=vec4(mix(vec3(.58,.77,.87),vec3(.92,.965,.985),fo)*fo,fo)+o*(1.-fo);
   float gl=smoothstep(.32,.80,net.a)*(d>0.?exp(-d*2.4):exp(d*.85))*uRim.y*(.16+1.04*pa)*(.55+.9*clamp(.5-dot(n,vec2(.62,.78))*.6,0.,1.)); o=vec4(vec3(.90,.97,1.)*gl,gl)+o*(1.-gl); C=vec4(min(o.rgb,vec3(1.)),o.a); }`;
 
-export async function createSea3({ renderer, tier = "high", phone = false, still = false, plan, myTurn, rush = null }) {   /* myTurn（2026-12-29）：圖下載好、解好以後等它，才開始上傳到顯示卡 */
+export async function createSea3({ renderer, tier = "high", phone = false, still = false, plan, myTurn, rush = null, trim = false }) {   /* myTurn（2026-12-29）：圖下載好、解好以後等它，才開始上傳到顯示卡 */
   const V2 = THREE.Vector2, V3 = THREE.Vector3, V4 = THREE.Vector4, scene = new THREE.Scene(), eye = new THREE.Camera(), low = tier === "low", D = DIAL;
   scene.matrixWorldAutoUpdate = false; const blank = new THREE.DataTexture(new Uint8Array([128, 128, 128, 0]), 1, 1); blank.needsUpdate = true;
   const u = v => ({ value: v }), U = { uCam: u(new V4(0, 60, 27, 1)), uAx: u(new V4()), uPool: u(new V4()), uLit: u(new V4()), uT: u(0), uL: u(-4), seaT: u(blank), foamT: u(blank), isleT: u(blank), shoreT: u(blank), film: u(null), uOff: u(new V3(...D.off)), uSea: u(new V4()), uSh: u(new V4()), uBox: u([0, 1, 2, 3].map(() => new V4())), uBoxA: u(new V4()), uRun: u(new V4()), uDot: u(new V4()), uBird: u(1), uPulse: u(new V4()), uHm: u(new THREE.Matrix3()), uRing: u(new V4(0, .05, 1, 1)), uMid: u(new V4(0, 0, 1, 0)), uRim: u(new V4(1, 1, 0, 0)) };
@@ -251,9 +251,14 @@ export async function createSea3({ renderer, tier = "high", phone = false, still
     { const o = opening ? smooth(.45, .85, open) : 1; U.uDot.value.z *= opening ? smooth(.22, .60, open) : 1; U.uBird.value *= o; gulls.visible &&= o > .01; }
     const mx = x / H - asp * .5, my = y / H - .5; U.uMid.value.set(mx, my, asp, veil); rim.visible = !!opening;
     if (opening) { const far = Math.hypot(Math.abs(mx) + asp * .5, Math.abs(my) + .5), o = clamp(open), w = lipAt(o); U.film.value = film; U.uRing.value.set((far + w * 8) * o, w, cam && hit ? smooth(.06, .42, o) : 1, o); const bare = 1 - veil; U.uRim.value.set(D.lip * bare * smooth(0, .03, o) * (1 - smooth(.93, 1, o)), D.lace * bare * smooth(0, .05, o) * (1 - .6 * smooth(.9, 1, o)), D.glow * bare * smooth(0, .07, o) * (1 - smooth(.42, .95, o)), px.y); if (cam && hit) lens(cam, hit, mx, my); } else { U.uRing.value.set(9, .05, 1, 1); U.uRim.value.z = 0; }
+    if(trim && U.uRun.value.w===0 && U.uDot.value.z===0) run.visible=false;
     const ac = renderer.autoClear; renderer.autoClear = false;
     if (opening && !renderer.getRenderTarget()) { /* 圓還小的時候，海只畫圓的那一塊 */
-      const R = (U.uRing.value.x + U.uRing.value.y * 9) * (U.uRing.value.z < 1 ? 1.45 : 1) * H, x0 = Math.max(0, x - R), y0 = Math.max(0, H - y - R), x1 = Math.min(W, x + R), y1 = Math.min(H, H - y + R); rim.visible = false; renderer.getScissor(was.sc); const st = renderer.getScissorTest(); renderer.setScissorTest(true); renderer.setScissor(x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0)); renderer.render(scene, eye); renderer.setScissor(was.sc); renderer.setScissorTest(st);
+      // 透視未結束時沿用原包圍框。正圓時，RIM_FS 的位移至多 0.803 個浪寬，
+      // 離外緣一個浪寬後就完全遮住新海面。預留兩個浪寬與四個實體像素。
+      const ring=U.uRing.value;
+      const R = trim && ring.z>=1 ? (ring.x+ring.y*2)*H+4*H/Math.max(1,px.y) :
+        (ring.x+ring.y*9)*(ring.z<1 ? 1.45 : 1)*H, x0 = Math.max(0, x - R), y0 = Math.max(0, H - y - R), x1 = Math.min(W, x + R), y1 = Math.min(H, H - y + R); rim.visible = false; renderer.getScissor(was.sc); const st = renderer.getScissorTest(); renderer.setScissorTest(true); renderer.setScissor(x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0)); renderer.render(scene, eye); renderer.setScissor(was.sc); renderer.setScissorTest(st);
       for(let j=0;j<sea5.length;j++){const m=sea5[j]; restore[j]=m.visible; m.visible=false;} rim.visible = true; renderer.render(scene, eye); for(let j=0;j<sea5.length;j++) sea5[j].visible=restore[j];
     } else renderer.render(scene, eye);
     renderer.autoClear = ac; U.film.value = null; return true; }

@@ -1,7 +1,6 @@
 /* 調整面板（2026-12-26）：給客戶調光用，訪客看不到。按 P 或網址加 ?panel=1 才載。
    直接改 core/light.js 的 U，整個場景一起變；「複製數值」給的那一段貼回來，就能寫成預設。 */
-import { svg } from "./data.js";
-import { DIALS, LOOKS } from "./lighting-8.js";
+import { DIALS, LOOKS, svg } from "./data.js";
 import { U } from "../core/light.js";
 
 const CSS = `.cm-panel { position: absolute !important; z-index: 34; right: var(--edge); top: calc(var(--top) + 64px); width: 316px; padding: 22px; pointer-events: auto; display: grid; gap: 20px; opacity: 0; visibility: hidden; transition: opacity .25s linear, visibility 0s linear .25s; }

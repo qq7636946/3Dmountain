@@ -15,8 +15,9 @@ export const TUNE = {
   rest: num("plRest", .1), sway: .15, swayTime: 14, nod: .022, nodTime: 9, bob: .008, bobTime: 7.5,
   drag: .62, dragTip: .16, calmFps: 30
 };
-/* the glass takes everything it shows from the water picture (2026-12-27): no studio lights, no white or black bands of its own. */
-export const LOOK = {"ior": 1.62, "bevel": 0.028, "crown": 0.95, "wide": 1.6, "ripple": 0.035, "part": 0.03, "soft": 2.6, "sharp": 0.8, "round": 0.5, "top": 1.9, "boost": 1.1, "low": 1.0, "back": 0.7, "sun": 2.2, "sunSize": 46, "sunColor": "#eafaff", "tint": "#b4e2e8", "dense": 1.1, "blueA": "#6cc3f2", "blueB": "#2a78cf", "blueDense": 1.25, "leafGlow": 0.12, "inner": 0.8, "reflect": 1.3, "rim": 0.65, "rimPower": 3.2, "rimColor": "#dcf3f8", "gather": 0.12, "gatherColor": "#c3e6ee", "caustic": 0.7, "causticScale": 1.5, "floor": 0.62, "white": 1.03, "exposure": 1.18, "veil": 0.13, "ray": 0.7, "calm": 0.6, "deepColor": "#b5dcec", "calmest": 2.6, "milk": 0.1, "milkColor": "#d2eef3", "aqua": 0.25};
+/* the glass takes everything it shows from the water picture (2026-12-27): no studio lights, no white or black bands of its own.
+   2027-01-01: glass in water, not in air (weaker bending and mirror); with depth the light takes the water's colour (tone), the glass sinks into it (sink) and lets the live water through (clear). Same readings of the picture as before. */
+export const LOOK = {"ior": 1.52, "bevel": 0.028, "crown": 0.95, "wide": 1.6, "ripple": 0.035, "part": 0.03, "soft": 2.6, "sharp": 0.8, "round": 0.5, "top": 1.9, "boost": 1.1, "low": 1.0, "back": 0.7, "sun": 2.2, "sunSize": 46, "sunColor": "#eafaff", "tint": "#b4e2e8", "dense": 1.1, "blueA": "#6cc3f2", "blueB": "#2a78cf", "blueDense": 1.25, "leafGlow": 0.12, "inner": 0.8, "reflect": 0.9, "rim": 0.60, "rimPower": 3.2, "rimColor": "#dcf3f8", "gather": 0.12, "gatherColor": "#c3e6ee", "caustic": 0.7, "causticScale": 1.5, "floor": 0.62, "white": 0.99, "exposure": 1.25, "veil": 0.16, "ray": 0.7, "calm": 0.6, "deepColor": "#b5dcec", "calmest": 2.6, "milk": 0.05, "milkColor": "#d2eef3", "aqua": 0.25, "sink": 0.12, "clear": 0.16, "tone": 1};
 
 /* ---------- the LOGO's file: RGL1 (quantised positions, octahedral normals, gzip) plus the map of the polished skin ----------
    The faces of the model are flat; the client's look rounds them towards the outline. The map (157x192) says for every place which way the outline lies
@@ -98,15 +99,15 @@ void main(){
   vec2 uv=uBox.xy+vec2(gl_FragCoord.x*uPx.x,1.-gl_FragCoord.y*uPx.y)*uBox.zw;
   vec3 dp=(dFdx(vP.xyz)+dFdy(vP.xyz))*.25*float(uN-1), Pw=uR*vP.xyz, col=vec3(0.); float net=web((Pw.xy-Pw.z*vec2(.5,-.7))*k_causticScale,uTime*.6); for(int k=0;k<uN;k++)col+=glass(vP.xyz+(k==0?dp:-dp),vP.w,uv,net); col/=float(uN);
   /* water between the eye and the glass (more of it further down), and the rays that pass in front */
-  vec3 w0=textureLod(uPic,uv,5.).rgb, w1=textureLod(uPic,uv,1.5).rgb; w0*=w0; col=mix(col,w0,clamp(k_veil*(1.-1.1*Pw.y),0.,.9)); col+=max(w1*w1-w0,0.)*k_ray*(1.+.6*uWave);
-  oC=vec4(sqrt(max(col,0.)),1.)*uFade;
+  vec3 w0=textureLod(uPic,uv,5.).rgb, w1=textureLod(uPic,uv,1.5).rgb; w0*=w0; float deep=smoothstep(.5,-.5,Pw.y); col*=mix(vec3(1.),sqrt(w0/max(w0.b,1e-3)),k_tone*deep); col=mix(col,w0,clamp(k_veil*(1.-1.1*Pw.y)+k_sink*deep,0.,.9)); col+=max(w1*w1-w0,0.)*k_ray*(1.+.6*uWave);
+  oC=vec4(sqrt(max(col,0.)),1.)*uFade*(1.-k_clear*(.45+.55*deep));
 }`;
 /* every number or colour of LOOK is one uniform, k_name */
 const KEYS = Object.entries(LOOK).map(([k, v]) => `uniform ${typeof v === "number" ? "float" : "vec3"} k_${k};`).join(" ");
 
 /* the water around the glass, worked out once while loading (a small picture, no work per frame): the soft shade that falls away from the daylight under the ring,
    and the water next to it that it lights. Sizes in LOGO heights from its middle: left, top, width, height */
-export const AURA = { box: [-.95, -.72, 1.9, 2.1], w: 152, h: 168, slant: .16, reach: 1.05, shade: .30, shadeColor: [13, 33, 58], light: .26, lightColor: [120, 205, 232] };
+export const AURA = { box: [-.95, -.72, 1.9, 2.1], w: 152, h: 168, slant: .16, reach: 1.05, shade: .17, shadeColor: [13, 33, 58], light: .26, lightColor: [120, 205, 232] };
 function aura(cv, K) {
   const { w, h, box: B } = AURA, F = K.F, m = new Float32Array(w * h), [kx, ky, sx, sy] = K.box;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const X = B[0] + (x + .5) / w * B[2], Y = -(B[1] + (y + .5) / h * B[3]), u = (X - kx) * sx, v = (Y - ky) * sy; if (u <= 0 || v <= 0 || u >= 1 || v >= 1) continue; const z = F[(Math.floor(v * K.H) * K.W + Math.floor(u * K.W)) * 4 + 2]; m[y * w + x] = Math.min(1, Math.max(0, z / .012 + .5)); }

@@ -1056,7 +1056,7 @@ if(h.getAttribute("data-page-turn")==="home"&&i.animate)i.animate({opacity:[1,0]
 <link rel="modulepreload" href="index3/way.js?v=mid-1">
 <link rel="preload" as="style" href="index3/way.css?v=mid-1">
 <link rel="modulepreload" href="index-v4/end/water-edge.js">
-<link rel="modulepreload" href="index3/under.js?v=early-2">
+<link rel="modulepreload" href="index3/under.js?v=blend-2">
 <link rel="modulepreload" href="index-v4/start/fullscreen.js">
 <link rel="modulepreload" href="index-v4/start/pulse.js" media="(pointer: fine), (min-width: 760px) and (min-height: 760px)">
 <link rel="modulepreload" href="index-v4/start/breath.js" media="(pointer: coarse) and (max-width: 759.9px), (pointer: coarse) and (max-height: 759.9px)">
@@ -1067,7 +1067,7 @@ if(h.getAttribute("data-page-turn")==="home"&&i.animate)i.animate({opacity:[1,0]
 <link rel="modulepreload" href="versions/rise-smooth-20261215/prototypes/rise/rise-bubble-logo.js?v=18-centre-w11" media="(pointer: fine), (min-width: 760px) and (min-height: 760px)">
 <link rel="modulepreload" href="versions/rise-smooth-20261215/prototypes/bubble-hero/bubble-logo.js?v=rise-water-9-yaw" media="(pointer: fine), (min-width: 760px) and (min-height: 760px)">
 <link rel="modulepreload" href="versions/rise-smooth-20261215/prototypes/drop-gorge/lens-splash.js">
-<link rel="modulepreload" href="index3/glass-ring.js" media="(pointer: coarse) and (max-width: 759.9px), (pointer: coarse) and (max-height: 759.9px)">
+<link rel="modulepreload" href="index3/glass-ring.js?v=blend-2" media="(pointer: coarse) and (max-width: 759.9px), (pointer: coarse) and (max-height: 759.9px)">
 <link rel="modulepreload" href="versions/rise-smooth-20261215/vendor/three@0.170.0/examples/jsm/loaders/SVGLoader.js" media="(pointer: fine), (min-width: 760px) and (min-height: 760px)">
 <link rel="modulepreload" href="versions/rise-smooth-20261215/vendor/three@0.170.0/examples/jsm/math/MeshSurfaceSampler.js" media="(pointer: fine), (min-width: 760px) and (min-height: 760px)">
 <link rel="modulepreload" href="versions/rise-smooth-20261215/vendor/three@0.170.0/examples/jsm/loaders/GLTFLoader.js" media="(pointer: fine), (min-width: 760px) and (min-height: 760px)">
@@ -1078,7 +1078,7 @@ if(h.getAttribute("data-page-turn")==="home"&&i.animate)i.animate({opacity:[1,0]
 <link rel="preload" as="image" type="image/webp" crossorigin fetchpriority="high" href="versions/rise-smooth-20261215/prototypes/index1-5-flow/assets/baked/cliff-color-512.webp" media="(pointer: fine), (min-width: 760px) and (min-height: 760px)">
 <link rel="preload" as="image" type="image/webp" crossorigin fetchpriority="high" href="versions/rise-smooth-20261215/prototypes/index1-5-flow/assets/baked/cliff-normal-512.webp" media="(pointer: fine), (min-width: 760px) and (min-height: 760px)">
 <!-- 河水、水滴、草、海鷗、雲：以前一個下載完才下載下一個，現在一起來（2026-12-30）。網址要和程式裡的一模一樣，不然會載兩次 -->
-<link rel="modulepreload" href="index3/drops.js?v=surface-2">
+<link rel="modulepreload" href="index3/drops.js?v=surface-3">
 <link rel="modulepreload" href="index3/drops-wave.js">
 <link rel="modulepreload" href="index3/drops-word.js">
 <link rel="modulepreload" href="index3/end.js?v=more-1">
@@ -1140,7 +1140,7 @@ function seaPalette(source, targets) {
 function gradeEstuary(p) {
   const k = ss(.41, .505, p);   /* 2026-12-29：落海以後不換色，海打開之前一直是同一片海 */
   uEstuary.value = k;
-  uSeaCirrus.value = .48 + .52 * ss(1, 1.1, p);
+  uSeaCirrus.value = .82 + .18 * ss(1, 1.1, p);
   for (const apply of seaBlends) apply(k);
 }
 const seaLight = {
@@ -1152,18 +1152,18 @@ const seaLight = {
    U 是這個頁面的模組實例，不寫回偏好設定或其他頁面。 */
 U.uSun.value = 1.27;
 U.uAmb.value = 1.14;
-U.uShade.value = .54;
+U.uShade.value = .61;
 U.uAir.value = .405;
 U.uT.value.set(.58,.92,.52,.52);
 U.uLit.dawn.set(1.34,.88,0,0);
 U.uFog.dawn.set(7.5,.042,.90,.69);
 U.uFog.day.set(19,.0081,.84,.39);
 U.uHalo.dawn.set(1.0,8.35,.012,.0175);
-U.uSkyUp.dawn.set(.068,.268,.472);
+U.uSkyUp.dawn.set(.060,.238,.453);
 U.uSkyMid.dawn.set(.86,.933,.983);
 U.uSkyLow.dawn.set(.878,.904,.908);
-U.uHaze.dawn.set(.54,.708,.797);
-U.uGlow.dawn.set(1.004,.949,.861);
+U.uHaze.dawn.set(.517,.696,.806);
+U.uGlow.dawn.set(1.012,.941,.826);
 GLARE.value = .19;
 const LIGHT = BASE_LIGHT;
 const landscape = { ...seaPalette(U, seaLight), uEstuary, uSeaCirrus };
@@ -1171,9 +1171,9 @@ const landscape = { ...seaPalette(U, seaLight), uEstuary, uSeaCirrus };
 function tuneWaterLight(look, phone) {
   // 水面、透光、沙床焦散與浮動共用 pulse 原有的相位和渲染目標。
   Object.assign(look,phone
-    ? { top:.24, web:1.32, push:.62, base:.23, vein:.93, mid:.34, beamBeat:1.02 }
-    : { flow:1.92, wob:1.04, top:.85, net:.83, beat:2.32, base:.53, glow:1.2,
-        focus:2.92, mix:.97, beam:1.39, halo:.31, beamBeat:1.07, float:1.12 });
+    ? { top:.254, web:1.41, push:.61, base:.218, vein:1.02, mid:.352, beamBeat:.98 }
+    : { flow:1.92, wob:1.04, top:.904, net:.88, beat:2.32, base:.505, glow:1.225,
+        focus:3.04, mix:.982, beam:1.46, halo:.285, beamBeat:1.02, float:1.12 });
 }
 
 // 原雲層已有柔邊開口，以整組文案的實際尺寸重新定位。只在版面或字體變更時測量。
@@ -1191,14 +1191,17 @@ function newsOpening() {
 function tuneEarth(earth) {
   if (!earth?.u) return;
   const u=earth.u;
-  u.uCloudAmount.value=.87;
-  u.uSunEnergy.value=1.047;
-  u.uScrim.value=.36;
-  u.uSun.value.set(-.63,.575,.54).normalize();
-  u.uRim.value.setRGB(.721,.902,1.);
+  u.uCloudAmount.value=.844;
+  u.uShadow.value=.274;
+  u.uAir.value=.562;
+  u.uSunEnergy.value=1.067;
+  u.uScrim.value=.39;
+  u.uSun.value.set(-.666,.606,.481).normalize();
+  u.uRim.value.setRGB(.652,.884,1.);
   // 先畫實心地球，只有露出來的太空才計算漸層。
   const sky=earth.scene.children.find(o=>o.material?.uniforms?.uGlobe);
   if (sky) {
+    sky.material.uniforms.uGlow.value.set(1.13,.585);
     sky.renderOrder=3;
     sky.material.depthTest=true;
     sky.material.depthFunc=THREE.LessEqualDepth;
@@ -1212,7 +1215,7 @@ const { createWorld } = (() => {
    貼圖一張一張在背景壓好再分小條上傳，走動時每一格最多花大約 1.5 毫秒；山道要用的先到，其他的後到。
    createWorld(ctx) → { object, ready 山道可以看了, full 全部到齊, update(f), stats() } */
 
-const VERT = /* glsl */`precision highp float; precision highp sampler2D; in vec3 position, nuv; uniform mat4 viewMatrix, projectionMatrix; uniform vec4 uOrg; uniform sampler2D tCloud, tSeaCloud; uniform float uFine, uEstuary; ${LIGHT} ${TALL}
+const VERT = /* glsl */`precision highp float; precision highp sampler2D; in vec3 position, nuv; uniform mat4 viewMatrix, projectionMatrix; uniform vec4 uOrg; uniform sampler2D tCloud, tSeaCloud; uniform float uEstuary; ${LIGHT} ${TALL}
 out vec3 P, N; out vec2 vUv; out float vSun; out vec4 vAir;
 void main(){ P=position*uOrg.w+uOrg.xyz; P.y=tall(P); vUv=nuv.yz; float k=floor(nuv.x*65535.+.5), h=floor(k/256.); vec2 e=vec2(h,k-h*256.)/127.5-1.; N=vec3(e.x,1.-abs(e.x)-abs(e.y),e.y); float t=max(-N.y,0.); N.xz+=mix(vec2(t),vec2(-t),step(0.,N.xz));
   /* 雲影：沿著白天的陽光落下來（方向固定，太陽換位置的時候影子才不會滑動），跟著風慢慢走；很柔，每個頂點讀一次就夠 */
@@ -1220,10 +1223,10 @@ void main(){ P=position*uOrg.w+uOrg.xyz; P.y=tall(P); vUv=nuv.yz; float k=floor(
   float shade=0.;
   if(uEstuary<1.) shade=textureLod(tCloud,cloudUV+uTime*vec2(.0028,.00155),2.15).r;
   if(uEstuary>0.) shade=mix(shade,textureLod(tSeaCloud,cloudUV+uTime*vec2(.0016,.0009),0.).r,uEstuary);
-  vSun=uFine<0.? .84 : 1.-uShade*shade; vAir=airMix(P);
+  vSun=1.-uShade*shade; vAir=airMix(P);
   /* 谷底懸霧：以已讀取的雲影調節空氣，只在中遠景顯現。 */
-  float mist=(1.-uEstuary)*clamp((.989-vAir.a)*.51,0.,.23)*clamp(.93-.066*P.y,0.,1.)*(1.06-.59*vSun);
-  vAir.rgb+=mix(uHaze,uGlow,.23)*(vAir.a*mist); vAir.a*=1.-mist; gl_Position=projectionMatrix*viewMatrix*vec4(P,1.); }`;
+  float mist=mix(1.,.185,uEstuary)*clamp((.989-vAir.a)*.627,0.,.255)*clamp(.98-.066*P.y,0.,1.)*(1.12-.64*vSun);
+  vAir.rgb+=mix(uHaze,uGlow,.32)*(vAir.a*mist); vAir.a*=1.-mist; gl_Position=projectionMatrix*viewMatrix*vec4(P,1.); }`;
 /* 調色：岩石壓暗一點、不要像粉筆，草收掉一點鮮豔，明暗拉開。山道裡只用一部分，飛上去以後全用 */
 const GRADE = /* glsl */`uniform float uGrade; vec3 grade(vec3 c){ float rk=1.-smoothstep(-.01,.06,c.g-c.b); c*=mix(vec3(1.),mix(vec3(.95),vec3(.77,.78,.77),rk),uGrade); c=mix(c,c*c*(3.-2.*c),.5*uGrade); return mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.-.12*uGrade); }`;
 /* 同一套烘焙明暗圖。以兩個固定的斜向平面交錯鋪細節，
@@ -1232,102 +1235,108 @@ const FRAG = /* glsl */`precision highp float; precision highp sampler2D;
 in vec3 P, N; in vec2 vUv; in float vSun; in vec4 vAir; out vec4 o;
 uniform sampler2D tMap, tSun, tDetail;
 const bool SIMPLE=__MOBILE__;
-uniform float uSize, uFine, uLod, uEstuary;
+uniform float uFine, uLod, uEstuary;
 ${GRADE}
 ${LIGHT}
 void main(){
-  // 倒影只需要顏色，不讀日照貼圖，也不走細節材質的分支。
   vec3 c=texture(tMap,vUv,uLod).rgb;
-  if(uFine<0.){
-    c*=mix(vec3(.84,.94,.87),vec3(.74,.818,.90),rockOf(c))*sqrt(.62*ambK()+.36*uSun);
-    o=vec4(c*vAir.a+vAir.rgb,1.);return;
-  }
   vec2 e=texture(tSun,vUv).rg;
   float rock=rockOf(c), h=max(1.-e.x-e.y,0.), s=2.*mix(e.x,e.y,uDay);
   float k=s/(h+s+.001), sun=sunK(rock)*vSun;
   vec3 n=normalize(N);
   float d=length(P-uCam), up=clamp(n.y,0.,1.);
-  // 岸石與崖壁的紋理固定在世界座標。斜交的兩層分別表現層理和近岸細碎的斷面。
-  bool channel=P.z>34. && P.x<4.;
-  vec2 coarse=channel ? mat3x2(.153,.024, .038,-.206, .229,-.033)*P
-                      : mat3x2(.044,.021, .012,-.009, .021,-.044)*P;
-  vec2 dx=dFdx(coarse), dy=dFdy(coarse);
-  vec2 fine=mat3x2(.637,.431, -.136,1.064, .898,-.176)*P;
-  vec2 fx=dFdx(fine), fy=dFdy(fine);
-  float footprint=abs(dFdx(vUv.x)*dFdy(vUv.y)-dFdx(vUv.y)*dFdy(vUv.x))*uSize*uSize;
-  float nearWeight=(1.-smoothstep(.47,2.40,footprint))*(1.-smoothstep(79.,125.,d));
-  float weight=uFine*mix(nearWeight,1.-smoothstep(80.,174.,d),uEstuary)*smoothstep(-.13,.06,P.y);
   float grain=0., patchTone=0.;
-  if(weight>.005){
-    float footprint2=max(dot(dx,dx),dot(dy,dy));
-    vec3 r=textureLod(tDetail,coarse,.5*log2(max(1.,footprint2*207936.))).rgb-.5;
-    float project=abs(dot(n,channel?vec3(.917,.205,-.361):vec3(-.143,.956,-.260)));
-    float fit=smoothstep(.080,.465,project);
-    float micro=mix(r.g,r.r,rock)*fit;
-    float near=1.-smoothstep(4.,9.5,d);
-    if(near>.01 && !SIMPLE){
-      vec2 t=textureGrad(tDetail,fine,fx,fy).rg-.5;
-      micro+=near*(mix(t.g,t.r,rock)*(.74+.46*rock*(1.-fit))-micro*.24);
+  if(uFine>0.){
+    // 兩組連續的世界座標。第一層的斜面橫切岩壁和草坡，第二層換軸補足掠角。
+    // 河口苔面需要較大的圖樣，近景岩壁需要垂直細節。
+    // 依地形位置連接兩組投影，紋理固定在地表上，不隨鏡頭游移。
+    float valley=smoothstep(-33.,32.,P.z);
+    vec2 shore=mat3x2(.043,.024, .017,-.022, .026,-.046)*P;
+    vec2 coarse=mix(shore,mat3x2(.082,.023, .022,-.118, .121,-.037)*P,valley);
+    vec2 dx=dFdx(coarse), dy=dFdy(coarse);
+    vec2 fine=mat3x2(.428,.294, -.125,.684, .533,-.156)*P;
+    vec2 fx=dFdx(fine), fy=dFdy(fine);
+    // 依落在螢幕上的紋理面積收掉次像素顆粒，避免跨圖集或換鏡位時紋理跳動。
+    float area=max(dot(dx,dx),dot(dy,dy));
+    float nearWeight=(1.-smoothstep(.000052,.00079,area))*(1.-smoothstep(77.,125.,d));
+    float weight=uFine*mix(nearWeight,1.-smoothstep(80.,174.,d),uEstuary)*smoothstep(-.13,.06,P.y);
+    if(weight>.005){
+      vec3 r=textureLod(tDetail,coarse,.5*log2(max(1.,area*206116.))).rgb-.5;
+      float fit=smoothstep(.034,.397,abs(dot(n,mix(vec3(-.071,.885,-.461),vec3(.755,.326,-.571),valley))));
+      float micro=mix(r.g,r.r,rock)*fit;
+      float near=1.-smoothstep(4.,9.5,d);
+      if(near>.01 && !SIMPLE){
+        vec2 t=textureGrad(tDetail,fine,fx,fy).rg-.5;
+        micro+=near*(mix(t.g,t.r,rock)*(.58+.61*rock*(1.-fit))-micro*.18);
+      }
+      patchTone=weight*r.b*fit;
+      grain=micro*weight;
+      // 岩縫的暗部和稜面的亮部不對稱，植被在斜陽下仍有黃綠變化。
+      c*=1.+grain*(mix(1.27,1.11,uEstuary)+.28*rock)-.24*abs(grain);
     }
-    grain=micro*weight;
-    patchTone=weight*r.b*fit;
-    c*=1.+grain*mix(1.51,1.061,uEstuary)-.16*abs(grain);
   }
-  // 迎光草坡、背光石壁與潮濕的岩腳共用法線、烘焙日照與地表高度（零額外貼圖取樣：複用距離 d 與細節 grain 計算濕岩水膜 Fresnel 與植被天鵝絨邊緣透光）。
-  vec3 V=(uCam-P)/max(d,1e-3), nw=normalize(n+vec3(grain*.34,0.,-grain*.28)), hw=normalize(V+uSunDir);
+  vec3 V=(uCam-P)/max(d,1e-3);
   float nv=clamp(dot(n,V),0.,1.), fres=1.-nv, fres3=fres*fres*fres;
-  float wetView=1.-clamp(dot(nw,V),0.,1.); wetView*=wetView;
-  float wFres=wetView*wetView, wSpec=pow(max(dot(nw,hw),0.),44.);
   float face=clamp(dot(n,uSunDir)*.74+.26,0.,1.);
   float lit=clamp(k*vSun,0.,1.);
+  // 只有水位附近的像素計算濕膜半向量和鏡面波瓣。山頂、草坡、乾岩都略過。
+  vec3 film=vec3(0.);
+  if(P.y<1.12 && rock>.0){
+    vec3 nw=normalize(n+vec3(grain*.40,patchTone*.16,-grain*.29));
+    float rim=1.-clamp(dot(nw,V),0.,1.);
+    float beam=max(dot(nw,normalize(V+uSunDir)),0.);
+    float peak=pow(beam,48.);
+    film=uSkyLow*(.193*rim*rim*rim*rim)+uGlow*(.36*peak*lit);
+  }
   vec3 estuaryColor=c;
   if(uEstuary>0.){
     vec3 coast=c*sqrt(max(ambK()*h+sun*s,0.));
     float moss=(1.-rock)*(.50+.50*up);
-    float warm=clamp(.71*lit+.55*face-.18+.46*grain,0.,1.);
+    float warm=clamp(.79*lit+.59*face-.241+.35*grain,0.,1.);
     float lum=dot(coast,vec3(.26,.63,.11));
     // 天光偏青，日照落在草坡的高點，石層只吃到少量暖光。
-    vec3 shale=mix(vec3(.68,.854,1.036),vec3(1.064,1.052,.982),warm);
-    vec3 herb=mix(vec3(.495,.898,.809),vec3(1.004,1.069,.652),warm);
-    herb+=patchTone*vec3(.232,.076,-.192);
+    vec3 shale=mix(vec3(.669,.830,1.048),vec3(1.089,1.055,.971),warm);
+    vec3 herb=mix(vec3(.427,.875,.785),vec3(1.073,1.080,.636),warm);
+    herb+=patchTone*vec3(.268,.089,-.221);
     coast=mix(coast,lum*mix(shale,herb,moss),.644+.36*uTone);
-    coast*=mix(1.,uT.y,rock*uTone)*(.845+.19*face+.055*lit-.083*rock);
-    coast+=vec3(.052,.076,.026)*fres3*moss*lit;
-    coast=clamp(coast,0.,1.);
-    coast+=coast*(1.-coast)*(2.*coast-1.)*(.33*uGrade+.40*uTone*uT.z);
+    coast*=mix(1.,uT.y,rock*uTone)*(.755+.267*face+.096*lit-.060*rock);
+    coast+=vec3(.082,.096,.035)*fres3*moss*lit;
+    coast=clamp(coast-.46*max(coast-.76,vec3(0.)),0.,1.);
+    coast+=coast*(1.-coast)*(2.*coast-1.)*(.419*uGrade+.39*uTone*uT.z);
     float tide=P.y+.44*grain+.17*(lum-.37);
     float wet=1.-smoothstep(.02,.63,tide);
     coast*=vec3(1.)-wet*vec3(.39,.305,.205);
-    coast+=vec3(.157,.22,.227)*(1.-smoothstep(.02,.135,abs(tide-.045)))*(.42+.56*up+face+.8*grain);
-    coast+=(uSkyLow*(.17*wFres)+uGlow*(.22*wSpec*lit))*wet*rock;
+    coast+=vec3(.136,.221,.242)*(1.-smoothstep(.012,.15,abs(tide-.04)))*(.32+.58*up+face+.86*grain);
+    coast+=film*wet*rock;
     estuaryColor=mix(coast,dot(coast,vec3(.32,.52,.16))*vec3(.82,.98,1.2),uBlue*.38);
     if(uEstuary>=1.){o=vec4(estuaryColor*vAir.a+vAir.rgb,1.);return;}
   }
   // 近景保留山道原有的晨光與潮汐。
-  c*=sqrt(ambK()*h+sun*s)*( .845+.17*up+.18*face-uDay*(.14+.067*up-.158*face));
-  c*=vec3(.936,1.,1.065)+(k-e.x-e.y)*vec3(.37,-.01,-.28)+lit*vec3(.226,.04,-.178);
+  c*=sqrt(ambK()*h+sun*s)*(.804+.194*up+.21*face-uDay*(.124+.071*up-.16*face));
+  c*=vec3(.936,1.,1.065)+(k-e.x-e.y)*vec3(.37,-.01,-.28)+lit*vec3(.254,.047,-.184);
   float l=dot(c,vec3(.27,.61,.12));
-  vec3 stone=mix(vec3(.86,.996,1.13),vec3(1.118,1.026,.896),lit);
-  vec3 leaf=mix(vec3(.51,1.055,.876),vec3(1.095,1.081,.611),clamp(face*.34+lit*.65+.16*smoothstep(4.,17.,P.y)+.30*patchTone,0.,1.));
+  vec3 stone=mix(vec3(.825,.991,1.140),vec3(1.209,1.045,.835),lit);
+  vec3 leaf=mix(vec3(.422,1.017,.886),vec3(1.128,1.095,.574),clamp(face*.34+lit*.65+.16*smoothstep(4.,17.,P.y)+.30*patchTone,0.,1.));
   c=mix(c,l*mix(leaf,stone,rock),uTone*mix(.65,.91,rock));
-  c+=vec3(.048,.070,.024)*fres3*(1.-rock)*lit;
+  // 背光葉尖透暖光，露天石稜接天光。用現有的可見度與夾角避免產生整圈亮邊。
+  c+=mix(vec3(.067,.086,.025),vec3(.073,.085,.108),rock)*fres3*lit;
   // 岩腳乾濕交界以層理打散。波峰掠過時，朝光面才有細亮的水痕與薄水膜天光反射。
   float band=P.y+.13*(l-.38)+.145*grain;
   // 下部濕石的凹部偏暗，積水的平面反射較多天光。
-  c*=1.+rock*(.32*grain-.26*max(-n.y,0.))*clamp(1.22-.095*d,0.,1.);
+  c*=1.+rock*(.226*grain-.29*max(-n.y,0.))*clamp(1.22-.095*d,0.,1.);
   float wet=rock*(1.-smoothstep(.012,.39,band));
   c*=vec3(1.)-wet*vec3(.365,.291,.218);
-  c+=(uSkyLow*(.16*wFres)+uGlow*(.24*wSpec*lit))*wet*clamp(1.35-.022*d,0.,1.);
+  c+=film*wet*clamp(1.35-.022*d,0.,1.);
   if(band<.22 && band>-.22) {
     float tide=.017+.023*sin(dot(P.xz,vec2(2.23,-1.02))+uTime*.97+3.1);
     // 隨像素覆蓋範圍收斂岸線亮邊，遠岸不閃爍。
     float span=clamp(d*.0016,0.,.074);
     float edge=(1.-smoothstep(.006,.06+span,abs(band-tide)))*(.06/(.06+span));
-    c+=vec3(.084,.137,.156)*edge*wet*(.25+up+face*.38);
+    c+=vec3(.113,.186,.208)*edge*wet*(.25+up+face*.38);
   }
   c*=mix(1.,uT.y,rock*uTone)*mix(1.,.888-.098*rock,uGrade);
-  c=clamp(c,0.,1.);
-  c+=c*(1.-c)*(2.*c-1.)*(.25*uGrade+uT.z*uTone*.71);
+  c=clamp(c-.46*max(c-.774,vec3(0.)),0.,1.);
+  c+=c*(1.-c)*(2.*c-1.)*(.279*uGrade+uT.z*uTone*.70);
   c=mix(c,dot(c,vec3(.32,.52,.16))*vec3(.82,.98,1.2),uBlue*.38);
   o=vec4(mix(c,estuaryColor,uEstuary)*vAir.a+vAir.rgb,1.);
 }`;
@@ -1398,7 +1407,11 @@ async function createWorld(ctx) {
         // 向外保留容差；山稜抬升套用與主地塊一致的最大高度。
         a=org[0]+step*a-.012; b=org[1]+step*b-.012; d=org[2]+step*d-.012;
         A=org[0]+step*A+.012; B=org[1]+step*B+.012; D=org[2]+step*D+.012;
-        if(D>38 && a<26 && B>0) B+=B*B/(B+2);
+        if(D>38 && a<26 && B>0) {
+          // tall() 的上界取盒內最大的 z、最小的 x；保留整個山高控制範圍。
+          const u=Math.min(1,(D-38)/22), v=Math.max(0,a/26);
+          B+=B*B/(B+2)*(u*u*(3-2*u))*(1-v*v*(3-2*v));
+        }
         ends[n/6]=j; boxes[n++]=a; boxes[n++]=b; boxes[n++]=d; boxes[n++]=A; boxes[n++]=B; boxes[n++]=D;
       }
       c.hi=n;
@@ -1408,9 +1421,30 @@ async function createWorld(ctx) {
 
   // 主畫面和倒影各記一份「看得見的地塊」。名單用放寬一點的視野算（走 .8～3 公尺、轉 2 度以內都包含在內），
   // 鏡頭還在放寬的範圍裡就直接沿用，不用每格重算；真正的邊界由顯示卡裁，畫面一點都不變（2026-12-30）。
-  const nativeMulti=!!X("WEBGL_multi_draw"), WIDER=1/1.07, P_SLACK=.004;
+  const nativeMulti=!!X("WEBGL_multi_draw"), WIDER=1/1.054, P_SLACK=.004;
   const newView=()=>({ok:false,cam:null,p:0,road:0,free:false,order:false,d:0,w:0,h:0,x:0,y:0,z:0,slack:0,st:[],ct:[],n:[],near:[],shown:[],tris:[]});
   const mainView=newView(), wetView=newView(), chunkMask=new Uint8Array(1024);
+  /* 看得見表（2027-01-01）：鏡頭的路是固定的，所以每走半個百分點的路，哪些小塊（144 個三角形）真的會出現在畫面上，都先用兩倍細的畫面、各種螢幕比例算好了。
+     被山擋住的小塊不送進顯示卡：海岸那段少一半三角形，畫出來的每一個點都一樣。沒有表、表對不上（路線或地形改過）、自由探索、從空中飛的時候，照原本的方式全部畫。
+     改過 index3/route*.js 或地形以後要重算：docs/首頁-效能-0101/tools/bake.cjs。?see=0＝不用表 */
+  const see={on:Q.get("see")!=="0",tab:[],now:null,wet:false};
+  const seeKind=f=>{ const a=f.w/f.h; return !see.on || !nativeMulti || f.explore || f.air>=0 || a<.42 || a>2.7 ? -1 : a>=1 ? 0 : a<=.5625 ? 1 : 2; };
+  async function seeLoad(id) {
+    see.tab[id]=null;
+    try {
+      const r=await fetch(new URL("./index3/see-"+id+".bin?v=1",import.meta.url)); if(!r.ok)return;
+      const buf=await r.arrayBuffer(), d=new Uint8Array(buf); await calm();
+      const last=d[0], n=d[1]|d[2]<<8, head=new Uint32Array(buf,4,2), way=new Float32Array(buf,12,155), words=n+31>>5, rows=new Uint32Array((last+2)*words);
+      let all=0,chunks=0,mark=0; for(const m of pages){ m.seeAt=all; m.seeChunk=chunks; all+=m.boxes.length/6; chunks+=m.chunks.length; for(let i=0;i<m.ends.length;i++)mark=mark*31+m.ends[i]>>>0; for(let i=0;i<m.boxes.length;i++)mark=mark*31+Math.round(m.boxes[i]*64)>>>0; }
+      let code=0; for(let i=0;i<TALL.length;i++)code=code*31+TALL.charCodeAt(i)>>>0;
+      const road=createRoad({still:true}), o={}; road.resize(id?390:1600,id?844:900); let same=all===n && mark===head[0] && code===head[1];
+      for(let i=0;same && i<31;i++){ road.at(i*.04,o); ["x","y","z","yaw","pitch"].forEach((k,j)=>{ if(Math.abs(o[k]-way[i*5+j])>.004)same=false; }); }
+      if(!same){ console.warn("看得見表和現在的路線或地形對不上，這次照原本的方式畫"); return; }
+      for(let i=0,at=632;i<n;i++)for(let k=d[at++];k>0;k--){ const a=d[at++],b=d[at++]; for(let j=a;j<=b;j++)rows[j*words+(i>>5)]|=1<<(i&31); }
+      const any=new Uint8Array((last+2)*chunks); for(const m of pages){ await calm(); m.chunks.forEach((c,k)=>{ for(let j=0;j<last+2;j++)for(let i=m.seeAt+c.lo/6,e=m.seeAt+c.hi/6;i<e;i++)if(rows[j*words+(i>>5)]>>>(i&31)&1){ any[j*chunks+m.seeChunk+k]=1; break; } }); }
+      see.tab[id]={id,last,words,rows,chunks,any};
+    } catch(e) { console.warn("看得見表：",e.message); }
+  }
   const TIGHT=new Float64Array(16), front=b=>{ for(let i=0;i<16;i+=4)if(TIGHT[i]*(TIGHT[i]>0?b[3]:b[0])+TIGHT[i+1]*(TIGHT[i+1]>0?b[4]:b[1])+TIGHT[i+2]*(TIGHT[i+2]>0?b[5]:b[2])+TIGHT[i+3]<0)return false; return true; };   /* 沒有放寬的視野：只用來排先後，在畫面裡的近的先畫 */
   const positive=new Uint8Array(15), negative=new Uint8Array(15);   /* 左右上下和近處五個面；遠處不用裁 */
   let nativeOrder=false, wideView=false, view=mainView;
@@ -1429,10 +1463,13 @@ async function createWorld(ctx) {
   function prepareView(cam,main) {
     const V=view=main?mainView:wetView;
     shared.uFine.value=main ? Math.max(0,fine) : 0;
-    if(V.ok && V.cam===cam && V.free===free && V.order===nativeOrder && (free || Math.abs(nowP-V.p)<=P_SLACK && V.road===road &&
+    const T=main ? see.now : null, key=T ? T.id*2+(see.wet?2:1) : 0;
+    if(V.ok && V.see===key && V.cam===cam && V.free===free && V.order===nativeOrder && (free || Math.abs(nowP-V.p)<=P_SLACK && V.road===road &&
         V.d===seen.d && V.w===seen.w && V.h===seen.h) && holds(V,cam))return;
     const eye=cam.matrixWorld.elements,P=cam.projectionMatrix.elements,E=mat4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).elements;
-    Object.assign(V,{ok:true,cam,free,order:nativeOrder,p:nowP,road,d:seen.d,w:seen.w,h:seen.h,x:eye[12],y:eye[13],z:eye[14],slack:Math.min(3,.8+.04*Math.abs(eye[13]))});
+    V.ok=true; V.see=key; V.cam=cam; V.free=free; V.order=nativeOrder; V.p=nowP; V.road=road;
+    V.d=seen.d; V.w=seen.w; V.h=seen.h;
+    V.x=eye[12]; V.y=eye[13]; V.z=eye[14]; V.slack=Math.min(2.56,.68+.035*Math.abs(V.y));
     V.side||=new Float64Array(12);
     for(let i=0;i<5;i++){
       const a=i>>1,s=(i&1?1:-1)*(i<4?WIDER:-1);
@@ -1448,7 +1485,8 @@ async function createWorld(ctx) {
       positive[j]=hi?k+3:k;
       negative[j]=hi?k:k+3;
     }
-    pages.forEach((m,i)=>list(m,i,V,main));
+    const row=T ? see.wet ? T.last+1 : nowP*200|0 : 0;
+    for(let i=0;i<pages.length;i++)list(pages[i],i,V,main,T,row);
   }
   // 父區塊整塊在視野內就直接沿用，只有跨在邊界上的才檢查子範圍。只剔除整盒都在平面外的面。
   function intersects(b) {
@@ -1460,20 +1498,27 @@ async function createWorld(ctx) {
     }
     return mask;
   }
-  function list(mesh,at,V,main) {
+  const GAP=144*3*1;   /* 中間只隔幾小塊看不到的就一起送：分太多段，顯示卡的驅動反而累 */
+  function list(mesh,at,V,main,T,row) {
     const x=V.x,y=V.y,z=V.z,by=mesh.bytes,runs=mesh.runs,C=mesh.chunks,B=mesh.boxes,ends=mesh.ends;
     const st=V.st[at]||=new Int32Array(mesh._multiDrawStarts.length),ct=V.ct[at]||=new Int32Array(st.length),phoneOrder=main && nativeOrder;
     let n=0,near=1e9,run=null,shown=0;
+    const any=T && T.any, seenAt=T ? row*T.chunks+mesh.seeChunk : 0, bits=T && T.rows, word=T ? row*T.words : 0;
     for(let k=0;k<C.length;k++) {
       const c=C[k],b=c.box;
       if(!free && !inP(road ? main ? c.q : c.n : main ? c.p : c.m,.006+P_SLACK) && !(wideView && poke(b))) {run=null;continue;}
       const mask=intersects(b);
       if(mask<0) {run=null;continue;}
-      const dx=Math.max(b[0]-x,0,x-b[3]),dy=Math.max(b[1]-y,0,y-b[4]),dz=Math.max(b[2]-z,0,z-b[5]);
-      let dist=dx*dx+dy*dy+dz*dz;
-      if(!front(b))dist+=1e6;else if(dist<near)near=dist;
-      if(!run) { run=runs[n] || (runs[n]={});run.first=k;run.d=dist;n++; }
-      else if(dist<run.d)run.d=dist;
+      if(!run) { run=runs[n] || (runs[n]={}); run.first=k; run.d=Infinity; n++; }
+      // 手機河口使用原始繪製順序，不重算用不到的距離與第二組視錐測試。
+      if(!phoneOrder){
+        const dx=Math.max(b[0]-x,0,x-b[3]),dy=Math.max(b[1]-y,0,y-b[4]),dz=Math.max(b[2]-z,0,z-b[5]);
+        let dist=dx*dx+dy*dy+dz*dz;
+        if(dist<run.d || dist<near) {
+          if(!front(b))dist+=1e6;else if(dist<near)near=dist;
+          if(dist<run.d)run.d=dist;
+        }
+      }
       run.last=k;chunkMask[k]=mask;shown++;
     }
     if(!phoneOrder) for(let i=1;i<n;i++) {
@@ -1483,12 +1528,14 @@ async function createWorld(ctx) {
     }
     let total=0,items=0,stop=-1;
     for(let i=0;i<n;i++)for(let k=runs[i].first,last=runs[i].last;k<=last;k++) {
+      if(any && !any[seenAt+k])continue;   /* 順序照舊，只在最後一步略過：同一個深度的點才會由同一塊來畫 */
       const c=C[k],mask=chunkMask[k];
-      if(!B || !mask) {
+      if(!B || !mask && !T) {
         if(c.start===stop)ct[items-1]+=c.count;else {st[items]=c.start*by;ct[items++]=c.count;}
         stop=c.start+c.count;total+=c.count;continue;
       }
-      for(let m=c.lo;m<c.hi;m+=6){
+      for(let m=c.lo,s=T ? mesh.seeAt+c.lo/6 : 0,from=ends[c.lo/6];m<c.hi;m+=6,s++){
+        if(T && !(bits[word+(s>>5)]>>>(s&31)&1))continue;
         let possible=mask;
         while(possible){
           const side=31-Math.clz32(possible),a=side*4,j=side*3;
@@ -1497,7 +1544,9 @@ async function createWorld(ctx) {
         }
         if(possible)continue;
         const pos=ends[m/6],size=ends[m/6+1]-pos;
-        if(pos===stop)ct[items-1]+=size;else {st[items]=pos*by;ct[items++]=size;}
+        if(pos===stop)ct[items-1]+=size;
+        else if(T && stop>=from && pos>stop && pos-stop<=GAP){ct[items-1]+=pos-stop+size;total+=pos-stop;}
+        else {st[items]=pos*by;ct[items++]=size;}
         stop=pos+size;total+=size;
       }
     }
@@ -1520,7 +1569,7 @@ async function createWorld(ctx) {
   async function shape(g) { shared.uOrg.value.set(...g.org, g.step * 65535);
     { const n = 65, ge = new THREE.PlaneGeometry(256, 256, n - 1, n - 1).rotateX(-Math.PI / 2), a = ge.attributes.position; for (let i = 0; i < n * n; i++) a.setY(i, g.low[i]); ge.computeVertexNormals(); ge.deleteAttribute("uv"); bed = new THREE.Mesh(ge, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: BED[0], fragmentShader: BED[1], uniforms: shared })); bed.name = "world-bed"; bed.frustumCulled = bed.matrixAutoUpdate = bed.visible = false; bed.renderOrder = .5; object.add(bed); }
     for (const q of g.pages) { tidy(q, g); const ge = new THREE.BufferGeometry(), ib = new THREE.InterleavedBuffer(q.vert, 6); ge.setAttribute("position", new THREE.InterleavedBufferAttribute(ib, 3, 0, true)); ge.setAttribute("nuv", new THREE.InterleavedBufferAttribute(ib, 3, 3, true)); const ix = new THREE.BufferAttribute(q.index, 1); ge.setIndex(ix); ge.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4); ib.onUpload(function () { this.array = new Uint16Array(0); }); ix.onUpload(function () { this.array = new this.array.constructor(0); });
-      const mat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG.replace("__MOBILE__",String(ctx.tier === "low")), uniforms: { ...shared, tMap: { value: null }, tSun: { value: null }, uSize: { value: 4096 } }, side: Q.get("side") === "2" ? THREE.DoubleSide : THREE.FrontSide }), mesh = new THREE.Mesh(ge, mat);
+      const mat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG.replace("__MOBILE__",String(ctx.tier === "low")), uniforms: { ...shared, tMap: { value: null }, tSun: { value: null } }, side: Q.get("side") === "2" ? THREE.DoubleSide : THREE.FrontSide }), mesh = new THREE.Mesh(ge, mat);
       const boxes=nativeMulti?divide(q,g):null, capacity=boxes?boxes.length/6:q.chunks.length;
       Object.assign(mesh, { boxes, ends:q.ends, name: "world-" + q.page, isBatchedMesh: true, _multiDrawInstances: null, _multiDrawStarts: new Int32Array(capacity), _multiDrawCounts: new Int32Array(capacity), _multiDrawCount: 0, chunks: q.chunks, runs: [], bytes: q.index.BYTES_PER_ELEMENT, near: 0, visible: false, frustumCulled: false, matrixAutoUpdate: false, page: q.page, late: 0 });
       pages.push(mesh); object.add(mesh); }
@@ -1538,7 +1587,7 @@ async function createWorld(ctx) {
   function plan() { if (meta.need) return meta.need.map((v, i) => [i, v]).sort((a, b) => a[1] - b[1] || a[0] - b[0]); const need = new Map(), pts = [];   /* dev-pack.py 算好的；沒有就用距離估 */ for (let i = 0; i <= 100; i++) { walk[0].at(i / 50, w); pts.push([i / 50, w.x, w.y, w.z]); }
     for (const c of meta.chunks) { let at = 9; const b = c.box; for (const [p, x, y, z] of pts) { if (c.p && c.p.length && !c.p.some((v, i) => !(i & 1) && p >= v - .01 && p <= c.p[i + 1] + .01)) continue; if (Math.hypot(Math.max(b[0] - x, 0, x - b[3]), Math.max(b[1] - y, 0, y - b[4]), Math.max(b[2] - z, 0, z - b[5])) < 13) { at = p; break; } } need.set(c.page, Math.min(need.has(c.page) ? need.get(c.page) : 9, at)); }
     return [...need].sort((a, b) => a[1] - b[1] || a[0] - b[0]); }
-  function show(m, map, sun) { const old = m.visible && [m.material.uniforms.tMap.value, m.material.uniforms.tSun.value]; m.material.uniforms.tMap.value = map; m.material.uniforms.tSun.value = sun; m.material.uniforms.uSize.value = map.size; m.visible = true;
+  function show(m, map, sun) { const old = m.visible && [m.material.uniforms.tMap.value, m.material.uniforms.tSun.value]; m.material.uniforms.tMap.value = map; m.material.uniforms.tSun.value = sun; m.visible = true;
     if (old) { m.late = Math.log2(map.size / old[0].size); m.fade = map; old[0] !== map && old[0].free(); old[1].free(); lod(m); } }
   /* 後來才到的清楚版：從糊的那一級慢慢變清楚 */
   function lod(m) { renderer.state.bindTexture(gl.TEXTURE_2D, m.fade.gl); gl.texParameterf(gl.TEXTURE_2D, gl.TEXTURE_MIN_LOD, m.late > .01 ? m.late : -1000); if (m.late <= .01) { m.fade = null; m.late = 0; } }
@@ -1556,8 +1605,9 @@ async function createWorld(ctx) {
   const SWEEP_A = .395, SWEEP_B = 9;   /* 2026-12-29：.455 → .395，從山道升起來就走新的路，舊名單不能用 */
   const off = f => { const o = f.pose; if (f.explore) return true; if (!o || f.p === undefined) return false; for (let k = 0; k < 2; k++) { const i = f.w < f.h ? 1 - k : k; walk[i].at(f.p, w); if (Math.hypot(o.x - w.x, o.y - w.y, o.z - w.z) < 2.5 && Math.abs(Math.sin((o.yaw - w.yaw) / 2)) < .12 && Math.abs(o.pitch - w.pitch) < .2) { const c = (meta.cov || [[1.08, 2.1], [1.08, .5625]])[i]; seen.h = Math.tan(w.fov * Math.PI / 360) * c[0]; seen.w = seen.h * c[1]; road = i; const l = meta.cov[2]; seen.d = i && l && f.p >= l[1] && f.p <= l[2] ? l[0] : 1; return false; } } return true; };
   let lastP = 0;
-  function update(f) { nowP = f.p; free = (f.p > SWEEP_A && f.p < SWEEP_B) || off(f);   /* 四條河到海岸：鏡頭走新的路，舊名單不能用 */ { const g = Math.min(1, Math.max(0, ((f.q ?? f.p) - .33) / .13)); shared.uGrade.value = Q.has("grade") ? +Q.get("grade") : .4 + .6 * g * g * (3 - 2 * g); } moving = Math.abs(f.p - lastP) > 1e-5; lastP = f.p; Object.assign(stat, { draws: count.draws, tris: count.tris | 0, chunks: count.chunks, free }); count.draws = count.tris = count.chunks = 0; lastUpdate = performance.now(); if (bed) bed.visible = free || (road === 1 || f.w > f.h * 2.2) && f.p > .6 && f.p < 1.02; if (line.length) f.rest || !moving ? pump(3.2, 4.5e6) : pump(.65, 786432);
+  function update(f) { nowP = f.p; free = (f.p > SWEEP_A && f.p < SWEEP_B) || off(f);   /* 四條河到海岸：鏡頭走新的路，舊名單不能用 */ { const g = Math.min(1, Math.max(0, ((f.q ?? f.p) - .33) / .13)); shared.uGrade.value = Q.has("grade") ? +Q.get("grade") : .4 + .6 * g * g * (3 - 2 * g); } moving = Math.abs(f.p - lastP) > 1e-5; lastP = f.p; stat.draws=count.draws; stat.tris=count.tris|0; stat.chunks=count.chunks; stat.free=free; count.draws = count.tris = count.chunks = 0; lastUpdate = performance.now(); if (bed) bed.visible = free || (road === 1 || f.w > f.h * 2.2) && f.p > .6 && f.p < 1.02; if (line.length) f.rest || !moving ? pump(3.2, 4.5e6) : pump(.65, 786432);
     nativeOrder=ctx.phone && nativeMulti && !f.explore && nowP>=.51 && nowP<1.1;
+    { const id=stat.ready ? seeKind(f) : -1, T=id<0 ? null : see.tab[id]; if(T===undefined)seeLoad(id); see.wet=!!f.wet; see.now=T && (see.wet || nowP*200<T.last) ? T : null; }
     for (const m of pages) { m.renderOrder = -1 / (1 + m.near) * .001; if (m.fade) { m.late = Math.max(0, m.late - (f.dt || .016) * 2.6); lod(m); } } }
   const all = { object, ready, full: null, update, stats: () => ({ ...stat, dir: dir.slice(-12), color: colorFmt, sun: sunFmt, tier, pages: pages.length, pagesIn: pages.filter(m => m.visible).length, MB: +(bytesOn / 1048576).toFixed(1), queue: line.length }), uniforms: shared };
   all.full = ready.then(() => full); return all;
@@ -1637,37 +1687,36 @@ void main(){
   if(y<-.004){ o=vec4(uSkyLow,1.); return; }
   vec3 c=skyAt(vec3(d.x,max(y,.0),d.z));
   vec3 clearSky=c;
+  // 山谷和海岸沿同一片雲移動，讓交界處的光向保持連續。
+  vec2 q=d.xz/(max(y,0.)+.145);
+  vec2 drift=uTime*vec2(.0028,.00155);
+  vec3 bank=texture(tCloud,q*.465+drift+vec2(.321,.61)+uCam.xz*.0006).rgb;
   if(uEstuary<1.){
     float elev=smoothstep(.014,.52,y);
-    c*=mix(vec3(1.,1.,1.),vec3(.73,.908,.975),elev);
+    c*=mix(vec3(1.,1.,1.),vec3(.665,.871,.974),elev);
     // 風把原有的卷雲沿高度切開，兩層雲的移動速率略有差異。
-    vec2 q=d.xz/(max(y,0.)+.145);
     vec2 uv=vec2(dot(q,uCirM.xy),dot(q,uCirM.zw))+uCirO.xy;
     uv.y+=.024*sin(uv.x*16.+uTime*.018);
     float ci=texture(tCir,uv+vec2(.00093,-.00028)*uTime,uCirO.z).r;
-    vec2 drift=uTime*vec2(.0028,.00155);
-    vec3 bank=texture(tCloud,q*.465+drift+vec2(.321,.61)+uCam.xz*.0006).rgb;
     float high=bank.r;
     float forward=max(0.,dot(d,uSunDir)); forward*=forward; forward*=forward;
     float density=clamp((ci*(.61+high*.33)+high*.67-.035)*uCirrus*uCirA,0.,.92)*smoothstep(.018,.222,y);
     vec3 cloud=mix(vec3(.93,.972,1.),vec3(1.04,.983,.907),forward);
-    cloud*=mix(vec3(1.),vec3(.705,.79,.895)+vec3(.305,.248,.181)*(bank.g+bank.b*.68),high);
+    cloud*=mix(vec3(1.),vec3(.639,.744,.860)+vec3(.370,.287,.214)*(bank.g+bank.b*.68),high);
     c=mix(c,cloud,density*.82);
-    c+=vec3(.135,.115,.088)*(density*(1.-density)*3.2*forward);
+    c+=vec3(.172,.127,.077)*(density*(1.-density)*3.33*forward);
     c+=vec3(.115,.044,.016)*forward*forward*(1.-uDay)*(1.-density);
     float disk=dot(d-uSunDir,d-uSunDir);
     c=mix(c,vec3(1.,.998,.968), (1.-smoothstep(.000165,.00034,disk))*(1.-uDay));
-    c+=vec3(.128,.080,.039)*exp(-disk*131.)*(1.-uDay);
+    c+=vec3(.157,.086,.033)*exp(-disk*115.)*(1.-uDay);
   }
   if(uEstuary>0.){
-    // 高空捲雲沿用原紋理，低角度淡入水天交界的空氣層與遠海天際柔光。
-    vec2 q=d.xz/(max(y,0.)+.16);
-    vec2 uv=vec2(dot(q,vec2(.164,-.057))+uTime*.00035,dot(q,vec2(.153,.37)));
-    float ci=texture(tCir,uv+vec2(.36,.132)).r;
+    // 遠海以覆蓋率與雲底陰影切出薄雲，低角度保留霧中的遠山。
     float high=smoothstep(.015,.26,y), sunH=max(0.,dot(d,uSunDir)); sunH*=sunH; sunH*=sunH*sunH;
-    clearSky*=mix(vec3(1.),vec3(.805,.91,1.),high);
-    clearSky+=uGlow*(.028*sunH*(1.-smoothstep(0.,.28,y)));
-    clearSky=mix(clearSky,vec3(1.,.993,.961),ci*uCirrus*uSeaCirrus*.68*smoothstep(.018,.155,y));
+    clearSky*=mix(vec3(1.),vec3(.721,.872,1.014),high);
+    clearSky+=uGlow*(.055*sunH*(1.-smoothstep(0.,.28,y)));
+    vec3 silver=vec3(.768,.840,.935)+vec3(.19,.145,.097)*(bank.g+bank.b*.46);
+    clearSky=mix(clearSky,silver,bank.r*uCirrus*uSeaCirrus*.41*smoothstep(.021,.19,y));
     c=mix(c,clearSky,uEstuary);
   }
   /* 遠山：一張長條分兩段，出海那邊方位 -45…70 度、陸地後面 140…235 度；仰角 -.2…6.2 度 */
@@ -1678,7 +1727,7 @@ void main(){
     vec3 h=mix(uSkyLow,c,.50);
     float base=1.-smoothstep(.001,.033,y);
     vec3 k=mix(vec3(.145,.233,.35),vec3(.49,.572,.649),f.y);
-    float air=min(.98,.3+.607*f.z+base*.076);
+    float air=min(.98,.207+.656*f.z+base*.121);
     k=mix(k,h*.976,air);
     c=mix(c,k,f.x*uFar*step(v,1.));
   }
@@ -1705,29 +1754,32 @@ const { WU, WATER } = (() => {
    v＝水面的粗糙度（看不清楚的小波浪有多斜，斜率平方的平均值）：近處約 .004，遠處約 .02，靜的河 .002 */
 const v3 = (r, g, b) => new THREE.Vector3(r, g, b);
 const WU = {
-  uDeep: both(v3(.009, .056, .075), v3(.0065, .050, .084)),    /* 深水 */
-  uShoal: both(v3(.062, .251, .213), v3(.038, .200, .229)),   /* 淺水：亮一點的藍，只帶一點青 */
+  uDeep: both(v3(.006, .052, .079), v3(.0047, .045, .081)),    /* 深水 */
+  uShoal: both(v3(.059, .286, .225), v3(.036, .236, .245)),   /* 淺水：亮一點的藍，只帶一點青 */
   uFoamC: { value: v3(.62, .70, .77) },         /* 曬到太陽的白沫（陰影裡約乘 .4） */
-  uSunC: both(v3(1.0, .90, .76), v3(.78, .93, 1.06), v3(.32, .298, .245), .9),   /* 太陽在水上的反光（第三組是山谷裡的晨光：太陽在正前方，反光本來就很大片，所以淡很多，偏冷的白） */
+  uSunC: both(v3(1.0, .90, .76), v3(.78, .93, 1.06), v3(.372, .337, .258), .9),   /* 太陽在水上的反光（第三組是山谷裡的晨光：太陽在正前方，反光本來就很大片，所以淡很多，偏冷的白） */
   uClear: { value: .72 }                        /* 水多混：越大越快看不到底 */
 };
 const WATER = /* glsl */`
 uniform vec3 uDeep, uShoal, uFoamC, uSunC; uniform float uClear, uEstuary;
 /* 反光的比例：c＝法線和視線的夾角（cos），v＝粗糙度。有浪的海面，貼著看也不會變成整片鏡子 */
-float waterF(float c, float v){ float s=sqrt(v); return .02+.98*pow(1.-clamp(c,0.,1.),5.*exp(-2.69*s))/(1.+22.7*s*v); }
+float waterF(float c, float v){ float s=sqrt(v); return .0204+.9796*pow(1.-clamp(c,0.,1.),5.*exp2(-3.88*s))/(1.+22.7*s*v); }
 /* 水面照到的天空：V＝從水面指向鏡頭，N＝法線。越粗糙，照到的天空越高、越藍 */
 vec3 waterSky(vec3 V, vec3 N, float v){ vec3 r=reflect(-V,N); r.y=sqrt(r.y*r.y+.0009)+sqrt(v)*.55; r=normalize(r); float y=r.y, s=max(dot(r,uSunDir),0.); vec3 c=mix(uSkyLow,uSkyMid,1.-exp(-y*7.)); c=mix(c,uSkyUp,1.-exp(-y*1.9)); float g=uDay<1.?sunGlow(length(r-uSunDir)):0.; if(uDay>0.) g=mix(g,exp(-y*5.)*pow(s,4.)*.55,uDay); c=mix(c,uGlow,g); return c*c; }
 /* 太陽的碎光：越粗糙越寬、越淡 */
-vec3 waterGlint(vec3 V, vec3 N, float v){ vec3 h=normalize(V+uSunDir); float c=max(dot(N,h),.01), t=(1.-c*c)/(c*c), a=v*mix(1.75,2.,uEstuary)+.0006; float d=exp(-t/a)/(3.1416*a*c*c*c*c), f=.02+.98*pow(1.-max(dot(h,V),0.),5.); return uSunC*uSun*min(d*f*.25/max(V.y,.08),3.); }
+vec3 waterGlint(vec3 V, vec3 N, float v){ vec3 h=normalize(V+uSunDir); float c=max(dot(N,h),.01), c2=c*c, a=v*mix(1.64,1.84,uEstuary)+.00065;
+  float fall=(1.-c2)/(a*c2), g=1.-clamp(dot(h,V),0.,1.), g2=g*g;
+  float d=exp(-fall)/(a*c2*c2), f=.0204+.9796*g2*g2*g;
+  return uSunC*uSun*min(d*f*.07958/max(V.y,.08),2.65); }
 /* 水裡面透出來的顏色：depth＝水深，lit 0–1＝有沒有曬到太陽，up＝浪尖（薄的地方亮一點） */
-vec3 waterBody(float depth, float lit, float up){ vec3 k=exp(-max(depth,0.)*uClear*vec3(2.6,1.15,1.)); return (mix(uDeep,uShoal,k)+uShoal*up*.10)*(.62*uAmb+.38*lit*uSun); }
+vec3 waterBody(float depth, float lit, float up){ vec3 k=exp(-max(depth,0.)*uClear*vec3(2.75,1.205,1.02)); return (mix(uDeep,uShoal,k)+uShoal*up*.116)*(.558*uAmb+.442*lit*uSun); }
 /* 線性光 → 最後的顏色，順便加遠處的空氣 */
 vec3 waterOut(vec3 lin, vec3 P){ return airOn(sqrt(max(lin,0.)),P); }`;
 return { WU, WATER };
 })();
 const riverWater = seaPalette(WU, {
-  uDeep: both(new THREE.Vector3(.009, .056, .083), new THREE.Vector3(.007, .044, .084)),    /* 深水 */
-  uShoal: both(new THREE.Vector3(.051,.251,.228), new THREE.Vector3(.033,.194,.220)),   /* 淺水：亮一點的藍，只帶一點青 */
+  uDeep: both(new THREE.Vector3(.006, .050, .080), new THREE.Vector3(.0048, .042, .079)),    /* 深水 */
+  uShoal: both(new THREE.Vector3(.043,.284,.236), new THREE.Vector3(.032,.242,.243)),   /* 淺水：亮一點的藍，只帶一點青 */
 });
 
 /* ─────────────────── water/ripple ─────────────────── */
@@ -1756,8 +1808,8 @@ const SU = {
   uDeep: both(new THREE.Vector3(.014,.094,.157), new THREE.Vector3(.007,.077,.162))   /* 外海的深水：比河亮一點的鋼藍，不要變成深藏青（只管海，不動河） */
 };
 const ocean = seaPalette(SU, {
-  uWaveA: .076, uWaveB: .093, uSwell: .034, uFoam: 1.26, uSheen: .83,
-  uDeep: both(new THREE.Vector3(.020,.091,.164), new THREE.Vector3(.008,.062,.127))   /* 外海的深水：比河亮一點的鋼藍，不要變成深藏青（只管海，不動河） */
+  uWaveA: .078, uWaveB: .093, uSwell: .037, uFoam: 1.27, uSheen: .79,
+  uDeep: both(new THREE.Vector3(.016,.091,.162), new THREE.Vector3(.006,.058,.124))   /* 外海的深水：比河亮一點的鋼藍，不要變成深藏青（只管海，不動河） */
 });
 const VS = /* glsl */`precision highp float; in vec3 position; uniform mat4 viewMatrix, projectionMatrix; out vec3 P;
 void main(){ P=position; vec4 c=projectionMatrix*viewMatrix*vec4(P,1.); c.z=min(c.z,c.w*.99999); gl_Position=c; }`;   /* 最遠那圈超過鏡頭能看的距離，壓回來 */
@@ -1779,7 +1831,7 @@ void main(){
   /* 風吹過的大片明暗：從高處看不會整片一樣 */
   vec4 g=textureLod(tFoam,p*vec2(.0031,.0052)+vec2(uTime*.0011,-uTime*.0016),log2(max(1.,px*1.71))); float gust=g.y;
   /* 兩層浪：大小差 4.6 倍，照各自該有的速度走；再加兩道很長的湧浪（用算的） */
-  vec4 a=texture(tWave,RA*p/71.-vec2(0.,uTime*.0245)), b=textureLod(tWave,RB*p/13.85-vec2(0.,uTime*.0530),log2(max(1.,px*24.))); float ga=uWaveA*(.5+.5*ex), gb=uWaveB*(.35+.95*gust)*(.45+.55*ex);
+  vec4 a=texture(tWave,RA*p/71.-vec2(0.,uTime*.0245)), b=textureLod(tWave,RB*p/13.85+(g.yz-.5)*.157-vec2(0.,uTime*.0530),log2(max(1.,px*24.))); float ga=uWaveA*(.5+.5*ex), gb=uWaveB*(.35+.95*gust)*(.45+.55*ex);
   float kb=1.-.78*sm(.030,.085,px), ka=1.+.35*sm(.03,.10,px)*V.y; vec2 sa=(a.xy-.5)*8.*ka, sb=(b.xy-.5)*8.*kb;   /* 高處往下看：小浪比一個畫素還細，交叉起來像布紋，收進粗糙度；大浪清楚一點 */ float v=ga*ga*max(a.z*8.-dot(sa,sa),0.)+gb*gb*max(b.z*8.-dot(sb,sb),0.)+.0012+.0022*gust; float top=sm(.52,.90,V.y), flat_=mix(1.,mix(.32,.34,uEstuary),top); vec2 s=(sa*ga*flat_)*RA+(sb*gb)*RB;
   float w1=dot(p,vec2(.072,.232))-uTime*.77+g.z*5., w2=dot(p,vec2(-.060,.345))-uTime*.93+gust*4.; s+=uSwell*flat_*ex*(vec2(.296,.955)*cos(w1)*(.6+.4*sin(w2*.23+1.))+vec2(-.171,.985)*cos(w2)*.6)*exp(-l*.0025);
   float nr=1.-sm(16.,46.,l); if(nr>.01) s+=((textureLod(tWave,RC*p/4.3-vec2(0.,uTime*.105),log2(max(px*70.,1.))).xy-.5)*(mix(.51,.42,uEstuary)*nr*(.45+.8*gust)))*RC;   /* 很近才看得到的細紋 */
@@ -1795,10 +1847,10 @@ void main(){
       float str=mix(textureLod(tRim,vec2(an*n0,rd*2./P0)+dr+.13,l0).r,textureLod(tRim,vec2(an*n0*2.,rd*4./P0)+dr+.61,l1).r,kf);
       vec4 net=mix(textureLod(tRim,vec2(rd*1.6/P0,an*n0*2.)+dr.yx+vec2(.42,.2),l0),textureLod(tRim,vec2(rd*3.2/P0,an*n0*4.)+dr.yx+vec2(.42,.7),l1),kf);
       d+=(str-.5)*1.25+(net.g-.5)*.55; A*=mix(.22,1.12,sm(.18,.80,.5+.30*sin(an*18.85+1.1+1.3*sin(an*12.566-uTime*.10))+.22*sin(an*37.7+uTime*.13)));   /* 白沫只在幾段比較濃，其他地方是乾淨的水 */
-      float back=d>0.?exp(-d*.60):exp(d*.80), m=clamp(back*A,0.,1.), th=net.g*.70+net.b*.26+str*.34+m*.58-1.08;
+      float back=d>0.?exp(-d*.62):exp(d*.79), m=clamp(back*A,0.,1.), th=net.g*.70+net.b*.26+str*.34+m*.58-1.08;
       float web=sm(0.,.42,th)*.62*A, thr=sm(.50,.94,str)*exp(-d*d*(d>0.?.45:1.))*.62*A, ln=exp(-d*d*9.)*(.08+.66*sm(.32,.82,str*.75+net.g*.45-.08))*A;
       burst=1.-(1.-web)*(1.-thr)*(1.-ln); burst=max(burst,sm(.35,.9,net.a)*exp(d>0.?-d*.9:d*1.2)*.60*A); milk=m*.10; } } }
-  float vl=length(V.xz)+1e-4, sl=max(dot(s,V.xz)/vl,0.), lim=V.y*.9/vl; s-=V.xz/vl*(sl-sl/(1.+sl/lim));   /* 背對鏡頭的浪面會被前面的浪擋住：壓平，才不會冒出一塊一塊平平的亮片 */
+  float vl=length(V.xz)+1e-4, sl=max(dot(s,V.xz),0.); s-=V.xz*(sl*sl/(vl*vl*max(sl+V.y*.9,.00001)));   /* 背對鏡頭的浪面會被前面的浪擋住：壓平，才不會冒出一塊一塊平平的亮片 */
   vec3 N=normalize(vec3(-s.x,1.,-s.y)); float up=max(a.w-.5,0.)*1.6+max(b.w-.5,0.)*.5+clamp(rip*2.2,-.25,.55), ns=max(dot(N,uSunDir),0.);
   // 岸邊的退浪與外海碎白帽共用一張圖；遠處以同一個風場的波峰代替細泡。
   vec2 foamUV=p/9.7+s*.125+vec2(-.0027,.005)*uTime;
@@ -1815,15 +1867,15 @@ void main(){
     den=clamp((band*(.56+.30*hit+.34*n)+e*front*.60+exp(-max(d,0.)*.933)*(.24-.18*c)*(.64+1.3*n))*uFoam,0.,.92);
     if(den>.015)lace=mix(lace,textureLod(tFoam,p/3.4+s*.16,log2(max(px*110.,1.))).x,.38);
   }
-  float cap=sm(.0,.16,(b.w-.5)+(a.w-.5)*.9+(gust-.5)*.34+n*.22-.474)*sm(.2,.8,ex)*uCaps*(1.-sm(.5,.8,V.y));
+  float cap=sm(.0,.18,(b.w-.5)+(a.w-.5)*.9+(gust-.5)*.34+n*.22-.457)*sm(.2,.8,ex)*uCaps*(1.-sm(.5,.8,V.y));
   float fw=.155+min(px*.69,.21), fo=sm(1.-den-fw,1.-den+fw,lace)*sm(.02,.13,den);
   cap*=(.24+.76*f.x)*sm(12.,48.,l); cap*=cap;
-  float fm=max(fo*(.40+.47*den),cap*.94);
+  float fm=max(fo*(.42+.47*den),cap*.96);
   /* 水：朝太陽的浪面亮一點，背太陽的暗一點；淺的地方底下有深有淺，不會是一圈均勻的光 */
-  float dz=max(depth+(n*2.35+(g.z-.5)*2.)*sm(.4,3.,depth),0.);
-  float slope=max(mix(1.,ns/uSunDir.y,lit*mix(.9,1.5,top)),mix(.56,.86,top));
-  vec3 body=waterBody(dz,lit,up)*(.82+.36*gust)*slope*(1.+.18*(g.z-.5)*top);
-  body*=mix(vec3(1.),vec3(.62,.60,.65),sm(.40,.85,V.y)*sm(1.,6.,dz));
+  float dz=max(depth+(n*2.54+(g.z-.5)*2.16)*sm(.4,3.,depth),0.);
+  float slope=max(mix(1.,ns/uSunDir.y,lit*mix(.942,1.64,top)),mix(.55,.85,top));
+  vec3 body=waterBody(dz,lit,up)*(.771+.458*gust)*slope*(1.+.218*(g.z-.5)*top);
+  body*=mix(vec3(1.),vec3(.576,.595,.663),sm(.432,.862,V.y)*sm(1.,6.,dz));
   body=mix(body,uShoal*(.44+.62*lit),min(den*.63,.56)); v+=fm*.03;
   float F=waterF(max(dot(N,V),.02),v); F+=uSheen*(1.-.6*uTone)*F*(1.-F); vec3 sky=waterSky(V,N,v);
   vec2 q=-V.xz/vl; float hill=max(sm(.45,.80,q.y),.42*sm(.40,.86,q.x)*sm(.05,.40,-q.y)*sm(.055,.004,V.y));   /* 遠山腳下的水照到的是山，不是天空，比較暗 */
@@ -1832,12 +1884,17 @@ void main(){
   /* 海面上的水滴：照波浪真的方向反射，波一動倒影就跟著碎開 */
   if(uOrbs>.5)for(int i=0;i<4;i++)if(uOrbA[i]>.004){ vec3 c=uOrb[i].xyz-P; float R=uOrb[i].w; if(dot(c,c)<R*R*64.){ vec3 rv=reflect(-V,normalize(vec3(N.x*.62,N.y,N.z*.62))); rv.y=max(rv.y,.02); rv=normalize(rv); float t=dot(rv,c); vec3 e=(c-rv*t)/R; float q=dot(e,e), a1=(1.-sm(.55,1.45,q))*step(0.,t)*uOrbA[i]*(1.-sm(3.,8.,t/R));
     vec3 oc=mix(vec3(.030,.105,.170),vec3(.17,.34,.46),sm(.45,1.05,q)*(.45+.55*sm(.3,-.8,e.y))); sky=mix(sky,oc,a1*.92); F=mix(F,max(F,.42),a1); body*=1.-.42*uOrbA[i]*exp(-dot(c.xz,c.xz)/(R*R)*1.1)*sm(2.6,.2,c.y/R); } }
-  vec2 sz=uSunDir.xz/length(uSunDir.xz); float az=max(dot(-V.xz/vl,sz),0.), sg=az*az*az*az*sm(.80,.20,V.y)*uSunGlow, tw=sm(-.015,.075,-dot(s,sz))*(.55+.9*gust);   /* 朝太陽那一側的海面有一片碎光與波峰翡翠色次表面透光 */
+  vec2 sz=normalize(uSunDir.xz); float az=max(dot(-V.xz/vl,sz),0.), sg=az*az*az*az*sm(.80,.20,V.y)*uSunGlow, tw=sm(-.008,.071,-dot(s,sz))*(.43+1.01*gust);   /* 朝太陽那一側的海面有一片碎光與波峰翡翠色次表面透光 */
   float sss=clamp(up,0.,.85)*(.32+.68*az*az)*(1.-sm(2.4,11.5,dz))*lit;
-  body+=vec3(.015,.086,.092)*sss*uSun;
-  vec3 col=body*(1.-F)+sky*F+(waterGlint(V,N,v)*mix(1.,.62,uEase)+uSunC*uSun*sg*tw*mix(1.,.32,uEase))*lit*mix(1.,sm(.5,12.,d),uEase);
-  vec3 fc=uFoamC*(.42*uAmb+1.35*lit*uSun*ns*.384/uSunDir.y)*(.62+.44*lace)*(.93+.15*sm(-.03,.08,-dot(s,sz))); fc=mix(fc,body*2.2,.24); if(uBall.w>.001){ vec2 sd=(p-uBall.xy)/uBall.z; float e2=dot(sd,sd); if(e2<7.){ col*=1.-uBall.w*exp(-e2*1.15);
-    if(uTouch.w>.001){ vec2 k=vec2(dot(sd,-sz),dot(sd,vec2(sz.y,-sz.x)))+(b.xy-.5)*.9; k*=vec2(1.7,2.6); float c0=exp(-dot(k,k)*3.); col+=vec3(.085,.250,.310)*c0*uTouch.w*(.50+1.*b.z)*lit; } } }   /* 光穿過水滴，在它的影子裡聚成一小片，越靠近水越亮 */ col=mix(col,fc,fm);   /* 白沫裡透一點海的顏色與受光起伏，才像是水的一部分 */
+  body+=vec3(.017,.122,.118)*sss*uSun;
+  vec3 col=body*(1.-F)+sky*F+(waterGlint(V,N,v)*mix(1.,.62,uEase)+uSunC*uSun*sg*tw*mix(1.08,.361,uEase))*lit*mix(1.,sm(.5,12.,d),uEase);
+  if(uBall.w>.001){ vec2 sd=(p-uBall.xy)/uBall.z; float e2=dot(sd,sd); if(e2<7.){ col*=1.-uBall.w*exp(-e2*1.15);
+    if(uTouch.w>.001){ vec2 k=vec2(dot(sd,-sz),dot(sd,vec2(sz.y,-sz.x)))+(b.xy-.5)*.9; k*=vec2(1.7,2.6); float c0=exp(-dot(k,k)*3.); col+=vec3(.098,.316,.374)*c0*uTouch.w*(.50+1.*b.z)*lit; } } }   /* 光穿過水滴，在它的影子裡聚成一小片，越靠近水越亮 */
+  // 只有浪花覆蓋的地方需要混白沫和透射光。外海不做這段著色。
+  if(fm>0.){
+    vec3 fc=uFoamC*(.40*uAmb+.542*lit*uSun*ns/uSunDir.y)*(.58+.52*lace)*(.90+.20*sm(-.03,.08,-dot(s,sz)));
+    col=mix(col,mix(fc,body*2.16,.225),fm);
+  }
   if(uBurst.w>.001){ float gr=length((p-uRip.xy)*uRip.z+(a.xy-.5)*.5); if(gr<2.4)col=mix(col,vec3(.030,.128,.270)*(.80+.50*ns/uSunDir.y)*(.8+.4*b.z),uBurst.w*exp(-pow(gr*.88,4.))); }   /* 水滴沉下去以後，底下那片海的光先透上來：開口就是從這裡長出來的 */
   if(milk+burst>.001){ col=mix(col,vec3(.18,.42,.58),milk*.8); col=mix(col,mix(vec3(.36,.61,.76),vec3(.85,.93,.97),burst),burst); }
   col=waterOut(col,P)*mix(vec3(1.),vec3(.86,.87,.875),hill*sm(80.,300.,l));
@@ -1909,7 +1966,7 @@ vec2 rings(vec2 w, vec2 a, inout float lead){ vec2 g=vec2(0.), q=w-uDropA.xy; fl
 vec2 jump(float n){ return fract(n*vec2(.7548777,.5698403)); }
 /* 順流的小波浪：兩拍輪流，各自漂一小段再換位置；除以 √(兩拍平方和) 才不會一明一暗。回傳 斜率 xy、泡沫、斜率平方 */
 vec4 flowTile(float s, float cov, float soft, float t0){
-  float t=uTime/T+vPh+t0, a=fract(t), b=fract(t+.5), wa=1.-abs(2.*a-1.), wb=1.-wa, n=1./sqrt(wa*wa+wb*wb);
+  float t=uTime/T+vPh+t0, a=fract(t), b=fract(t+.5), wa=1.-abs(2.*a-1.), wb=1.-wa, n=inversesqrt(wa*wa+wb*wb);
   vec2 q=P.xz/s, d=vFlow*(T/s); vec4 A=texture(tTile,q-d*(a-.5)+jump(floor(t))), B=texture(tTile,q-d*(b-.5)+jump(floor(t+.5)+37.));
   vec2 e=vec2(1.-cov,1.-cov+soft+cov*.6); return vec4(((A.xy-.5)*wa+(B.xy-.5)*wb)*7.2*n, smoothstep(e.x,e.y,A.b)*wa+smoothstep(e.x,e.y,B.b)*wb, (A.a*wa*wa+B.a*wb*wb)*n*n*16.); }
 void main(){
@@ -1920,7 +1977,7 @@ void main(){
   if(FINE&&near>.0){ vec4 k=flowTile(1.76,cov*.96,.52,.31); s+=k.xy*amp*.62*near; ms+=k.w*amp*amp*.38*near; fo=mix(fo,k.z*(.35+.65*smoothstep(0.,.5,w.z+cov*.4)),near); }
   float v=mix(.00064,.0007,uEstuary)+r*.0022+max(ms-dot(s,s),0.)*.5+(FINE?1.-near:1.)*amp*amp*.35; s+=vBig*(1.+sea*1.5); float lead=0.; if(uDropA.z+uDropA.w+uDropR.w>.002) s+=rings(P.xz,s,lead);
   /* 背對鏡頭的波面其實被前面的浪擋住：把它壓平，才不會冒出一塊一塊的亮片 */
-  float vl=length(V.xz)+1e-4, sl=max(0.,dot(s,V.xz)/vl), lim=max(.0001,V.y*.85/vl); s-=(V.xz/vl)*(sl*sl/(lim+sl));
+  float vl=length(V.xz)+1e-4, sl=max(0.,dot(s,V.xz)); s-=V.xz*(sl*sl/(vl*vl*(max(.0001*vl,V.y*.85)+sl)));
   vec3 N=normalize(vec3(-s.x,1.,-s.y)); float c=max(dot(N,V),.02), edge=smoothstep(mix(.016,.025,uEstuary),mix(.167,.14,uEstuary),dep), F=waterF(c,v)*edge, amb=1./(1.+(vHo.x+vHo.y)*.8);
   /* 倒影：山道裡用真的倒影；從高處看，用算好的山壁高度分出山和天空 */
   vec3 sky=waterSky(V,N,v), R=reflect(-V,N), ref=sky;
@@ -1936,20 +1993,21 @@ void main(){
   float depth=dep*uDark*mix(1.,.53,max(high,sea));
   vec3 body=waterBody(depth,sun,lift)*mix(mix(uTint,uTintHigh,high),vec3(1.77,2.19,2.29),sea);
   // 讓河床只在淺灘與浪峰透光，河心保持深藍；逆光淺急流加入碧綠次表面透射與岩岸張力細水線。
-  body*=1.+clamp(.20*w.y+.325*surge,-.29,.48)*high;
+  // 以同一次讀取的流向、浪峰和流速顯出淺灘的折光，貼著河道流動。
+  body*=1.+clamp(.275*w.y+.385*surge,-.33,.59)*high;
   float rFwd=max(0.,dot(-V,normalize(uSunDir+vec3(0.,-.32,0.)))); rFwd*=rFwd*rFwd;
-  body+=vec3(.014,.074,.070)*rFwd*sun*(1.-smoothstep(.08,1.35,dep))*(.32+lift)*edge;
-  body+=vec3(.004,.049,.036)*bank*edge*(.18+.82*sun)*clamp(.78+.32*w.x,0.,1.38);
+  body+=vec3(.016,.098,.086)*rFwd*sun*(1.-smoothstep(.08,1.35,dep))*(.32+lift)*edge;
+  body+=vec3(.003,.073,.059)*bank*edge*(.148+.852*sun)*clamp(.70+.54*w.x,0.,1.53);
   vec3 X=body*mix(amb,1.,sun*.6)*A*(1.-F)+ref*F;
-  float meniscus=exp(-dep*25.)*smoothstep(.005,.030,dep)*(1.-sea);
-  X+=uSkyLow*meniscus*(.048+.072*sun);
+  float meniscus=exp(-dep*21.)*smoothstep(.004,.031,dep)*(1.-sea);
+  X+=uSkyLow*meniscus*(.049+.091*sun);
   vec3 glint=waterGlint(V,N,v)*sun*edge*mix(1.,.36,high);
-  X+=glint/(1.+glint.x*mix(1.5,2.4,high));
+  X+=glint/(1.+glint.x*mix(1.31,2.19,high));
   X+=vec3(.108,.31,.431)*lead*(1.-F*.5);
   if(uDropP.w>.002){ vec3 Q=uDropP.xyz-P; float d=length(Q); if(d<18.){ float h=max(dot(N,normalize(V+Q/max(.0001,d))),0.); h*=h; h=(1.-h)/max(h,.05); X+=uSkyLow*vec3(.80,1.,1.20)*(exp(-h/.0050)+exp(-h/.026)*.34)*uDropP.w*(1.-smoothstep(9.,18.,d))*edge; } }   /* 碎光太亮會像破圖，收在一半以內；從高處看再收一點 */
-  float wash=high*(1.-sea)*edge*bank*clamp(.26+.42*w.x+.32*r,0.,1.);
-  fo=min(fo*(1.22+cov*.39)+m.b*high*.088+wash*.34,.90);
-  X=mix(X,uFoamC*(.72+.5*fo+dot(s,uSunDir.xz)*1.6)*(mix(vec3(.62,.82,1.),vec3(1.),sun)*(.42*uAmb*amb+.62*sun*uSun)),fo);
+  float wash=high*(1.-sea)*edge*bank*clamp(.235+.54*w.x+.40*r,0.,1.);
+  fo=min(fo*(1.32+cov*.42)+m.b*high*.086+wash*.382,.90);
+  X=mix(X,uFoamC*(.739+.51*fo+dot(s,uSunDir.xz)*1.67)*(mix(vec3(.62,.82,1.),vec3(1.),sun)*(.42*uAmb*amb+.62*sun*uSun)),fo);
   k=max(k,fo);
   k=clamp(k,.001,1.); vec3 C=sqrt(max(X/k,0.))*vAir.a+vAir.rgb; k*=vFade; o=vec4(C*k,k); }`;
 async function createRiver(ctx) {
@@ -2016,31 +2074,31 @@ vec3 through(vec3 e, vec3 x, vec3 y, vec2 q, float s){
   vec2 q1=q/max(s,.001);
   vec3 t=x*q1.x+y*q1.y, n=t*s-e*nv, r=e+2.*nv*n;
   // 相同兩組環景，深淺水層取不同折射角。沿岩壁保留清楚的倒像。
-  vec2 sr=s/vec2(1.328,1.340), cr=sqrt(1.-sr*sr), S=s*cr-nv*sr, K=nv*cr+s*sr;
+  vec2 sr=s/vec2(1.327,1.342), cr=sqrt(1.-sr*sr), S=s*cr-nv*sr, K=nv*cr+s*sr;
   vec2 sd=2.*S*K, cd=2.*K*K-1.;
   float b=clamp(log2(125.*(1./nv-.75/cr.x)/uPx),0.,3.0);
-  vec3 d=e*cd.x-t*sd.x, c0=around(d,b), c1=s>.61?around(e*cd.y-t*sd.y,b):c0;
-  vec3 c=vec3(c0.r,(c0.g+c1.g)*.5,c1.b);
+  vec3 d=e*cd.x-t*sd.x, c0=around(d,b), c1=s>.68?around(e*cd.y-t*sd.y,b):c0;
+  vec3 c=mix(c0,vec3(c0.r,(c0.g+c1.g)*.5,c1.b),smoothstep(.68,.94,s));
   float l=dot(c,vec3(.27,.62,.11));
   c*=mix(uLay.w,1.,smoothstep(.047,.34,l));
   c=mix(c,l*vec3(.885,1.034,1.075),.32*smoothstep(.10,.32,l));
-  float dark=(nv-.28)*8.3;
-  c*=vec3(1.)-vec3(.144,.044,.008)*cr.x;
-  c*=(1.-F)*(1.-.43*exp(-dark*dark));
+  float dark=(nv-.348)*8.7;
+  c*=vec3(1.)-vec3(.186,.051,.004)*cr.x;
+  c*=(1.-F)*(1.-.47*exp(-dark*dark));
   // 淺掠角反射真實山壁，天空開口縮成細亮的水線。
   if(F>.029) c+=around(r,1.14)*(F-.022);
   float hi=max(0.,dot(r,uSunDir)), sun=clamp(dot(d,uSunDir),0.,1.);
   c+=uGlint*(smoothstep(.9985,.9999,sun)*.94+pow(sun,128.)*.068)*smoothstep(.2,.46,l);
   c+=uGlint*(pow(hi,1090.)*3.2+pow(hi,122.)*.082)*smoothstep(.02,.28,nv);
   vec2 up=normalize(vec2(dot(uSunDir,x)*.66-.15,1.));
-  float k=dot(q1,up), h=(s-.813+.045*q.x)*26., top=smoothstep(.50,1.,k);
+  float k=dot(q1,up), h=(s-.814+.045*q.x)*31., top=smoothstep(.405,1.,k);
   vec2 spot=q-.696*up-vec2(up.y,-up.x)*.115;
   float shine=1./(1.+dot(spot,spot)*960.);
-  c+=uSkyLow*(exp(-h*h)*top*top*.88+shine*shine*1.35+.085*top*smoothstep(.54,.87,s));
-  float focus=s-.882+.058*q.x;
-  float caustic=(1.-smoothstep(.006,.064,abs(focus)))*smoothstep(.13,.98,-k);
-  c+=vec3(.37,.755,.95)*(caustic*(.59-.21*q.x)+F*.24);
-  c+=uSkyLow*(.15+.33*top)*smoothstep(.962,.999,s);
+  c+=uSkyLow*(exp(-h*h)*top*top*1.13+shine*shine*1.79+.089*top*smoothstep(.5,.88,s));
+  float focus=s-.874+.047*q.x;
+  float caustic=(1.-smoothstep(.003,.062,abs(focus)))*smoothstep(.045,.96,-k);
+  c+=vec3(.29,.796,1.03)*(caustic*(.73-.26*q.x)+F*.24);
+  c+=uSkyLow*(.21+.38*top)*smoothstep(.955,.999,s);
   return c; }`;
 
 /* 圓片和畫面平行，所以投影出來是正圓（球在畫面旁邊會被鏡頭拉扁，這裡不會） */
@@ -2096,7 +2154,7 @@ return { createDrop };
 
 /* ─────────────────── life/grass ─────────────────── */
 const { SKYLIGHT, SUNLIGHT, TONE, GU, createGrass } = (() => {
-/* 河岸的草
+/* 河岸的草（2026-12-26，客戶：山谷邊的草要像 index-v3）
    每片葉子是一條真的彎弧，葉尖透光、根部暗，夾著抽穗的細莖和很小的花；葉形、顏色、風照 index-v3 的草。
    和 v3 不同的是省：站在哪裡、曬到多少太陽、頭上多少天空都離線算好（bake/bank/grass_place.py → grass.bin），
    一格一格分好存在顯示卡裡，不必每一格畫面重送；看不到的格子不畫，越遠葉子越少、越粗，光全部在頂點上算，每個點只填顏色。 */
@@ -2125,7 +2183,8 @@ float keep(float q){ return mix(1.,.38,smoothstep(uFar.x,uFar.y,q))*(1.-smoothst
 vec3 shown(vec3 c, vec3 P){ c=toneBy(tone(c*uGain.w),0.); return airOn(max(mix(vec3(dot(c,vec3(.3,.59,.11))),c,uFresh),0.),P); }`;
 const BLADE = /* glsl */`layout(location=0) in vec3 position; layout(location=1) in vec4 aB; layout(location=2) in vec4 aC; layout(location=3) in float aR;
 void main(){ vC=vec3(0.); gl_Position=vec4(0.,0.,2.,1.);
-  vec3 O=uLo+iA.xyz*uEx; O.y=tall(O); float size=iA.w*.9; if(uSeg<16u&&((uint(iD.z*255.+.5)|uint(iD.w*255.+.5)<<8)>>uSeg&1u)==0u||off(O,size)) return;
+  if(uSeg<16u&&((uint(iD.z*255.+.5)|uint(iD.w*255.+.5)<<8)>>uSeg&1u)==0u) return;
+  vec3 O=uLo+iA.xyz*uEx; O.y=tall(O); float size=iA.w*.9; if(off(O,size)) return;
   float d0=distance(uCam,O), q=d0*uZoom, dn=keep(q), g=clamp((dn*1.16-iC.x*uShare)/.16,0.,1.)*uGone, ear=aC.w;
   float on=ear>.5?1.:clamp(mix(mix(17.,12.,smoothstep(3.,7.,q)),7.,smoothstep(10.,21.,q))-aR,0.,1.); if(g*on<=.002) return;
   float sd=iC.y, t=position.y, wd=position.z, a=aB.x+sd*6.2832, L=size*aB.z*g*mix(.4,1.,on); vec2 dir=vec2(cos(a),sin(a)), ro=vec2(cos(a+aC.y),sin(a+aC.y))*aB.y*size*mix(.55,.85,sd), rt=O.xz+ro;
@@ -2142,12 +2201,12 @@ void main(){ vC=vec3(0.); gl_Position=vec4(0.,0.,2.,1.);
   t=mix(t,t<.5?.27:.78,hold);   /* 只剩根和尖兩個點時，中間最亮的那一段取不到，整片會暗下去：改取根上面一點、尖下面一點的顏色 */
   /* 顏色：根部接地面的深綠，葉尖淡；一片一片深淺不同，偶爾一片枯的 */
   float v1=fract(sd*13.7+aC.z), v2=fract(sd*3.7+aC.z*.35), tn=(.42+.97*v1)*mix(.47,1.28,iD.y), pt=iD.x;
-  vec3 leaf=mix(mix(vec3(.061,.173,.088),vec3(.135,.216,.073),pt),vec3(.221,.254,.092),smoothstep(.62,1.,v2*.7+pt*.42)*.55); leaf=mix(leaf,vec3(.330,.300,.185),step(.945,fract(v2*7.3+aB.x)));
-  vec3 al=mix(vec3(.058,.096,.049),leaf*tn,smoothstep(0.,.34,t)*.86+.14*t); al=mix(al,al*1.16+vec3(.088,.081,.025),t*t*.9); al=mix(al,mix(vec3(.31,.34,.22),vec3(.34,.30,.24),v2)*tn,ear*smoothstep(.76,.84,t));
+  vec3 leaf=mix(mix(vec3(.032,.133,.078),vec3(.117,.197,.054),pt),vec3(.221,.254,.092),smoothstep(.62,1.,v2*.7+pt*.42)*.55); leaf=mix(leaf,vec3(.330,.300,.185),step(.945,fract(v2*7.3+aB.x)));
+  vec3 al=mix(vec3(.029,.066,.044),leaf*tn,smoothstep(.04,.47,t)*.84+.16*t); al=mix(al,al*1.22+vec3(.096,.085,.023),t*t*.86); al=mix(al,mix(vec3(.31,.34,.22),vec3(.34,.30,.24),v2)*tn,ear*smoothstep(.76,.84,t));
   /* 光：迎著太陽亮、背著太陽的葉子會透光；往根部暗下去 */
   vec3 nf=nu*sign(dot(nu,V)+1e-4), n=normalize(mix(nf,vec3(0.,1.,0.),.45)+s1*position.x*.35); float ao=mix(.26,1.,smoothstep(-.02,.86,t)), nl=dot(n,uSunDir), back=max(dot(-V,uSunDir),0.), thru=max(-dot(nf,uSunDir),0.); vec3 sun=uSunL*uSun*iC.z*ao;
-  vec3 c=al*(sun*max((nl+.25)/1.25,0.)*uGain.x+uSkyL*uAmb*(.40+.60*iC.w)*(.62+.38*t)*ao*uGain.z)+al*vec3(1.22,1.09,.64)*sun*(.30+thru*1.4+back*back*back*1.49)*uGain.y*smoothstep(.28,.95,t);
-  c*=mix(.81,1.19,gust)*mix(1.,.68,smoothstep(.86,1.,t)*(1.-ear)); vC=shown(c,P); }`;
+  vec3 c=al*(sun*max((nl+.25)/1.25,0.)*uGain.x+uSkyL*uAmb*(.40+.60*iC.w)*(.62+.38*t)*ao*uGain.z)+al*vec3(1.30,1.10,.575)*sun*(.238+thru*1.62+back*back*back*1.52)*uGain.y*smoothstep(.28,.95,t);
+  c*=mix(.79,1.18,gust)*mix(1.,.76,smoothstep(.86,1.,t)*(1.-ear)); vC=shown(c,P); }`;
 /* 花：一枝五朵，很小；一片裡大多同一種顏色 */
 const FLOWER = /* glsl */`layout(location=0) in vec3 position; layout(location=1) in vec4 aB;
 void main(){ vC=vec3(0.); gl_Position=vec4(0.,0.,2.,1.); vec3 O=uLo+iA.xyz*uEx; O.y=tall(O); float size=iA.w*.9; if(off(O,size)) return; float d0=distance(uCam,O), g=clamp((keep(d0*uZoom)*1.16-iC.x*uShare)/.16,0.,1.)*uGone; if(g<=.002) return;
@@ -2213,8 +2272,26 @@ async function createGrass(ctx) {
         gl.drawElementsInstanced(gl.TRIANGLES, c.idx, gl.UNSIGNED_SHORT, 0, c.count);
       }
     } gl.bindVertexArray(was); }; g.add(e); kinds[k] = { e, todo }; }
-  const by = new Uint8Array(buf, n * 8), seen = (k, i, c) => { if (J.kinds[k] === "flower") return 65535; let m = 0; for (const e = i + c; i < e; i++) m |= by[i * 12 + 10] | by[i * 12 + 11] << 8; return m; };   /* 這一格的草在路上哪幾段看得到 */
-  const cells = J.cells.map(([k, i0, c, x0, y0, z0, x1, y1, z1, a, b]) => ({ kind: J.kinds[k], i0, idx: 0, count: 0, distance: 0, bits: seen(k, i0, c), m: Math.max(1, Math.round(c * share)), lo: [x0, y0, z0], hi: [x1, y1, z1], a, b, vao: [], box: new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1)) }));
+  // 葉片的可見位元來自原本的烘焙資料。每段只截掉尾部一定被頂點著色器剔除的實例，
+  // 保留既有 VAO 起點與繪製順序。自由鏡頭和跨段飛行仍檢查完整清單。
+  const by = new Uint8Array(buf, n*8);
+  const segments = Array.from({length:16},()=>[]);
+  const cells = J.cells.map(([k,i0,c,x0,y0,z0,x1,y1,z1,a,b])=>{
+    const kind=J.kinds[k], m=Math.max(1,Math.round(c*share)), tail=new Uint16Array(16);
+    const cell={kind,i0,idx:0,count:0,distance:0,bits:0,m,tail,lo:[x0,y0,z0],hi:[x1,y1,z1],a,b,vao:[],
+      box:new THREE.Box3(new THREE.Vector3(x0,y0,z0),new THREE.Vector3(x1,y1,z1))};
+    if(kind==="flower") { tail.fill(m); cell.bits=65535; }
+    else for(let i=m-1;i>=0 && cell.bits!==65535;i--){
+      const off=(i0+i)*12+10;
+      let mask=(by[off]|by[off+1]<<8)&~cell.bits;
+      cell.bits|=mask;
+      while(mask) {
+        const bit=31-Math.clz32(mask); tail[bit]=i+1; mask^=1<<bit;
+      }
+    }
+    for(let j=0;j<16;j++)if(tail[j])segments[j].push(cell);
+    return cell;
+  });
   camera.layers.enable(1); const fr = new THREE.Frustum(), pm = new THREE.Matrix4(), size = new THREE.Vector2(), FQ = phone ? .80 : low ? .62 : mid ? .82 : 1, stats = { draws: 0, tris: 0, clumps: 0 };
   const closestGrass = (a,b) => a.distance-b.distance;
   const gone = p => 1 - ss(.432, .470, p);
@@ -2235,8 +2312,8 @@ async function createGrass(ctx) {
       const w=fr.planes[k], q=k===0 ? u.uR.value : u.uL.value;
       q.set(w.normal.x,w.normal.y,w.normal.z,w.constant);
     } const seg = u.uSeg.value = fly || f.explore ? 16 : Math.max(0, Math.min(15, Math.floor(f.p / .03))); stats.draws = stats.tris = stats.clumps = 0;
-    for (const c of cells) { if (!fly && (f.p < c.a || f.p > c.b) || seg < 16 && !(c.bits >> seg & 1)) continue; const dx = Math.max(c.lo[0] - X, 0, X - c.hi[0]), dy = Math.max(c.lo[1] - Y, 0, Y - c.hi[1]), dz = Math.max(c.lo[2] - Z, 0, Z - c.hi[2]), q = Math.sqrt(dx * dx + dy * dy + dz * dz) * z, k = keep(q, FAR[c.kind]); if (k <= 0 || !fr.intersectsBox(c.box)) continue;
-      const l = SHAPE[c.kind], blade = l.length > 1, lod = blade ? q < 6.5 ? 0 : q < 19 ? 1 : 2 : 0, count = Math.min(c.m, Math.ceil(c.m * k * 1.17 + 1)), idx = blade ? Math.min(17, Math.ceil(blades(q))) * l[lod].per : l[0].ix.length; c.distance=q; c.idx=idx; c.count=count; kinds[c.kind].todo[lod].push(c); stats.draws++; stats.clumps += count; stats.tris += count * idx / 3; }
+    for (const c of (segments[seg] || cells)) { if (!fly && (f.p < c.a || f.p > c.b)) continue; const dx = Math.max(c.lo[0] - X, 0, X - c.hi[0]), dy = Math.max(c.lo[1] - Y, 0, Y - c.hi[1]), dz = Math.max(c.lo[2] - Z, 0, Z - c.hi[2]), q = Math.sqrt(dx * dx + dy * dy + dz * dz) * z, k = keep(q, FAR[c.kind]); if (k <= 0 || !fr.intersectsBox(c.box)) continue;
+      const l = SHAPE[c.kind], blade = l.length > 1, lod = blade ? q < 6.5 ? 0 : q < 19 ? 1 : 2 : 0, count = Math.min(seg<16 ? c.tail[seg] : c.m, Math.ceil(c.m * k * 1.17 + 1)), idx = blade ? Math.min(17, Math.ceil(blades(q))) * l[lod].per : l[0].ix.length; c.distance=q; c.idx=idx; c.count=count; kinds[c.kind].todo[lod].push(c); stats.draws++; stats.clumps += count; stats.tris += count * idx / 3; }
     for (const k in kinds) { const { e, todo } = kinds[k]; for (const l of todo) l.length > 1 && l.sort(closestGrass);   /* 近的先畫 */ e.visible = todo[0].length + todo[1].length + todo[2].length > 0; }
   }
   return { object: g, ready: Promise.resolve(), uniforms: u, cells, stats, update, dispose() { for (const b of made) gl.deleteBuffer(b); for (const c of cells) for (const v of c.vao) v && gl.deleteVertexArray(v); for (const k in kinds) kinds[k].e.material.dispose(); none.dispose(); } };
@@ -2246,7 +2323,7 @@ return { SKYLIGHT, SUNLIGHT, TONE, GU, createGrass };
 
 /* ─────────────────── life/gulls ─────────────────── */
 const { createGulls } = (() => {
-/* 出了峽谷到海面打開以前都不放 3D 海鷗（原本有一群會從鏡頭旁邊擦過去）。
+/* 2026-12-29 客戶：投資策略這一段「好像突然有個東西飛來」。出了峽谷到海面打開以前都不放 3D 海鷗（原本有一群會從鏡頭旁邊擦過去）。
    峽谷裡的照舊；WHY 海面上那一群在 index3/sea.js，也照舊 */
 const BIRDS = ALL_BIRDS.filter(b => b.f.p[0] < .39 || b.f.p[0] > 1.8);
 /* 海鷗（2026-12-26）：同一隻模型畫很多次，翅膀的動作先算好存成一張小表（拍一下 12 格＋滑翔 1 格），頂點自己去查。
@@ -2314,9 +2391,11 @@ const createV5Post = (() => {
     uniform mat3 uVR;
     uniform float uCamY, uTilt, uFocus, uBand, uEdge, uVig, uCrisp;
     float cocAt(){
-      vec3 ray=normalize(uVR*vec3((v*2.-1.+uPj.zw)*uPj.xy,-1.));
-      float dist=ray.y<-.015?clamp(uCamY/-ray.y,1.,520.):520.;
-      float z=abs(1./dist-1./max(uFocus,1.))*uFocus;
+      // 只需要射線的垂直分量。以逆距離計算離焦，免去先重建深度再取倒數。
+      vec3 ray=vec3((v*2.-1.+uPj.zw)*uPj.xy,-1.);
+      float y=dot(vec3(uVR[0].y,uVR[1].y,uVR[2].y),ray)*inversesqrt(dot(ray,ray));
+      float iz=y<-.015 ? clamp(-y/uCamY,1./520.,1.) : 1./520.;
+      float z=abs(iz*uFocus-1.);
       vec2 q=v-uCenter;
       float e=smoothstep(.28,.86,length(q*vec2(1.10,1.0)));
       return clamp((smoothstep(uBand,uBand+.75,z)+e*uEdge)*uTilt,0.,1.);
@@ -2331,7 +2410,7 @@ const createV5Post = (() => {
         vec3 lo=min(c,min(min(a1,a2),min(a3,a4))), hi=max(c,max(max(a1,a2),max(a3,a4)));
         vec3 m=(a1+a2+a3+a4)*.25;
         float y=dot(c,vec3(.3,.59,.11)), z=dot(m,vec3(.3,.59,.11));
-        float w=uCrisp*(1.-.29*min(uTilt,1.))*(1.-k)*(1.-smoothstep(0.,.9,dot(hi-lo,vec3(.33))/max(y,.02)*.45));
+        float w=uCrisp*(1.-.29*min(uTilt,1.))*(1.-k)*(1.-smoothstep(.015,.73,dot(hi-lo,vec3(.33))/max(y,.035)*.52));
         c=clamp(c*max(1.+(y-z)/max(y,.004)*w,.4),lo*.98,hi*1.02);
       }
       if(k>2.) c=mix(texture(s2,v).rgb,texture(s3,v).rgb,k-2.);
@@ -2349,7 +2428,12 @@ const createV5Post = (() => {
     const mat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: fs, uniforms, depthTest: false, depthWrite: false });
     const sc = new THREE.Scene(), cm = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const ms = new THREE.Mesh(geo, mat); ms.frustumCulled = false; sc.add(ms); sc.matrixWorldAutoUpdate = false;
-    return { u: uniforms, draw(r, target) { r.setRenderTarget(target); r.render(sc, cm); } };
+    return { u: uniforms, draw(r, target) {
+      r.setRenderTarget(target);
+      const clear=r.autoClear;
+      r.autoClear=false;
+      try { r.render(sc, cm); } finally { r.autoClear=clear; }
+    } };
   }
 
   function create(renderer, samples, crisp) {
@@ -2444,7 +2528,7 @@ const TITLES = WORDS.map(t => t.id === "under" ? { ...t, en: t.en.map(s => s.rep
 const createV5UI = (()=>{
 /* 介面（2026-12-26）：載入、上面、選單、左邊五章、標題、下面四個項目、手機。
    頁面給 app（out/app-api.md），每一格叫 update(f)。這裡每格只寫 transform，值有變才寫，不讀版面；大小只在開始、字型到齊、視窗改變時量一次。
-   樣子在 ui.css、glass.css，文案在 data.js。 */
+   樣子在 ui.css、glass.css，文案在 data.js。調整面板（按 P 或 ?panel=1）要用到才去拿 panel.js。 */
 
 
 const doc = document, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mq = q => matchMedia(q).matches;
@@ -2765,8 +2849,12 @@ function createUI(app) {
       const d = e.key === "Tab" ? e.shiftKey ? -1 : 1 : { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { const A = [burger, ...nav.querySelectorAll("button,a[href]")].filter(n => n.getClientRects().length), i = A.indexOf(doc.activeElement); A[i < 0 ? d > 0 ? 1 : A.length - 1 : (i + d + A.length) % A.length].focus(); return done(); }
       if (e.key !== "Enter" && e.key !== " ") e.stopImmediatePropagation(); return;
     }
-    if (V.row && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { const n = V.now + (e.key === "ArrowLeft" ? -1 : 1); if (ROW[n]) app.go(ROW[n][2]); done(); }
+    if (e.key === "Escape") { if (V.panel?.isOpen) { V.panel.toggle(false); done(); } }
+    else if (e.code === "KeyP" && !e.repeat && !e.target.closest?.("input,textarea")) panel();
+    else if (V.row && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { const n = V.now + (e.key === "ArrowLeft" ? -1 : 1); if (ROW[n]) app.go(ROW[n][2]); done(); }
   }, true);
+  async function panel(v) { try { V.panel ||= (await import("./index-v4/ui/panel.js")).createPanel(app, ui); V.panel.toggle(v); } catch (e) { console.warn("調整面板：", e); } }
+  if (Q.get("panel") === "1") panel(true);
 
   /* ---------- 滑鼠：玻璃裡的光、小圓圈 ---------- */
   if (fine) {
@@ -2894,7 +2982,7 @@ async function start() {
     R.p = R.target = p;
     scroll.vNext = v;
   }
-  const post = createV5Post.create(renderer, tier === "high" ? 4 : tier === "mid" ? 2 : 0, tier === "high" ? .45 : 0);
+  const post = createV5Post.create(renderer, tier === "high" ? 4 : tier === "mid" ? 2 : 0, tier === "high" ? .55 : 0);
   let under = null, drop = null, end = null, edge = null, W = 0, H = 0, wide = 1, lighter = 1, time = 0, last = 0, busy = false, lost = false, held = false, begun = 0, hurry = false;
 
   /* ---------- 給介面用的 ---------- */
@@ -2988,8 +3076,8 @@ async function start() {
         mask.visible=true;
       }
     }
-    const film = post.film(scene, cam);
-    mask.visible=false;
+    let film;
+    try { film=post.film(scene,cam); } finally { mask.visible=false; }
     sea3.draw({ open, x:mid.x, y:mid.y, film, cam, at:hit, r:L.R, veil });
   }
   const drawGround = () => ground3(f.wet);
@@ -3133,9 +3221,13 @@ async function start() {
     /* 先只下載、解圖；水面打開完、離開水下，就一小塊一小塊上傳，不等手停：一打開就一直捲的人，大水滴落下前也備好了，不必在門口等（2026-12-29） */
     const myTurn = async () => { while (!hurry && ($("loader") || S.moving && S.rise < 1)) await nap(60); await frame(); };
     try {
-      const mkSea = await get("./index3/sea.js?v=rush-1", "createSea3"); await wayCode;
-      const s = mkSea && planner ? await mkSea({ renderer, tier, phone, still, plan: planner, myTurn, rush: () => gate < END && R.p > .5 }) : null;
-      if (s) { s.size(W, H, S.dpr); s.update(0, { way: 0, news: 0, time }); await s.warm?.(); await frame(); RIP.tRim.value = s.U.foamT.value; await frame(); sea3 = window.V5.sea = s; await frame(); }
+      const mkSea = await get("./index3/sea.js?v=rush-2", "createSea3"); await wayCode;
+      const s = mkSea && planner ? await mkSea({ renderer, tier, phone, still, trim: true, plan: planner, myTurn, rush: () => gate < END && R.p > .5 }) : null;
+      if (s) {
+        // 航線海面與河口共用冷藍陰影，浪脊在照片和標題後方保持柔和。
+        Object.assign(s.dial, { off:[.0294,.069,.1135], sculpt:1.17, silk:.303, glit:.46,
+          shelf:.814, foam:1.045, shade:.66, pool:.61, lip:1.13, lace:1.06, glow:1.06 });
+        s.size(W, H, S.dpr); s.update(0, { way: 0, news: 0, time }); await s.warm?.(); await frame(); RIP.tRim.value = s.U.foamT.value; await frame(); sea3 = window.V5.sea = s; await frame(); }
       if (s && way3) { await way3.join(s); await Promise.race([wayDry, nap(2500)]); } else if (way3) { way3.root.remove(); way3 = null; }   /* 字和照片先看不見地畫過一次才放行，打開的時候才不會頓 */
     } catch (e) { S.errors.push("海：" + e); console.error("海：", e); }
     gate = END; if (!R.explore) R.target = scroll.syncedTarget = scroll.goal; app.S.sea = !!sea3;
@@ -3156,7 +3248,7 @@ async function start() {
   const spot = () => { try { const v = S.ready && S.rise === 1 && { p: +S.p.toFixed(4), part: S.later ? S.part : null, y: end?.E.y | 0 }; history.replaceState({ ...history.state, v4: v || null }, ""); } catch { } }; addEventListener("pagehide", spot); document.querySelector(".sea-go")?.addEventListener("click", spot);   /* 離開前記下走到哪裡 */
   Object.assign(window.V4, { renderer, scene, cam, R, mods, step, ctx, go: app.go, jump: app.jump, set: p => app.go(p, { fast: true }) });
   Object.defineProperties(window.V4, { under: { get: () => under }, ui: { get: () => ui }, end: { get: () => end }, drop: { get: () => drop } });
-  resize(); const dive = late => import("./index3/under.js?v=early-2").then(m => m.createUnder({ tier, phone, late, opened: () => shownUI(), calm: () => calm(), copy: ui?.title, dropAt: o => { try { return drop?.at && (under || !late) ? drop.at(o, under, wide) : 0; } catch { return 0; } } })).catch(e => (console.warn("水下沒有載入，直接從河面開始：", e), null)), wade = direct ? null : dive(false);
+  resize(); const dive = late => import("./index3/under.js?v=blend-2").then(m => m.createUnder({ tier, phone, late, opened: () => shownUI(), calm: () => calm(), copy: ui?.title, dropAt: o => { try { return drop?.at && (under || !late) ? drop.at(o, under, wide) : 0; } catch { return 0; } } })).catch(e => (console.warn("水下沒有載入，直接從河面開始：", e), null)), wade = direct ? null : dive(false);
   /* 直接到中間打開的（按上一頁回來、?part=、?p=）：開場不等水下，打開以後閒著再補；沒有它，往上捲和點 LOGO 都回不到第一幕（2026-12-29）。
      now：人已經捲到頂、或按了要去第一幕，馬上載，不等手停。沒載成的話，下次再捲到頂會再試一次 */
   let wading = null, soon = false; wadeIn = now => { soon ||= !!now; return wading ||= under || Q.get("under") === "0" ? Promise.resolve() : (async () => {
@@ -3166,7 +3258,7 @@ async function start() {
   wadeWait = async () => { if (under) return; let over = false; wadeIn(true).finally(() => { over = true; }); const t = performance.now(); while (!under && !over && !queue && performance.now() - t < 12000) await nap(50); };
   /* 地景和結尾模組與水下場景並行下載。 */
   /* 四條河的水滴（2026-12-28）：另外一個檔，沒載到也不影響其他的 */
-  const beads = import("./index3/drops.js?v=surface-2"), createDrops = async c => (await beads).createDrops({ ...c, app, ripple: { uniforms: RIP, GLSL: RIP_GLSL } });
+  const beads = import("./index3/drops.js?v=surface-3"), createDrops = async c => (await beads).createDrops({ ...c, app, crystal: true, ripple: { uniforms: RIP, GLSL: RIP_GLSL } });
   const LIST = [createWorld,createSky,createMirror,createSea,createRiver,createDrop,createGulls,createGrass,createDrops].map(make => [make,make.name]);
   const codes = LIST.map(([make]) => Promise.resolve(make)), endCode = load("../index3/end.js?v=more-1", "createEnd").then(m => m || load("./end/end.js", "createEnd"));   /* 自己的一份：地球加光加雲、轉多一點慢一點 */
   /* 地形自己一條線，其他的跟在旁邊排隊，下載不會互相等；更新的順序還是照 LIST */
@@ -3282,7 +3374,7 @@ async function start() {
   const slow = { n: 0, bad: 0, cuts: 0, due: false }; function pace(d) { if (d > 200 || d < 1 || busy) { slow.n = slow.bad = 0; return; } slow.n++; if (d > 22.5) slow.bad++; if (slow.n < 100) return; if (slow.bad / slow.n > .35 && slow.cuts < 2) slow.due = true; slow.n = slow.bad = 0; }
   let drawnAt = 0, told = 0; const loop = t => {
     requestAnimationFrame(loop); if (document.hidden || lost || held) { last = t; drawnAt = t; return; }
-    if (S.moving || S.rise < 1 || R.fly || input.held || R.busy() || (end && !end.still) || under?.moving || ride.dir || busy) quiet = t; const idle = t - quiet > 1200; f.rest = idle; if (idle && t - drawnAt < 30) return; if (idle) { if (slow.due) { slow.due = false; slow.cuts++; lighter *= .8; resize(); sea3?.size(W, H, S.dpr); } } else pace(t - drawnAt); drawnAt = t; step(t); if (R.p > END - .006 && !sat && !(R.fly?.t < .8)) sat = performance.now();   /* 飛過來的時候，快到了才開始算停多久 */ else if (R.p < END - .015) sat = 0; };
+    if (S.moving || S.rise < 1 || R.fly || input.held || R.busy() || (end && !end.still) || under?.moving || ride.dir || busy) quiet = t; const idle = t - quiet > 1200; f.rest = idle; if (idle && t - drawnAt < 30) return; if (phone && S.rise < 1 && !S.moving && t - drawnAt < 10) return;   /* 第一幕靜止時最多每秒 60 張：120 Hz 的手機省一半的電和熱（2027-01-01） */  if (idle) { if (slow.due) { slow.due = false; slow.cuts++; lighter *= .8; resize(); sea3?.size(W, H, S.dpr); } } else pace(t - drawnAt); drawnAt = t; step(t); if (R.p > END - .006 && !sat && !(R.fly?.t < .8)) sat = performance.now();   /* 飛過來的時候，快到了才開始算停多久 */ else if (R.p < END - .015) sat = 0; };
   requestAnimationFrame(loop); if (Q.has("shot")) setTimeout(() => { document.title = "ready"; }, +(Q.get("shot") || 0) || 400);
   canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); lost = true; setTimeout(() => ui?.miss?.("part"), 2500); });   // 多半一秒內就回來（重新載入）；真的不回來才說
   canvas.addEventListener("webglcontextrestored", () => location.reload());

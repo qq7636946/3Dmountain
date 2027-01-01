@@ -1005,6 +1005,13 @@ html #loader { background: radial-gradient(70% 55% at 50% 0%, rgb(120 170 210 / 
 @media (min-width:761px) and (min-height:481px) and (max-height:580px) { #ui { --rv:-9vh; } #ui .sea-go { --go:38px; } }
 @media (min-width:761px) and (max-aspect-ratio:1/1) { #ui { --rv:3.6vh; } #ui .sea-row { --line:28px; top:calc(71vh + var(--rv) - 66px); width:min(580px, calc(100% - var(--edge) * 2 - 104px)); } }   /* 直放的平板：往下讓開左邊的目錄 */
 @media (min-width:2200px) and (min-height:1100px) { #ui .sea-go { --go:54px; padding:0 26px 0 32px; } }
+/* 首幕滑動提示靠近標題，矮螢幕保留底部章節導覽的空間。 */
+@media (hover:none) and (max-width:760px) and (min-height:481px) {
+  #ui .cm-hint { bottom:104px; }
+}
+@media (hover:none) and (max-width:760px) and (min-height:481px) and (max-height:740px) {
+  #ui .cm-hint { bottom:92px; }
+}
 /* 手機直拿：標題兩行；按鈕在下方導覽膠囊的上面 */
 @media (max-width:760px) and (min-height:481px) {
   #ui { --rv:148px; --rv-gap:clamp(12px, 2vh, 20px); --rv-n:3.4; }   /* 副標在手機上是兩行 */

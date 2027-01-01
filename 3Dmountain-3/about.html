@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-page-turn data-load-at=".5 .62 2.4" data-load-at-m=".5 .62 .75" data-turn-pic="about2/posters/river-A.webp?v=cfd0500c8" data-turn-pic-m="about2/posters/river-A-tall.webp?v=2ec147c43">
+<html lang="zh-Hant" data-page-turn data-load-at=".5 .5 2.4" data-load-at-m=".5 .46 .75" data-turn-pic="about2/posters/river-A.webp?v=mid-1" data-turn-pic-m="about2/posters/river-A-tall.webp?v=mid-1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,7 +11,7 @@
 <!-- 字：全站同一套，字級和字型都在 type/type.css（2026-12-30）。這裡不要加字型的 preload 或 document.fonts.load：量過，第一個畫面會晚 0.3 秒 -->
 <link rel="stylesheet" href="type/type.css?v=e6a309f09">
 
-<link rel="stylesheet" href="about2/page.css?v=7a2a3020d"><link rel="stylesheet" href="about2/ui.css?v=433570f6c">
+<link rel="stylesheet" href="about2/page.css?v=mid-1"><link rel="stylesheet" href="about2/ui.css?v=433570f6c">
 <script>/* 換頁的進場（turn/turn.js，2027-01-01）：上一頁水裡那張圖，就是這一頁的第一個畫面，照同一個時鐘接著推近。一定要在 <head> 裡、turn.js 的前面 */
 (function(d,w){var h=d.documentElement,S,k,i,n;try{S=sessionStorage;k=JSON.parse(S.getItem("fi-turn"));["","-p","-x"].forEach(function(e){S.removeItem("fi-turn"+e)})}catch(e){}n=(performance.getEntriesByType("navigation")[0]||{}).type;
 if(!k||!k.u||!h.hasAttribute("data-page-turn")||/[?&]turn=0(&|$)/.test(location.search)||Date.now()-k.t>15e3||n&&n!=="navigate")return;
@@ -21,7 +21,7 @@ w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)retu
 <script src="turn/load.js?v=1"></script>
 <script>document.documentElement.dataset.iv = "load";</script>
 <script defer src="turn/turn.js?v=2"></script>
-<link rel="preload" as="image" type="image/webp" fetchpriority="high" href="about2/posters/river-A.webp?v=cfd0500c8" media="(orientation: landscape)"><link rel="preload" as="image" type="image/webp" fetchpriority="high" href="about2/posters/river-A-tall.webp?v=2ec147c43" media="(orientation: portrait)">
+<link rel="preload" as="image" type="image/webp" fetchpriority="high" href="about2/posters/river-A.webp?v=mid-1" media="(orientation: landscape)"><link rel="preload" as="image" type="image/webp" fetchpriority="high" href="about2/posters/river-A-tall.webp?v=mid-1" media="(orientation: portrait)">
 <script type="importmap">
 {
   "imports": {
@@ -31,7 +31,7 @@ w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)retu
     "./about2/3d/engine.js": "./about2/3d/engine.js?v=load-1",
     "./about2/3d/glass.glsl.js": "./about2/3d/glass.glsl.js?v=188945f8a",
     "./about2/3d/gpu.js": "./about2/3d/gpu.js?v=c332b3200",
-    "./about2/3d/plan.js": "./about2/3d/plan.js?v=8343b5c3f",
+    "./about2/3d/plan.js": "./about2/3d/plan.js?v=mid-1",
     "./about2/3d/post.js": "./about2/3d/post.js?v=9b30b33d2",
     "./about2/3d/stations.js": "./about2/3d/stations.js?v=f86c53944",
     "./about2/3d/track.js": "./about2/3d/track.js?v=63da071d6",
@@ -67,16 +67,16 @@ function g(p,l,pic){l.split(" ").forEach(function(f){if(!f)return;var u=new URL(
 setTimeout(function(){if(V.hands===0)try{V.hands=new Worker("about2/3d/valley/compress.js?v=98facfac7");V.hands.postMessage({warm:"auto",lite:lite})}catch(e){V.hands=null}},0);V.hands=0;setTimeout(function(){if(V.hands){V.hands.terminate();V.hands=null}},2e4);
 var at=q.has("u")||location.hash.length>1;g("index-v4/world/","world.json");if(!at)g("index-v4/world/",(lite?"c1-2048.avif s1-512.webp":"c1-4096.avif s1-1024.webp")+" c0-1024.webp s0-256.webp c2-1024.webp s2-256.webp"+[3,4,5,6,7].map(function(i){return" c"+i+"-1024.webp s"+i+"-256.webp"}).join(""),1);
 g("index3/","shore-1228.bin");g("index-v4/water/","river-info.json river-mesh.bin river-map.webp river-tile.webp sea-far.webp sea-cirrus.webp");g("index-v4/life/","grass.json grass.bin");g("about2/valley/","drop-env.webp weather.webp detail.webp sea-weather.webp")})(window,document)</script>
-<link rel="modulepreload" href="about2/page.js?v=load-1"><link rel="modulepreload" href="about2/3d/engine.js?v=load-1"><link rel="modulepreload" href="about2/3d/ball.js?v=b495bd867"><link rel="modulepreload" href="about2/3d/beads.js?v=630633ec9"><link rel="modulepreload" href="about2/3d/glass.glsl.js?v=188945f8a"><link rel="modulepreload" href="about2/3d/gpu.js?v=c332b3200"><link rel="modulepreload" href="about2/3d/plan.js?v=8343b5c3f"><link rel="modulepreload" href="about2/3d/post.js?v=9b30b33d2"><link rel="modulepreload" href="about2/3d/stations.js?v=f86c53944"><link rel="modulepreload" href="about2/3d/track.js?v=63da071d6"><link rel="modulepreload" href="about2/3d/twins.js?v=2bad879ea"><link rel="modulepreload" href="about2/3d/valley/feed.js?v=e4191064a"><link rel="modulepreload" href="about2/3d/valley/flight.js?v=40551c4c1"><link rel="modulepreload" href="about2/3d/valley/grass.js?v=e53da078b"><link rel="modulepreload" href="about2/3d/valley/gulls.js?v=b5bbb35e6"><link rel="modulepreload" href="about2/3d/valley/light.js?v=e8017425f"><link rel="modulepreload" href="about2/3d/valley/look.js?v=8da258f0a"><link rel="modulepreload" href="about2/3d/valley/mirror.js?v=eee93ed7e"><link rel="modulepreload" href="about2/3d/valley/pack.js?v=f72150ee1"><link rel="modulepreload" href="about2/3d/valley/path.js?v=63f423ea8"><link rel="modulepreload" href="about2/3d/valley/river.js?v=1740d42b2"><link rel="modulepreload" href="about2/3d/valley/sea.js?v=b0abd5cc4"><link rel="modulepreload" href="about2/3d/valley/sky.js?v=0b8d9df1a"><link rel="modulepreload" href="about2/3d/valley/valley.js?v=764d06894"><link rel="modulepreload" href="about2/3d/valley/water.js?v=7ae92f8fe"><link rel="modulepreload" href="about2/3d/valley/world.js?v=f01704732">
+<link rel="modulepreload" href="about2/page.js?v=load-1"><link rel="modulepreload" href="about2/3d/engine.js?v=load-1"><link rel="modulepreload" href="about2/3d/ball.js?v=b495bd867"><link rel="modulepreload" href="about2/3d/beads.js?v=630633ec9"><link rel="modulepreload" href="about2/3d/glass.glsl.js?v=188945f8a"><link rel="modulepreload" href="about2/3d/gpu.js?v=c332b3200"><link rel="modulepreload" href="about2/3d/plan.js?v=mid-1"><link rel="modulepreload" href="about2/3d/post.js?v=9b30b33d2"><link rel="modulepreload" href="about2/3d/stations.js?v=f86c53944"><link rel="modulepreload" href="about2/3d/track.js?v=63da071d6"><link rel="modulepreload" href="about2/3d/twins.js?v=2bad879ea"><link rel="modulepreload" href="about2/3d/valley/feed.js?v=e4191064a"><link rel="modulepreload" href="about2/3d/valley/flight.js?v=40551c4c1"><link rel="modulepreload" href="about2/3d/valley/grass.js?v=e53da078b"><link rel="modulepreload" href="about2/3d/valley/gulls.js?v=b5bbb35e6"><link rel="modulepreload" href="about2/3d/valley/light.js?v=e8017425f"><link rel="modulepreload" href="about2/3d/valley/look.js?v=8da258f0a"><link rel="modulepreload" href="about2/3d/valley/mirror.js?v=eee93ed7e"><link rel="modulepreload" href="about2/3d/valley/pack.js?v=f72150ee1"><link rel="modulepreload" href="about2/3d/valley/path.js?v=63f423ea8"><link rel="modulepreload" href="about2/3d/valley/river.js?v=1740d42b2"><link rel="modulepreload" href="about2/3d/valley/sea.js?v=b0abd5cc4"><link rel="modulepreload" href="about2/3d/valley/sky.js?v=0b8d9df1a"><link rel="modulepreload" href="about2/3d/valley/valley.js?v=764d06894"><link rel="modulepreload" href="about2/3d/valley/water.js?v=7ae92f8fe"><link rel="modulepreload" href="about2/3d/valley/world.js?v=f01704732">
 </head>
 <body>
-<picture id="fi-first" class="iv-first" aria-hidden="true"><source media="(orientation: portrait)" srcset="about2/posters/river-A-tall.webp?v=2ec147c43"><img src="about2/posters/river-A.webp?v=cfd0500c8" alt="" fetchpriority="high" decoding="sync"></picture>
+<picture id="fi-first" class="iv-first" aria-hidden="true"><source media="(orientation: portrait)" srcset="about2/posters/river-A-tall.webp?v=mid-1"><img src="about2/posters/river-A.webp?v=mid-1" alt="" fetchpriority="high" decoding="sync"></picture>
 <canvas id="iv-land" role="img" aria-label="河水穿過山谷，晨光照亮水面，透明水滴折射兩岸的景色"></canvas>
 <script>window.__FI_PUSH__&&__FI_PUSH__(document.getElementById("iv-land"))</script>
 <div class="iv-veil" aria-hidden="true"><b></b></div>
 
 <main class="iv" id="iv" data-world="index-v4/">
-  <section class="iv-sec iv-top" id="top" data-picture="about2/posters/river-A.webp?v=cfd0500c8" data-picture-tall="about2/posters/river-A-tall.webp?v=2ec147c43" style="--pic:url(posters/river-A.webp)">
+  <section class="iv-sec iv-top" id="top" data-picture="about2/posters/river-A.webp?v=mid-1" data-picture-tall="about2/posters/river-A-tall.webp?v=mid-1" style="--pic:url(posters/river-A.webp)">
     <div class="iv-say iv-hero">
       <h1 lang="en" style="--n:5">ABOUT</h1>
       <h3>關於我們</h3>

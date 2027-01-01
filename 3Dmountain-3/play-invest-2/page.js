@@ -512,7 +512,7 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
                     [0.368, 0.445],
                   ]
           )[Math.min(e, 3) - 1]),
-          one && ([l, c] = [0.5, i ? 0.4 : f < 520 ? 0.33 : 0.405]),
+          one && ([l, c] = [0.5, i ? 0.46 : 0.5]) /* 2027-01-01 正中央，和 about 同一個位置；手機 .46 ＝ 瀏覽器上下列在的時候看得到的正中央 */,
           (l *= h),
           (c *= f)),
       { x: l, y: c, z: r, q: a }

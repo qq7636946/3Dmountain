@@ -175,19 +175,17 @@ async function createWorld(ctx) {
   /* ---- 形狀：一張貼圖一個網格，看得見的塊用一次指令畫完 ---- */
   const pages = [], stat = { ready: 0, full: 0, kB: 0 }, shared = { ...landscape, tSeaCloud: { value: null }, uOrg: { value: new THREE.Vector4() }, tCloud: highCloud, tDetail: { value: null }, uFine: { value: 1 }, uLod: { value: Q.has("lod") ? +Q.get("lod") : -.39 }, uGrade: { value: 1 } }, fine = Q.has("fine") ? +Q.get("fine") : ctx.tier === "low" ? .83 : 1.00, mat4 = new THREE.Matrix4(), PL = new Float64Array(24), count = { draws: 0, tris: 0, chunks: 0 }; let nowP = 0, free = false, warm = false, road = 0;   /* road：0 電腦的路線、1 手機直拿的路線，兩邊看得到的塊不一樣，各有各的名單（p／q 直接看，m／n 水面倒影） */
   const seen = { h: 1, w: 1, d: 1 }, CO = new Float64Array(16);
-  function planes(cam) { extractPlanes(mat4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements); }
-  function extractPlanes(e) { for (let i = 0; i < 6; i++) { const a = i >> 1, s = i & 1 ? 1 : -1; for (let k = 0; k < 4; k++) PL[i * 4 + k] = e[k * 4 + 3] + s * e[k * 4 + a]; } }
   /* 「這一段看不到」只在烘焙時試過的視角裡算數。手機、平板、超寬螢幕看得比較寬：伸到那個視角外面的塊，不管段落都畫 */
   const cone = (E, P, main) => { let out = false; for (let k = 0; k < 4; k++) { const r = k >> 1, g = k & 1 ? -1 : 1, n = Math.min(4, (r ? seen.h * (k === 2 && main ? seen.d : 1) * P[5] : seen.w * P[0]) + g * P[8 + r]); if (n < .999) out = true; for (let j = 0; j < 4; j++) CO[k * 4 + j] = E[3 + j * 4] * n + E[r + j * 4] * g; } return out; };   /* P[8]、P[9]：畫面往旁邊、往上讓卡片時的位移 */
   const poke = b => { for (let i = 0; i < 16; i += 4) if (CO[i] * (CO[i] > 0 ? b[0] : b[3]) + CO[i + 1] * (CO[i + 1] > 0 ? b[1] : b[4]) + CO[i + 2] * (CO[i + 2] > 0 ? b[2] : b[5]) + CO[i + 3] < 0) return true; return false; };
   const inP = (p, m) => { if (!p.length) return true; for (let i = 0; i < p.length; i += 2) if (nowP >= p[i] - m && nowP <= p[i + 1] + m) return true; return false; };
   // 手機直幅在四條河間轉向時，舊的大地塊大半可能在畫面外。
   // 輸出連續的索引範圍，原頂點、面、UV、貼圖、取樣率與繪製順序不變。
-  const section = 384 * 3;
+  const section = 144 * 3;
   function divide(q, g) {
     const {index,vert}=q, {org,step}=g;
     const total=q.chunks.reduce((sum,c)=>sum+Math.ceil(c.count/section),0);
-    const boxes=new Float32Array(total*6);
+    const boxes=new Float32Array(total*6), ends=q.ends=new Uint32Array(total+1); ends[total]=index.length;
     let n=0;
     for(const c of q.chunks) {
       c.lo=n;
@@ -200,103 +198,161 @@ async function createWorld(ctx) {
         // 向外保留容差；山稜抬升套用與主地塊一致的最大高度。
         a=org[0]+step*a-.012; b=org[1]+step*b-.012; d=org[2]+step*d-.012;
         A=org[0]+step*A+.012; B=org[1]+step*B+.012; D=org[2]+step*D+.012;
-        if(D>38 && a<26 && B>0) B+=B*B/(B+2);
-        boxes[n++]=a; boxes[n++]=b; boxes[n++]=d; boxes[n++]=A; boxes[n++]=B; boxes[n++]=D;
+        if(D>38 && a<26 && B>0) {
+          // tall() 的上界取盒內最大的 z、最小的 x；保留整個山高控制範圍。
+          const u=Math.min(1,(D-38)/22), v=Math.max(0,a/26);
+          B+=B*B/(B+2)*(u*u*(3-2*u))*(1-v*v*(3-2*v));
+        }
+        ends[n/6]=j; boxes[n++]=a; boxes[n++]=b; boxes[n++]=d; boxes[n++]=A; boxes[n++]=B; boxes[n++]=D;
       }
       c.hi=n;
     }
     return boxes;
   }
-  // 四河環繞段共用視錐。只在主鏡頭和構圖都不變時複用可見範圍，水流和雲影繼續更新。
-  const nativeMulti=ctx.phone && !!X("WEBGL_multi_draw");
-  const lastClip=new THREE.Matrix4();
-  let routeP=NaN, lastRoad, lastFree, lastD, lastW, lastH, generation=0, onRiver=false, clipDirty=true;
-  function riverView(cam) {
-    const P=cam.projectionMatrix, E=cam.matrixWorldInverse;
-    mat4.multiplyMatrices(P,E);
-    if(routeP===nowP && lastRoad===road && lastFree===free && lastD===seen.d && lastW===seen.w && lastH===seen.h && lastClip.equals(mat4))return;
-    routeP=nowP;lastRoad=road;lastFree=free;lastD=seen.d;lastW=seen.w;lastH=seen.h;
-    lastClip.copy(mat4); generation++;
-    extractPlanes(mat4.elements);
-    wideView=!free && cone(mat4.elements,P.elements,true);
-  }
-  let wideView=false;
-  function clipRiver(mesh) {
-    if(mesh.generation!==generation){
-      const B=mesh.boxes, s=mesh._multiDrawStarts, t=mesh._multiDrawCounts, by=mesh.bytes;
-      // 左右邊界、近側、水平方向的遠側。近遠裁面仍由硬體精確裁切。
-      const a=PL[0],b=PL[1],c=PL[2],d=PL[3], u=PL[4],v=PL[5],w=PL[6],r=PL[7];
-      const e=PL[8],f=PL[9],g=PL[10],h=PL[11], i=PL[12],j=PL[13],k=PL[14],l=PL[15];
-      const ax=a>0?3:0,by1=b>0?4:1,cz=c>0?5:2, ux=u>0?3:0,vy=v>0?4:1,wz=w>0?5:2;
-      const ex=e>0?3:0,fy=f>0?4:1,gz=g>0?5:2, ix=i>0?3:0,jy=j>0?4:1,kz=k>0?5:2;
-      let n=0, stop=-1,shown=0,indices=0;
-      for(const q of mesh.chunks){
-        if(!free && !inP(road?q.q:q.p,.006) && !(wideView && poke(q.box)))continue;
-        const end=q.start+q.count;
-        let show=false, pos=q.start;
-        for(let m=q.lo;m<q.hi;m+=6,pos+=section){
-          if(a*B[m+ax]+b*B[m+by1]+c*B[m+cz]+d<0 || u*B[m+ux]+v*B[m+vy]+w*B[m+wz]+r<0 ||
-             i*B[m+ix]+j*B[m+jy]+k*B[m+kz]+l<0 || e*B[m+ex]+f*B[m+fy]+g*B[m+gz]+h<0) continue;
-          show=true;
-          const size=Math.min(section,end-pos);
-          if(pos===stop)t[n-1]+=size;
-          else { s[n]=pos*by;t[n++]=size; }
-          stop=pos+size;indices+=size;
-        }
-        if(show)shown++;
-      }
-      mesh._multiDrawCount=n;mesh.shown=shown;mesh.tris=indices/3;mesh.generation=generation;
-    }
-    count.chunks+=mesh.shown;count.tris+=mesh.tris;
-    if(mesh._multiDrawCount)count.draws++;
-  }
 
-  function cull(mesh,cam) {
-    const main=cam===ctx.camera, cached=onRiver && main && !warm;
-    if(cached && clipDirty) {
-      riverView(cam);
-      shared.uFine.value=Math.max(0,fine);
-      clipDirty=false;
-    }
-    if(cached && nativeMulti) { clipRiver(mesh); return; }
-    if(cached && mesh.generation===generation) {
-      count.chunks+=mesh.shown; count.tris+=mesh.tris;
-      if(mesh._multiDrawCount)count.draws++;
-      return;
-    }
-    const eye=cam.matrixWorld.elements, x=eye[12], y=eye[13], z=eye[14], m=.006;
-    const st=mesh._multiDrawStarts,ct=mesh._multiDrawCounts,by=mesh.bytes;
-    if(!cached) {
-      // 鏡射和預熱也會寫入裁切平面。下一次主鏡頭必須重建平面。
-      routeP=NaN; clipDirty=true;
-      planes(cam);
-      shared.uFine.value=main?Math.max(0,fine):0;
-    }
-    const wider=cached ? wideView : !free && cone(mat4.elements,cam.projectionMatrix.elements,main);
-    let n=0,near=1e9,run=null;
-    const runs=mesh.runs, startChunks=count.chunks, startTris=count.tris;
-    for (const c of mesh.chunks) { const b = c.box; let ok = warm ? true : b[5] < CAPE.gone ? false : free || warm || inP(road ? main ? c.q : c.n : main ? c.p : c.m, m) || wider && poke(b); for (let i = 0; ok && !warm && i < 24; i += 4) if (PL[i] * (PL[i] > 0 ? b[3] : b[0]) + PL[i + 1] * (PL[i + 1] > 0 ? b[4] : b[1]) + PL[i + 2] * (PL[i + 2] > 0 ? b[5] : b[2]) + PL[i + 3] < 0) ok = false;
-      if (!ok) { run = null; continue; } const dx = Math.max(b[0] - x, 0, x - b[3]), dy = Math.max(b[1] - y, 0, y - b[4]), dz = Math.max(b[2] - z, 0, z - b[5]), d = dx * dx + dy * dy + dz * dz; near = Math.min(near, d); count.chunks++;
-      if(run) { run.count+=c.count; run.d=Math.min(run.d,d); }
-      else {
-        run=runs[n] || (runs[n]={});
-        run.start=c.start; run.count=c.count; run.d=d; n++;
+  // 主畫面和倒影各記一份「看得見的地塊」。名單用放寬一點的視野算（走 .8～3 公尺、轉 2 度以內都包含在內），
+  // 鏡頭還在放寬的範圍裡就直接沿用，不用每格重算；真正的邊界由顯示卡裁，畫面一點都不變（2026-12-30）。
+  const nativeMulti=!!X("WEBGL_multi_draw"), WIDER=1/1.054, P_SLACK=.0015, U_SLACK=.3;
+  const newView=()=>({ok:false,cam:null,p:0,road:0,free:false,order:false,d:0,w:0,h:0,x:0,y:0,z:0,slack:0,st:[],ct:[],n:[],near:[],shown:[],tris:[]});
+  const mainView=newView(), wetView=newView(), chunkMask=new Uint8Array(2048);
+  /* 看得見表（2027-01-02，和首頁同一個方法）：這一頁鏡頭的路是固定的，所以每走半公尺，哪些小塊（144 個三角形）真的會出現在畫面上、出現在水面倒影裡，都先用兩倍細的畫面算好了。
+     被山擋住的小塊不送進顯示卡，畫出來的每一個點都一樣。沒有表、表對不上（路線、站數或地形改過）的時候，照原本的方式全部畫。
+     改過 stations.js、track.js 或地形以後要重算：docs/內頁-效能-0102/tools。?see=0＝不用表 */
+  const see={on:Q.get("see")!=="0",tab:[],now:null,u:0};
+  async function seeLoad(id) {
+    see.tab[id]=null;
+    try {
+      const r=await fetch(new URL("./see-"+(id?"tall":"wide")+".bin?v=1",import.meta.url)); if(!r.ok)return;
+      const buf=await r.arrayBuffer(), d=new Uint8Array(buf); await calm();
+      const last=d[0], n=d[1]|d[2]<<8, head=new Uint32Array(buf,4,2), way=new Float32Array(buf,12,155), words=n+31>>5;
+      let all=0,chunks=0,mark=0; for(const m of pages){ m.seeAt=all; m.seeChunk=chunks; all+=m.boxes.length/6; chunks+=m.chunks.length; for(let i=0;i<m.ends.length;i++)mark=mark*31+m.ends[i]>>>0; for(let i=0;i<m.boxes.length;i++)mark=mark*31+Math.round(m.boxes[i]*64)>>>0; }
+      let code=0; for(let i=0;i<TALL.length;i++)code=code*31+TALL.charCodeAt(i)>>>0;
+      const o={}, plan=ctx.plan?.(); let same=!!plan && all===n && mark===head[0] && code===head[1];
+      for(let i=0;same && i<31;i++){ plan.pose(i*3,o); ["x","y","z","yaw","pitch"].forEach((k,j)=>{ if(Math.abs(o[k]-way[i*5+j])>.004)same=false; }); }
+      if(!same){ console.warn("看得見表和現在的路線或地形對不上，這次照原本的方式畫"); return; }
+      const T={id,last,words,chunks,sets:[]}; let at=632;
+      for(let w=0;w<2;w++){
+        const rows=new Uint32Array((last+1)*words), any=new Uint8Array((last+1)*chunks);
+        for(let i=0;i<n;i++)for(let k=d[at++];k>0;k--){ const a=d[at++],b=d[at++]; for(let j=a;j<=b;j++)rows[j*words+(i>>5)]|=1<<(i&31); }
+        for(const m of pages){ await calm(); m.chunks.forEach((c,k)=>{ for(let j=0;j<=last;j++)for(let i=m.seeAt+c.lo/6,e=m.seeAt+c.hi/6;i<e;i++)if(rows[j*words+(i>>5)]>>>(i&31)&1){ any[j*chunks+m.seeChunk+k]=1; break; } }); }
+        T.sets.push({rows,any});
       }
+      see.tab[id]=T; (ctx.seen||=[])[id]=true;      /* 草也可以用它的表了（grass.js） */
+    } catch(e) { console.warn("看得見表：",e.message); }
+  }
+  const TIGHT=new Float64Array(16), front=b=>{ for(let i=0;i<16;i+=4)if(TIGHT[i]*(TIGHT[i]>0?b[3]:b[0])+TIGHT[i+1]*(TIGHT[i+1]>0?b[4]:b[1])+TIGHT[i+2]*(TIGHT[i+2]>0?b[5]:b[2])+TIGHT[i+3]<0)return false; return true; };   /* 沒有放寬的視野：只用來排先後，在畫面裡的近的先畫 */
+  const positive=new Uint8Array(15), negative=new Uint8Array(15);   /* 左右上下和近處五個面；遠處不用裁 */
+  let wideView=false, view=mainView; const nativeOrder=false;
+  // 現在的視野還在放寬過的範圍裡嗎：位移不超過，四個角的視線也都在四個側面以內
+  function holds(V,cam) {
+    const e=cam.matrixWorld.elements,dx=e[12]-V.x,dy=e[13]-V.y,dz=e[14]-V.z;
+    if(dx*dx+dy*dy+dz*dz>V.slack*V.slack)return false;
+    const P=cam.projectionMatrix.elements,S=V.side;
+    for(let c=0;c<4;c++){
+      const u=((c&1?1:-1)+P[8])/P[0],v=((c&2?1:-1)+P[9])/P[5];
+      const a=e[0]*u+e[4]*v-e[8],b=e[1]*u+e[5]*v-e[9],d=e[2]*u+e[6]*v-e[10];
+      for(let i=0;i<12;i+=3)if(S[i]*a+S[i+1]*b+S[i+2]*d<0)return false;
     }
-    // 複用已配置的可見範圍，保持由近到遠的順序。
-    for(let i=1;i<n;i++){
-      const r=runs[i]; let j=i;
-      while(j && runs[j-1].d>r.d) {runs[j]=runs[j-1];j--;}
+    return true;
+  }
+  function prepareView(cam,main) {
+    const V=view=main?mainView:wetView;
+    shared.uFine.value=main ? Math.max(0,fine) : 0;
+    const T=see.now, key=T ? T.id+1 : 0;
+    if(V.ok && V.see===key && (!T || Math.abs(see.u-V.u)<=U_SLACK) && V.cam===cam && V.free===free && V.order===nativeOrder && (free || Math.abs(nowP-V.p)<=P_SLACK && V.road===road &&
+        V.d===seen.d && V.w===seen.w && V.h===seen.h) && holds(V,cam))return;
+    const eye=cam.matrixWorld.elements,P=cam.projectionMatrix.elements,E=mat4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).elements;
+    V.ok=true; V.see=key; V.u=see.u; V.cam=cam; V.free=free; V.order=nativeOrder; V.p=nowP; V.road=road;
+    V.d=seen.d; V.w=seen.w; V.h=seen.h;
+    V.x=eye[12]; V.y=eye[13]; V.z=eye[14]; V.slack=Math.min(2.56,.68+.035*Math.abs(V.y));
+    V.side||=new Float64Array(12);
+    for(let i=0;i<5;i++){
+      const a=i>>1,s=(i&1?1:-1)*(i<4?WIDER:-1);
+      let x=E[3]+s*E[a],y=E[7]+s*E[4+a],z=E[11]+s*E[8+a],d=E[15]+s*E[12+a];const l=1/Math.hypot(x,y,z);
+      x*=l;y*=l;z*=l;d=d*l+V.slack+(i<4?0:.2);
+      PL[i*4]=x;PL[i*4+1]=y;PL[i*4+2]=z;PL[i*4+3]=d;
+      if(i<4){const g=i&1?1:-1;for(let k=0;k<4;k++)TIGHT[i*4+k]=E[3+k*4]+g*E[a+k*4];V.side[i*3]=x;V.side[i*3+1]=y;V.side[i*3+2]=z;}
+    }
+    wideView=!free && cone(E,P,main);
+    if(wideView)for(let k=0;k<16;k+=4){ const l=Math.hypot(CO[k],CO[k+1],CO[k+2]); for(let j=0;j<4;j++)CO[k+j]=CO[k+j]-.05*E[3+j*4]; CO[k+3]-=V.slack*l; }   /* 伸出去的塊也提早一點算進來 */
+    for(let i=0,j=0;i<20;i+=4)for(let k=0;k<3;k++,j++){
+      const hi=PL[i+k]>0;
+      positive[j]=hi?k+3:k;
+      negative[j]=hi?k:k+3;
+    }
+    const row=T ? Math.min(T.last,see.u*2|0) : 0, S=T ? T.sets[main?0:1] : null;
+    for(let i=0;i<pages.length;i++)list(pages[i],i,V,main,T,row,S);
+  }
+  // 父區塊整塊在視野內就直接沿用，只有跨在邊界上的才檢查子範圍。只剔除整盒都在平面外的面。
+  function intersects(b) {
+    let mask=0;
+    for(let i=0,j=0;i<20;i+=4,j+=3) {
+      const x=PL[i],y=PL[i+1],z=PL[i+2],d=PL[i+3];
+      if(x*b[positive[j]]+y*b[positive[j+1]]+z*b[positive[j+2]]+d<0)return -1;
+      if(x*b[negative[j]]+y*b[negative[j+1]]+z*b[negative[j+2]]+d<.025)mask|=1<<(i>>2);
+    }
+    return mask;
+  }
+  const GAP=144*3*1;   /* 中間只隔幾小塊看不到的就一起送：分太多段，顯示卡的驅動反而累 */
+  function list(mesh,at,V,main,T,row,S) {
+    const x=V.x,y=V.y,z=V.z,by=mesh.bytes,runs=mesh.runs,C=mesh.chunks,B=mesh.boxes,ends=mesh.ends;
+    const st=V.st[at]||=new Int32Array(mesh._multiDrawStarts.length),ct=V.ct[at]||=new Int32Array(st.length),phoneOrder=main && nativeOrder;
+    let n=0,near=1e9,run=null,shown=0;
+    const any=S && S.any, seenAt=T ? row*T.chunks+mesh.seeChunk : 0, bits=S && S.rows, word=T ? row*T.words : 0;
+    for(let k=0;k<C.length;k++) {
+      const c=C[k],b=c.box;
+      if(!free && !inP(road ? main ? c.q : c.n : main ? c.p : c.m,.006+P_SLACK) && !(wideView && poke(b))) {run=null;continue;}
+      const mask=intersects(b);
+      if(mask<0) {run=null;continue;}
+      if(!run) { run=runs[n] || (runs[n]={}); run.first=k; run.d=Infinity; n++; }
+      // 手機河口使用原始繪製順序，不重算用不到的距離與第二組視錐測試。
+      if(!phoneOrder){
+        const dx=Math.max(b[0]-x,0,x-b[3]),dy=Math.max(b[1]-y,0,y-b[4]),dz=Math.max(b[2]-z,0,z-b[5]);
+        let dist=dx*dx+dy*dy+dz*dz;
+        if(dist<run.d || dist<near) {
+          if(!front(b))dist+=1e6;else if(dist<near)near=dist;
+          if(dist<run.d)run.d=dist;
+        }
+      }
+      run.last=k;chunkMask[k]=mask;shown++;
+    }
+    if(!phoneOrder) for(let i=1;i<n;i++) {
+      const r=runs[i];let j=i;
+      while(j && runs[j-1].d>r.d){runs[j]=runs[j-1];j--;}
       runs[j]=r;
     }
-    for(let i=0;i<n;i++){
-      const r=runs[i]; st[i]=r.start*by; ct[i]=r.count; count.tris+=r.count/3;
+    let total=0,items=0,stop=-1;
+    for(let i=0;i<n;i++)for(let k=runs[i].first,last=runs[i].last;k<=last;k++) {
+      if(any && !any[seenAt+k])continue;   /* 順序照舊，只在最後一步略過：同一個深度的點才會由同一塊來畫 */
+      const c=C[k],mask=chunkMask[k];
+      if(!B || !mask && !T) {
+        if(c.start===stop)ct[items-1]+=c.count;else {st[items]=c.start*by;ct[items++]=c.count;}
+        stop=c.start+c.count;total+=c.count;continue;
+      }
+      for(let m=c.lo,s=T ? mesh.seeAt+c.lo/6 : 0,from=ends[c.lo/6];m<c.hi;m+=6,s++){
+        if(T && !(bits[word+(s>>5)]>>>(s&31)&1))continue;
+        let possible=mask;
+        while(possible){
+          const side=31-Math.clz32(possible),a=side*4,j=side*3;
+          if(PL[a]*B[m+positive[j]]+PL[a+1]*B[m+positive[j+1]]+PL[a+2]*B[m+positive[j+2]]+PL[a+3]<0)break;
+          possible^=1<<side;
+        }
+        if(possible)continue;
+        const pos=ends[m/6],size=ends[m/6+1]-pos;
+        if(pos===stop)ct[items-1]+=size;
+        else if(T && stop>=from && pos>stop && pos-stop<=GAP){ct[items-1]+=pos-stop+size;total+=pos-stop;}
+        else {st[items]=pos*by;ct[items++]=size;}
+        stop=pos+size;total+=size;
+      }
     }
-    mesh._multiDrawCount=n;
-    if(main)mesh.near=near;
-    if(n)count.draws++;
-    mesh.generation=cached ? generation : -1;
-    mesh.shown=count.chunks-startChunks; mesh.tris=count.tris-startTris;
+    V.n[at]=items;V.shown[at]=shown;V.tris[at]=total/3;V.near[at]=near;
+  }
+  function cull(mesh,at,main) {
+    const n=mesh._multiDrawCount=view.n[at];
+    mesh._multiDrawStarts=view.st[at];mesh._multiDrawCounts=view.ct[at];
+    if(main && !nativeOrder)mesh.near=view.near[at];
+    mesh.shown=view.shown[at]; mesh.tris=view.tris[at]; count.chunks+=view.shown[at];count.tris+=view.tris[at];if(n)count.draws++;
+    mesh.material.visible=n>0;
   }
   for (const c of meta.chunks) if (c.box[5] > 38 && c.box[0] < 26 && c.box[4] > 0) c.box[4] += c.box[4] * c.box[4] / (c.box[4] + 2) * 1;   /* 山往上拉過，挑哪幾塊看得見的盒子也要跟著高 */
   let bed = null;
@@ -306,12 +362,14 @@ async function createWorld(ctx) {
     { const n = 65, ge = new THREE.PlaneGeometry(256, 256, n - 1, n - 1).rotateX(-Math.PI / 2), a = ge.attributes.position; for (let i = 0; i < n * n; i++) a.setY(i, g.low[i]); ge.computeVertexNormals(); ge.deleteAttribute("uv"); bed = new THREE.Mesh(ge, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: BED[0], fragmentShader: BED[1], uniforms: shared })); bed.name = "world-bed"; bed.frustumCulled = bed.matrixAutoUpdate = bed.visible = false; bed.renderOrder = .5; object.add(bed); }
     for (const q of g.pages) { const ge = new THREE.BufferGeometry(), ib = new THREE.InterleavedBuffer(q.vert, 6); ge.setAttribute("position", new THREE.InterleavedBufferAttribute(ib, 3, 0, true)); ge.setAttribute("nuv", new THREE.InterleavedBufferAttribute(ib, 3, 3, true)); const ix = new THREE.BufferAttribute(q.index, 1); ge.setIndex(ix); ge.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4); ib.onUpload(function () { this.array = new Uint16Array(0); }); ix.onUpload(function () { this.array = new this.array.constructor(0); });
       const mat = skin(), mesh = new THREE.Mesh(ge, mat);
-      const boxes=nativeMulti?divide(q,g):null, capacity=boxes?boxes.length/6:q.chunks.length;
-      Object.assign(mesh, { boxes, name: "world-" + q.page, isBatchedMesh: true, _multiDrawInstances: null, _multiDrawStarts: new Int32Array(capacity), _multiDrawCounts: new Int32Array(capacity), _multiDrawCount: 0, chunks: q.chunks, runs: [], bytes: q.index.BYTES_PER_ELEMENT, near: 0, visible: false, frustumCulled: false, matrixAutoUpdate: false, page: q.page, late: 0 });
-      mesh.onBeforeRender = (r, s, cam) => cull(mesh, cam); pages.push(mesh); object.add(mesh); }
+      const boxes=nativeMulti?divide(q,g):null, capacity=Math.max(1,boxes?boxes.length/6:q.chunks.length);
+      Object.assign(mesh, { boxes, ends: q.ends, name: "world-" + q.page, isBatchedMesh: true, _multiDrawInstances: null, _multiDrawStarts: new Int32Array(capacity), _multiDrawCounts: new Int32Array(capacity), _multiDrawCount: 0, chunks: q.chunks.filter(c => c.box[5] >= CAPE.gone), runs: [], bytes: q.index.BYTES_PER_ELEMENT, near: 0, visible: false, frustumCulled: false, matrixAutoUpdate: false, page: q.page, late: 0 });
+      pages.push(mesh); object.add(mesh); }
+    /* 先決定哪些地形頁要畫，空的那幾頁完全不進入排序和設定（和首頁一樣） */
+    ctx.scene.onBeforeRender = (_, scene, cam) => { if (warm || !object.visible) return; const main = cam === ctx.camera; prepareView(cam, main); for (let i = 0; i < pages.length; i++) if (pages[i].visible) cull(pages[i], i, main); };
     /* 先編好著色器、把形狀送上顯示卡：之後第一次看到時就不會頓 */
     await renderer.compileAsync(object, ctx.camera, ctx.scene); const rt = new THREE.WebGLRenderTarget(8, 8), keep = renderer.getRenderTarget(), cam = ctx.camera.clone(); cam.position.set(0, 4000, 0); cam.lookAt(0, 9000, 0); cam.updateMatrixWorld();
-    warm = true; for (const m of [...pages, bed]) { m.visible = true; const k = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.render(m, cam); renderer.setRenderTarget(k); m.visible = false; await calm(); } warm = false; rt.dispose(); renderer.setRenderTarget(keep); return pages; }
+    warm = true; for (const m of [...pages, bed]) { if (m !== bed) { m._multiDrawStarts[0] = 0; m._multiDrawCounts[0] = m.geometry.index.count; m._multiDrawCount = 1; } m.visible = true; const k = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.render(m, cam); renderer.setRenderTarget(k); m.visible = false; await calm(); } warm = false; rt.dispose(); renderer.setRenderTarget(keep); return pages; }
 
   /* ---- 順序(2026-12-29,照這一頁的路重排)：每一張貼圖在路上各個位置佔畫面幾成(直接量畫面)。先拿眼前佔最多的那一張清楚的,其他的先拿小張墊著;
      接著照「多快會走到、到時候佔多大」一張一張換成清楚的。12-29 改成山道出去就是外海:第 5 張只剩水邊幾塊石頭,用一半大的;第 6、7 張只有山稜上一點點,小張就夠(少 2.7 MB 下載) ---- */
@@ -340,8 +398,7 @@ async function createWorld(ctx) {
   const off = f => { const o = f.pose; if (f.explore) return true; if (!o || f.p === undefined) return false; for (let k = 0; k < 2; k++) { const i = f.w < f.h ? 1 - k : k; walk[i].at(f.p, w); if (Math.hypot(o.x - w.x, o.y - w.y, o.z - w.z) < 2.5 && Math.abs(Math.sin((o.yaw - w.yaw) / 2)) < .12 && Math.abs(o.pitch - w.pitch) < .2) { const c = (meta.cov || [[1.08, 2.1], [1.08, .5625]])[i]; seen.h = Math.tan(w.fov * Math.PI / 360) * c[0]; seen.w = seen.h * c[1]; road = i; const l = meta.cov[2]; seen.d = i && l && f.p >= l[1] && f.p <= l[2] ? l[0] : 1; return false; } } return true; };
   let lastP = 0;
   function update(f) { nowP = f.p; object.visible = !(f.pose?.u > CAPE.away); free = off(f) || f.pose?.u > CAPE.open;   /* 四條河到海岸：鏡頭走新的路，舊名單不能用 */ { const g = Math.min(1, Math.max(0, ((f.q ?? f.p) - .33) / .13)); shared.uGrade.value = Q.has("grade") ? +Q.get("grade") : .4 + .6 * g * g * (3 - 2 * g); } moving = Math.abs(f.p - lastP) > 1e-5; lastP = f.p; Object.assign(stat, { draws: count.draws, tris: count.tris | 0, chunks: count.chunks, free }); count.draws = count.tris = count.chunks = 0; lastUpdate = performance.now(); if (bed) bed.visible = false && free || (road === 1 || f.w > f.h * 2.2) && f.p > .6 && f.p < 1.02; if (line.length) f.rest || !moving ? pump(3.2, 4.5e6) : pump(.65, 786432);
-    onRiver=!f.explore && nowP>=.51 && nowP<1.1;
-    clipDirty=true;
+    { const id = stat.ready && see.on && nativeMulti && !f.explore && f.pose ? f.w < f.h ? 1 : 0 : -1, T = id < 0 ? null : see.tab[id]; if (T === undefined) seeLoad(id); see.u = f.pose?.u ?? 0; see.now = T && see.u * 2 < T.last + 1 ? T : null; }
     for (const m of pages) { m.renderOrder = -1 / (1 + m.near) * .001; if (m.fade) { m.late = Math.max(0, m.late - (f.dt || .016) * 2.6); lod(m); } } }
   const all = { object, ready, full: null, update, stats: () => ({ ...stat, dir: dir.slice(-12), color: colorFmt, sun: sunFmt, tier, pages: pages.length, pagesIn: pages.filter(m => m.visible).length, MB: +(bytesOn / 1048576).toFixed(1), queue: line.length }), uniforms: shared };
   all.full = ready.then(() => full); return all;

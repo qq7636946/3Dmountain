@@ -32,7 +32,7 @@ async function createMirror(ctx) {
     renderer.setRenderTarget(rt); if (!renderer.autoClear) renderer.clear(); renderer.render(scene, cam); renderer.setRenderTarget(old);
     U.uCam.value.set(ex, ey, ez); SKY_A.value = 1; for (const o of off) o.visible = true; ok = true;
   }
-  return { object: null, ready: Promise.resolve(), update(f) {
+  return { object: null, ready: Promise.resolve(), cam, update(f) {
     const p = f.q ?? f.p, k = 1 - sm(CAPE.away - 9, CAPE.away - 2, f.pose?.u ?? 0); MIRROR.uMirror.value = k; if (f.stage === "under" || f.stage === "earth" || k <= 0) { ok = false; return; }
     // 鏡面有自己的投影矩陣。用位移、視角及焦距控制重投影誤差；
     // 以反射紋理的模糊半徑作上限，前進中至多沿用一格，入水與切鏡立即更新。

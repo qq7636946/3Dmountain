@@ -36,7 +36,7 @@ export async function start(page) {
   const skin = (async () => { for (const f of page.warm(true)) f(); const box = doc.getElementById("iv-warm"); if (box) for (const k of [".ux-nav", ".ux-tele"]) { const c = doc.querySelector(k)?.cloneNode(true); if (c) { c.inert = true; c.classList.add("is-swap"); box.append(c); } } await frame(); })().catch(() => { });
   for (const s of PASSES) renderer.compile(s, cam);      /* 水滴和後製的著色器最先交給顯示卡編譯：它們不用等任何檔案 */
   let ready_ = null; const lit = new Promise(r => { ready_ = r; });      /* 第一張 3D 畫面亮出來了 */
-  const valley = createValley({ renderer, camera: cam, base: new URL(page.world, doc.baseURI).href, tier, phone: small, still: less, wait: () => S.ready ? frame() : breathe(), onLoad: f => page.load(f * .9), from: () => S.u, shown: () => lit }), twins = createTwins({ valley, balls, tier });
+  const valley = createValley({ renderer, camera: cam, base: new URL(page.world, doc.baseURI).href, tier, phone: small, still: less, wait: () => S.ready ? frame() : breathe(), onLoad: f => page.load(f * .9), from: () => S.u, shown: () => lit, plan: () => plan }), twins = createTwins({ valley, balls, tier });
   balls.attach(valley); if (window.__LOAD__?.up) for (const k of ["both", "open"]) balls.kind(k).ready(renderer).catch(() => { });
 
   /* 這個螢幕一秒幾格（載入的時候就開始數） */

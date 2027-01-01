@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { U, LIGHT, TALL, tallAt, CAPE } from "./light.js";
 import { grab } from "./feed.js";
 
-/* 河岸的草（2026-12-26，客戶：山谷邊的草要像 index-v3）
+/* 河岸的草（2026-12-26：山谷邊的草要像 index-v3）
    每片葉子是一條真的彎弧，葉尖透光、根部暗，夾著抽穗的細莖和很小的花；葉形、顏色、風照 index-v3 的草。
    和 v3 不同的是省：站在哪裡、曬到多少太陽、頭上多少天空都離線算好（bake/bank/grass_place.py → grass.bin），
    一格一格分好存在顯示卡裡，不必每一格畫面重送；看不到的格子不畫，越遠葉子越少、越粗，光全部在頂點上算，每個點只填顏色。 */
@@ -84,7 +84,7 @@ function bloom() {
 
 /* 2026-12-29:以前一格草下一個指令(一格畫面五、六十個),光下指令就比畫草還久。現在把這一格看得到的草一叢一叢排成一條,一種草、一種遠近只下一個指令;
    畫的是同樣的幾叢、同樣的順序,畫面一點不差。鏡頭沒動就不用重排。STEP:多遠換一組(前兩組 4 節、中間兩組 3 節、最後 2 點) */
-const STEP = [4.6, 6.5, 12, 19], LOD = [0, 0, 1, 1, 2];
+const STEP = [4.6, 6.5, 12, 15.5, 19], LOD = [0, 0, 1, 1, 1, 2];      /* 15.5 多分一組：那一段每叢要畫的葉子少，分開才不會跟著近的那組多送 */
 async function createGrass(ctx) {
   const got = r => { if (!r.ok) throw Error(r.status + " " + r.url); return r; }, { tier = "high", still = false, base, phone = false, camera, renderer } = ctx, low = tier === "low" || phone, mid = tier === "mid" && !low, at = base + "life/", share = phone ? .70 : low ? .40 : mid ? .68 : 1;
   const u = { ...U, ...GU, uLo: { value: new THREE.Vector3() }, uEx: { value: new THREE.Vector3() }, uZoom: { value: 1 }, uPx: { value: 900 }, uMin: { value: phone ? .80 : low ? .95 : mid ? .68 : .58 }, uGone: { value: 1 }, uShare: { value: 1 / share }, uSeg: { value: 16 }, uL: { value: new THREE.Vector4() }, uR: { value: new THREE.Vector4() } };
@@ -124,6 +124,13 @@ async function createGrass(ctx) {
   const seen = (k, i, c) => { if (J.kinds[k] === "flower") return 65535; let m = 0; for (const e = i + c; i < e; i++) m |= bits[i]; return m; };   /* 這一格的草在路上哪幾段看得到 */
   const cells = J.cells.map(([k, i0, c, x0, y0, z0, x1, y1, z1, a, b]) => ({ kind: J.kinds[k], i0, idx: 0, count: 0, distance: 0, bits: seen(k, i0, c), m: Math.max(1, Math.round(c * share)), lo: [x0, y0, z0], hi: [x1, y1, z1], a, b, box: new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1)) }));
   camera.layers.enable(1); const fr = new THREE.Frustum(), pm = new THREE.Matrix4(), size = new THREE.Vector2(), FQ = phone ? .80 : low ? .62 : mid ? .82 : 1, stats = { draws: 0, tris: 0, clumps: 0 };
+  /* 看得見表（2027-01-02）：鏡頭的路固定，每走一公尺，哪幾叢草真的會露出來（其他的被石頭或前面的草整叢擋住）先算好了，不露出來的不送進顯示卡。
+     先等 world.js 確認過路線和地形對得上（ctx.seen）才用；表頭的記號和這份草不一樣就不用。?see=0＝不用表。重算：docs/內頁-效能-0102/tools */
+  const SEE = { on: !/[?&]g?see=0\b/.test(location.search), tab: [] }, rank = new Float32Array(n); for (let i = 0; i < n; i++) rank[i] = (all[i * 5 + 3] & 255) / 255 / share;
+  async function seeLoad(id) { SEE.tab[id] = null; try { const r = await fetch(new URL("./see-grass-" + (id ? "tall" : "wide") + ".bin?v=1", import.meta.url)); if (!r.ok) return; const buf = await r.arrayBuffer(), d = new Uint8Array(buf), last = d[0]; let mark = 0; for (let i = 0; i < n; i++) mark = mark * 31 + bits[i] >>> 0; if ((d[1] | d[2] << 8) !== n || new Uint32Array(buf, 4, 1)[0] !== mark) return;
+    const words = n + 31 >> 5, rows = new Uint32Array((last + 2) * words); let at = 8 + (n + 1 >> 1); for (let i = 0; i < n; i++) for (let k = d[8 + (i >> 1)] >> (i & 1) * 4 & 15; k > 0; k--) { const a = d[at++], b = d[at++]; for (let j = a; j <= b; j++) rows[j * words + (i >> 5)] |= 1 << (i & 31); } SEE.tab[id] = { last, words, rows, at: -1, list: cells.map(c => new Uint16Array(c.m)), len: new Uint16Array(cells.length) }; } catch { } }
+  /* 這一公尺：每一格草裡露得出來的是哪幾叢（走到下一公尺才重排；最後一列是空的） */
+  function seeRow(T, row) { if (T.at === row) return; T.at = row; const w = row * T.words, R = T.rows; cells.forEach((c, k) => { const L = T.list[k]; let o = 0; for (let i = c.i0, e = i + c.m; i < e; i++) if (R[w + (i >> 5)] >>> (i & 31) & 1) L[o++] = i; T.len[k] = o; }); }
   const closestGrass = (a,b) => a.distance-b.distance, last = new Float64Array(20).fill(NaN);
   const gone = p => 1 - ss(.432, .470, p);
   function update(f) {
@@ -132,17 +139,19 @@ async function createGrass(ctx) {
     const E = pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements, open = f.pose?.u > CAPE.open, seg = u.uSeg.value = fly || open || f.explore ? 16 : Math.max(0, Math.min(15, Math.floor(f.p / .03)));
     let same = last[16] === z && last[17] === seg && last[18] === f.p; for (let i = 0; i < 16; i++) { if (last[i] !== E[i]) { same = false; last[i] = E[i]; } } if (same) return; last[16] = z; last[17] = seg; last[18] = f.p;
     fr.setFromProjectionMatrix(pm);
+    const id = f.w < f.h ? 1 : 0, T = SEE.on && ctx.seen?.[id] && !fly && !f.explore && f.pose ? SEE.tab[id] : null; if (T === undefined) seeLoad(id); if (T) seeRow(T, Math.max(0, Math.min(T.last + 1, Math.floor(f.pose.u)))); const Gone = u.uGone.value, ZZ = z * z;
     for (let k=0;k<2;k++) {
       const w=fr.planes[k], q=k===0 ? u.uR.value : u.uL.value;
       q.set(w.normal.x,w.normal.y,w.normal.z,w.constant);
     } stats.draws = stats.tris = stats.clumps = 0; for (const k in kinds) for (const b of kinds[k].bins) { b.cells.length = 0; b.count = b.idx = 0; }
-    for (const c of cells) { if (c.hi[2] < CAPE.gone + 2 || !fly && !open && (f.p < c.a || f.p > c.b) || seg < 16 && !(c.bits >> seg & 1)) continue; const dx = Math.max(c.lo[0] - X, 0, X - c.hi[0]), dy = Math.max(c.lo[1] - Y, 0, Y - c.hi[1]), dz = Math.max(c.lo[2] - Z, 0, Z - c.hi[2]), q = Math.sqrt(dx * dx + dy * dy + dz * dz) * z, k = keep(q, FAR[c.kind]); if (k <= 0 || !fr.intersectsBox(c.box)) continue;
-      const { bins } = kinds[c.kind], blade = bins.length > 1; let i = 0; if (blade) while (i < 4 && q >= STEP[i]) i++; const b = bins[i]; c.distance = q; c.count = Math.min(c.m, Math.ceil(c.m * k * 1.17 + 1)); b.idx = Math.max(b.idx, blade ? Math.min(17, Math.ceil(blades(q))) * b.shape.per : b.shape.ix.length); b.cells.push(c); }
+    for (let ci = 0; ci < cells.length; ci++) { const c = cells[ci]; if (T && !T.len[ci] || c.hi[2] < CAPE.gone + 2 || !fly && !open && (f.p < c.a || f.p > c.b) || seg < 16 && !(c.bits >> seg & 1)) continue; const dx = Math.max(c.lo[0] - X, 0, X - c.hi[0]), dy = Math.max(c.lo[1] - Y, 0, Y - c.hi[1]), dz = Math.max(c.lo[2] - Z, 0, Z - c.hi[2]), q = Math.sqrt(dx * dx + dy * dy + dz * dz) * z, k = keep(q, FAR[c.kind]); if (k <= 0 || !fr.intersectsBox(c.box)) continue;
+      const { bins } = kinds[c.kind], blade = bins.length > 1; let i = 0; if (blade) while (i < STEP.length && q >= STEP[i]) i++; const b = bins[i]; c.ci = ci; c.distance = q; c.count = Math.min(c.m, Math.ceil(c.m * k * 1.17 + 1)); b.idx = Math.max(b.idx, blade ? Math.min(17, Math.ceil(blades(q))) * b.shape.per : b.shape.ix.length); b.cells.push(c); }
     const l = u.uL.value, r = u.uR.value, lx = l.x, ly = l.y, lz = l.z, lw = l.w, rx = r.x, ry = r.y, rz = r.z, rw = r.w;
-    for (const k in kinds) { const { e, bins, mask } = kinds[k], pick = mask && seg < 16; let any = false; for (const b of bins) { if (!b.cells.length) continue; b.cells.length > 1 && b.cells.sort(closestGrass);   /* 近的先畫 */ let o = 0; for (const c of b.cells) for (let i = c.i0, end = i + c.count; i < end; i++) { if (pick && !(bits[i] >> seg & 1)) continue; const j = i * 4, x = spot[j], y = spot[j + 1], w = spot[j + 2], far = -spot[j + 3]; if (lx * x + ly * y + lz * w + lw < far || rx * x + ry * y + rz * w + rw < far) continue; const a = i * 5; stage[o] = all[a]; stage[o + 1] = all[a + 1]; stage[o + 2] = all[a + 2]; stage[o + 3] = all[a + 3]; stage[o + 4] = all[a + 4]; o += 5; } b.count = o / 5; send(b); if (b.count) { any = true; stats.draws++; stats.clumps += b.count; stats.tris += b.count * b.idx / 3; } } e.visible = any; }
+    for (const k in kinds) { const { e, bins, mask } = kinds[k], pick = mask && seg < 16; let any = false; for (const b of bins) { if (!b.cells.length) continue; b.cells.length > 1 && b.cells.sort(closestGrass);   /* 近的先畫 */ let o = 0; for (const c of b.cells) { const L = T && T.list[c.ci], end = c.i0 + c.count, far0 = FAR[c.kind]; for (let h = 0, e = L ? T.len[c.ci] : c.count; h < e; h++) { const i = L ? L[h] : c.i0 + h; if (i >= end) break; if (pick && !(bits[i] >> seg & 1)) continue; const j = i * 4, x = spot[j], y = spot[j + 1], w = spot[j + 2], far = -spot[j + 3]; if (lx * x + ly * y + lz * w + lw < far || rx * x + ry * y + rz * w + rw < far) continue;
+      const ax = x - X, ay = y - Y, aw = w - Z, far2 = (ax * ax + ay * ay + aw * aw) * ZZ; if (far2 > far0[0] * far0[0] && (keep(Math.sqrt(far2), far0) * 1.16 - rank[i]) * Gone <= .00016) continue;      /* 著色器裡長度也是零的那幾叢：在這裡就不送 */ const a = i * 5; stage[o] = all[a]; stage[o + 1] = all[a + 1]; stage[o + 2] = all[a + 2]; stage[o + 3] = all[a + 3]; stage[o + 4] = all[a + 4]; o += 5; } } b.count = o / 5; send(b); if (b.count) { any = true; stats.draws++; stats.clumps += b.count; stats.tris += b.count * b.idx / 3; } } e.visible = any; }
   }
   /* 亮出來以前,每一種草都先畫一叢(engine.js 畫在兩點大的小圖上):第一次走到花旁邊才不會頓 */
   function prime() { last.fill(NaN); u.uSeg.value = 16; g.visible = true; for (const k in kinds) { const c = cells.find(c => c.kind === k), { e, bins } = kinds[k]; for (const b of bins) { if (b.count || !c) continue; for (let i = 0; i < 5; i++) stage[i] = all[c.i0 * 5 + i]; b.count = 1; b.idx = b.shape.ix.length; send(b); } e.visible = true; } }
-  return { object: g, ready: Promise.resolve(), uniforms: u, cells, stats, update, prime, dispose() { for (const b of made) gl.deleteBuffer(b); for (const k in kinds) { for (const b of kinds[k].bins) b.vao && gl.deleteVertexArray(b.vao); kinds[k].e.material.dispose(); } none.dispose(); } };
+  return { object: g, ready: Promise.resolve(), uniforms: u, cells, stats, bits, update, prime, dispose() { for (const b of made) gl.deleteBuffer(b); for (const k in kinds) { for (const b of kinds[k].bins) b.vao && gl.deleteVertexArray(b.vao); kinds[k].e.material.dispose(); } none.dispose(); } };
 }
 export { SKYLIGHT, SUNLIGHT, TONE, GU, createGrass };

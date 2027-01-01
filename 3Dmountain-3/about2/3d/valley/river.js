@@ -101,8 +101,8 @@ async function createRiver(ctx) {
   at("aUv", Uint16Array, 4, 2, true); at("aFlow", Int8Array, 8, 2, true); at("aPh", Int8Array, 10, 1, true); at("aFade", Uint8Array, 11, 1, true); at("aHo", Uint8Array, 12, 2, true);
   g.setIndex(new THREE.BufferAttribute(info.bits === 16 ? new Uint16Array(bin, n * 16, info.index) : new Uint32Array(bin, n * 16, info.index), 1));
   const mesh = new THREE.Mesh(g, m); mesh.name = "river"; mesh.renderOrder = 4; mesh.frustumCulled = false; mesh.visible = false;
-  // 由連續河面索引建小區段。鏡外首尾不送進頂點著色器，仍然只發出一次繪製。
-  if(ctx.phone) {
+  // 由連續河面索引建小區段。鏡外首尾不送進頂點著色器，仍然只發出一次繪製（2027-01-02 起電腦也一樣）。
+  {
     const span=192*3, I=g.index.array, P=g.attributes.aP.array;
     const bounds=[], fr=new THREE.Frustum(), clip=new THREE.Matrix4(), prev=new THREE.Matrix4();
     for(let start=0;start<I.length;start+=span){

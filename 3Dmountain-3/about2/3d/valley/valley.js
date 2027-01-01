@@ -15,11 +15,11 @@ import { createGulls } from "./gulls.js";
 export { U, MIRROR, DROP_U };
 
 /* wait():每做完一小件讓一下(載入時很短、開始看了以後一格一件) */
-export function createValley({ renderer, camera, base, tier, phone = false, still = false, wait, onLoad = () => { }, from = () => 0, shown = () => null }) {
+export function createValley({ renderer, camera, base, tier, phone = false, still = false, wait, onLoad = () => { }, from = () => 0, shown = () => null, plan = () => null }) {
   const scene = new THREE.Scene(), slot = [], f = { p: 0, q: 0, dt: 0, time: 0, pose: null, stage: "canyon", rest: false, w: 1, h: 1, wet: false, explore: false, air: -1, from: 0, ease: false, words: 0 };
   /* early:檔案還在路上,著色器就先交給顯示卡在背景編(第一次來的人最花時間的就是這個);from:從哪裡開始看;shown:第一張 3D 畫面亮出來了 */
   const early = mesh => { try { renderer.compile(mesh, camera, scene); } catch { } }, blank = new THREE.BufferGeometry(); blank.setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3));
-  const ctx = { renderer, scene, camera, tier, phone, still, base, from, shown, blank, early, calm: () => wait(), feed: t => strips(renderer, t, () => wait()) }, nap = ms => new Promise(r => setTimeout(r, ms));
+  const ctx = { renderer, scene, camera, tier, phone, still, base, from, shown, plan, blank, early, calm: () => wait(), feed: t => strips(renderer, t, () => wait()) }, nap = ms => new Promise(r => setTimeout(r, ms));
   /* 更新的順序:倒影要排在地形、天空後面,其他的前面 */
   const ORDER = ["world", "sky", "mirror", "sea", "river", "gulls", "grass"], MAKE = { world: createWorld, sky: createSky, mirror: createMirror, sea: createSea, river: createRiver, gulls: createGulls, grass: createGrass }, V = {}; let loaded = 0;
   async function one(k) { if (V[k] || new URLSearchParams(location.search).get("skip")?.split(",").includes(k)) return V[k]; const m = await MAKE[k](ctx).catch(async e => { console.warn("山谷再試一次:", k, e.message); await nap(700); return MAKE[k](ctx); }); await Promise.race([m.ready, nap(30000)]); if (m.object && !m.object.parent) { await renderer.compileAsync(m.object, camera, scene).catch(() => { }); scene.add(m.object); } V[k] = m; slot[ORDER.indexOf(k)] = m; onLoad(++loaded / 5); return m; }

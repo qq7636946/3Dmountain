@@ -16,10 +16,10 @@
 <script>(function(w,d){if(!w.WebGL2RenderingContext)return;/* 3D 要的檔案現在就去拿，不等程式載完；拿不到的，用的人自己會再拿一次。__EARLY__＝網址 → 還在路上的那一份 */
 var c=navigator.connection,E=w.__EARLY__={};function g(p,l){l.split(" ").forEach(function(f){var u=new URL(p+f,d.baseURI).href;E[u]=fetch(u,{priority:"low"}).then(function(r){return r.ok?r:null}).catch(function(){return null})})}
 if(c&&c.saveData||/[?&]still\b/.test(location.search))return;var m=Math.min(innerWidth,innerHeight)<600?"-m":"";
-g("images/units/go-2/sea/","sea.bin waves.webp light-rock.webp light-ground.webp detail"+m+".webp sand"+m+".webp"+[0,1,2,3,4,5].map(function(i){return" rock-"+i+m+".webp"}).join(""));g("play-invest-2/","scene.bin?v=1240 ceil.webp?v=1240")})(window,document)</script>
+g("images/units/go-2/sea/","sea.bin waves.webp light-rock.webp light-ground.webp detail"+m+".webp sand"+m+".webp"+[0,1,2,3,4,5].map(function(i){return" rock-"+i+m+".webp"}).join(""));g("play-invest-2/","scene.bin?v=1241 ceil.webp?v=1241")})(window,document)</script>
 <!-- 字：全站同一套，字級和字型都在 type/type.css（2026-12-30）。這裡不要加字型的 preload 或 document.fonts.load：量過，第一個畫面會晚 0.3 秒 -->
 <link rel="stylesheet" href="type/type.css?v=e6a309f09">
-<link rel="stylesheet" href="play-invest-2/ui.css?v=48d765878">
+<link rel="stylesheet" href="play-invest-2/ui.css?v=see-1">
 <script>/* 換頁的進場（turn/turn.js，2027-01-01）：上一頁水裡那張圖，就是這一頁的第一個畫面，照同一個時鐘接著推近。一定要在 <head> 裡、turn.js 的前面 */
 (function(d,w){var h=d.documentElement,S,k,i,n;try{S=sessionStorage;k=JSON.parse(S.getItem("fi-turn"));["","-p","-x"].forEach(function(e){S.removeItem("fi-turn"+e)})}catch(e){}n=(performance.getEntriesByType("navigation")[0]||{}).type;
 if(!k||!k.u||!h.hasAttribute("data-page-turn")||/[?&]turn=0(&|$)/.test(location.search)||Date.now()-k.t>15e3||n&&n!=="navigate")return;
@@ -317,7 +317,7 @@ c+=WH*L*(1.-.35*c);C=vec4(c,1.);}
 </script>
 <script src="type/type.js?v=1717467ff"></script>
 <script src="play-invest-2/ui.js?v=music-1"></script>
-<script src="play-invest-2/reef.js?v=1240"></script>
+<script src="play-invest-2/reef.js?v=1241"></script>
 <script src="play-invest-2/drops.js?v=1233"></script>
 <script src="play-invest-2/gather.js?v=1233"></script>
 <script src="play-invest-2/page.js?v=mid-1"></script>

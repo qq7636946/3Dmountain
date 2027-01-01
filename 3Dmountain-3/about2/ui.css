@@ -202,7 +202,7 @@ body { color: var(--ink); }
 /* 後面是河面的反光：字的四周水暗一點，像一片淡淡的雲影，看不出邊 */
 .iv-hint::before { content: ""; position: absolute; z-index: -1; inset: -46px -104px; pointer-events: none; background: radial-gradient(closest-side, rgb(5 24 42 / .62), rgb(5 24 42 / .40) 42%, rgb(5 24 42 / .11) 76%, transparent); }
 .iv-hint svg { filter: drop-shadow(0 0 4px rgb(4 18 34 / .7)); }
-.iv-hint svg { animation-name: ux-nod; animation-duration: 2.4s; } @keyframes ux-nod { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
+.iv-hint svg { animation-name: ux-nod; animation-duration: 2.4s; } :not(.is-on) > .iv-hint svg { animation-play-state: paused; }      /* 看不見的時候停在原地，不然瀏覽器每一格都要重算一次樣式（2027-01-02） */ @keyframes ux-nod { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
 
 /* ---------- 結尾最下面：海鷗模型的授權（和首頁頁尾同一句） ---------- */
 .iv-credit { position: fixed; z-index: 3; left: 50%; bottom: clamp(18px, 3.4vh, 34px); translate: -50% 0; font-size: 11px; line-height: 20px; letter-spacing: .02em; white-space: nowrap; color: rgb(236 246 252 / .86); text-shadow: 0 0 2px rgb(4 18 34 / .60), 0 0 8px rgb(4 18 34 / .66); opacity: 0; visibility: hidden; transition: opacity .3s linear, visibility 0s linear .3s; }

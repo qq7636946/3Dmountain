@@ -140,7 +140,7 @@ export function createBalls({ renderer, post, tier }) {
   function soft(b, o, blur) {
     const r = renderer, e = o.r * 1.02 + 2 / H, bx = o.x - e * H / W, by = o.y - e, bw = 2 * e * H / W, bh = 2 * e, n = Math.max(24, Math.min(side, Math.ceil(2 * e * H * Math.min(1, 6.5 / blur)))), k = blur / H;
     u.uSoft.value = 0; u.uTile.value = 1; u.uBox.value.set(bx, by, bw, bh); u.uK.value.z = 1; u.uK.value.w = Math.max(2, o.r / e * n / 2);
-    tile.viewport.set(0, 0, n, n); tile.scissor.set(0, 0, n, n); tile.scissorTest = true; const old = r.autoClear; r.autoClear = true; r.getClearColor(cc); const ca = r.getClearAlpha(); r.setClearColor(0, 0); pick(b).draw(r, tile); r.setClearColor(cc, ca); r.autoClear = false;
+    tile.viewport.set(0, 0, n, n); tile.scissor.set(0, 0, n + 1, n + 1); /* 多清一格（2027-01-01）：化開的時候右邊和上面會多讀到一格，留著上一顆的畫面就是一圈方框細線 */ tile.scissorTest = true; const old = r.autoClear; r.autoClear = true; r.getClearColor(cc); const ca = r.getClearAlpha(); r.setClearColor(0, 0); pick(b).draw(r, tile); r.setClearColor(cc, ca); r.autoClear = false;
     u.uTile.value = 0; u.uBox.value.set(0, 0, 1, 1);
     /* 小圖只用了左下角 n×n 那一塊 */
     const q = n / side; bu.uLim.value = q; bu.uBox.value.set(bx, by, bw / q, bh / q); bu.uRad.value.set(k / bh * q, k / bh * q); bu.uDist.value = o.d > b.r * 2.2 ? o.d : 0; bu.uA.value = b.a ?? 1; bu.uTurn.value = b.i * 1.3;

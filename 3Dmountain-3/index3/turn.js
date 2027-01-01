@@ -17,7 +17,7 @@
   const W = window, doc = document, html = doc.documentElement, loc = location;
   if (W.__TURN__) return;
   /* 可以調的數字：時間是毫秒；words＝回首頁時水面打開到幾成文字回來；hold＝水面張到幾成，底下的 3D 先停住 */
-  const T = { wait: 80, out: 1120, back: 1100, words: .55, hold: .3, still: 700, calm: 1500, page: 1200, giveUp: 15000, stuck: 5000 },
+  const T = { wait: 80, out: 1120, back: 1100, words: .55, hold: .3, still: 700, calm: 1500, page: 1200, giveUp: 15000, stuck: 5000, load: 1050 },
     PUSH = { from: 1.06, ms: 4200, ease: [.25, .46, .45, .94], out: 1.1 }, /* 從多大推到剛好、多久、快慢；out＝水邊離開畫面多遠就換網址 */
     PIC = "images/news/sea.webp"; /* 水面照片（網站根目錄）*/
   const MODE = /[?&]turn=0(&|$)/.test(loc.search) ? null : html.getAttribute("data-page-turn"), ON = MODE !== null, HOME = MODE === "home", KEY = "fi-turn",
@@ -84,7 +84,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   }
   /* 推近：畫布和圖片（CSS）用同一條曲線、同一個起點，換手的時候看不出來 */
-  let since = 0, clock0 = 0; const bez = ([a, b, c, d]) => t => { if (t <= 0 || t >= 1) return Math.min(1, Math.max(0, t)); let p = t; for (let i = 0; i < 8; i++) { const q = 1 - p, x = 3 * q * q * p * a + 3 * q * p * p * c + p * p * p - t; p -= x / (3 * q * q * a + 6 * q * p * (c - a) + 3 * p * p * (1 - c)); } const q = 1 - p; return 3 * q * q * p * b + 3 * q * p * p * d + p * p * p; }, curve = bez(PUSH.ease),
+  let since = 0, clock0 = 0, rim = 0; const bez = ([a, b, c, d]) => t => { if (t <= 0 || t >= 1) return Math.min(1, Math.max(0, t)); let p = t; for (let i = 0; i < 8; i++) { const q = 1 - p, x = 3 * q * q * p * a + 3 * q * p * p * c + p * p * p - t; p -= x / (3 * q * q * a + 6 * q * p * (c - a) + 3 * p * p * (1 - c)); } const q = 1 - p; return 3 * q * q * p * b + 3 * q * p * p * d + p * p * p; }, curve = bez(PUSH.ease),
     zoom = () => since ? PUSH.from + (1 - PUSH.from) * curve((performance.now() - since) / PUSH.ms) : 1,
     KEYS = [[[{ transform: `scale(${PUSH.from})` }, { transform: "scale(1)" }], { duration: PUSH.ms, fill: "both", easing: `cubic-bezier(${PUSH.ease})` }]];
   function paint(o, rev, ap = 0, born = 0) {
@@ -94,7 +94,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
   /* t 0…1: slow start, quick middle, soft landing. The opening ends beyond the farthest corner, by then the lens and the rings have died out */
   function open(t, rev) {
     const a = box.width / box.height, far = Math.hypot((Math.abs(at[0] - .5) + .5) * a, Math.abs(at[1] - .5) + .5), k = t - .1035 * Math.sin(2 * Math.PI * t), r = -.03 + (far * 1.07 + .19) * k;
-    paint(t >= 1 ? 1 : Math.min(k, .9999), rev, r, Math.min(1, t * 10)); return r / far;
+    paint(t >= 1 ? 1 : Math.min(k, .9999), rev, r, Math.min(1, t * 10)); rim = r; return r / far;
   }
   async function makeStill() { /* the last frame as a small picture (≤ 1600 wide, ≤ 300 KB), encoded beside the page */
     if (art.own) { still = stillOf = art.src; return; } const key = box.width + "x" + box.height; if (stillOf === key) return; /* 下一頁的圖：直接用檔案，不用再存一次 */
@@ -191,6 +191,18 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
   /* 從內頁來（2027-01-01）：水下的 3D 連續幾格都順了，第一張圖才化開 */
   const calm = () => new Promise(ok => { let n = 0, was = 0, over = false; const end = () => { if (!over) { over = true; clearTimeout(stop); ok(); } }, stop = setTimeout(end, T.calm); raf(function f(t) { if (over) return; n = was && t - was < 34 ? n + 1 : 0; was = t; n >= 6 ? end() : raf(f); }); });
   const arrived = () => { clearTimeout(late); return told ||= (async () => { if ($("turn-still")) await calm(); enter(); const i = $("turn-still"); if (i) { await fade(i, 1, 0, T.still); i.remove(); } })(); };
+  /* 從內頁回首頁（2027-01-01）：首頁的圓環走到 100，從圓環中間打開水面，和直接打開首頁、打開內頁一樣。外面是蓋著的那張圖，裡面是已經在動的首頁。
+     o = { el 圓環那一層, dial 圓環, enter(開口半徑) }；水還沒準備好就回 false，照舊化開 */
+  const BACK = ON && came?.u && !less.matches ? $("turn-still") : null, LAST = BACK?.src ? { own: true, src: BACK.src } : null; if (LAST) { art = LAST; setTimeout(warm); }
+  async function spread({ el, dial, enter: show }) {
+    if (!LAST || told || busy) return false; if (warming) await Promise.race([warming, sleep(600)]); if (told || busy || state || art !== LAST || !ready()) return false; clearTimeout(late);
+    await (told = (async () => {
+      await calm(); since = came.z && came.c ? performance.now() - (Date.now() - came.c) : 0; dark = 0; size(); const q = dial.getBoundingClientRect(), R = dial.offsetWidth * .47; at = [(q.x + q.width / 2) / box.width, (q.y + q.height / 2) / box.height]; let k = 1;
+      open(0, 1); host.style.zIndex = 2147483644; host.style.visibility = "visible"; await next(); await next(); BACK.remove(); el.classList.add("is-open");
+      await play(T.load, t => { if (busy) return; open(t, 1); const r = rim * box.height, o = 1 - Math.min(1, Math.max(0, (r - R * .55) / (R * 1.1))); if (o !== k) { k = o; dial.style.transform = `scale(${Math.max(1, (r + 14) / R).toFixed(3)})`; dial.style.opacity = o.toFixed(3); } show(r); });
+      host.style.zIndex = ""; if (!busy) { host.style.visibility = ""; since = 0; } setTimeout(cool, 1500);
+    })()); return true;
+  }
   if (came && !HOME) late = setTimeout(arrived, T.giveUp);
   addEventListener("pageshow", e => { if (!e.persisted) return; clearTimeout(stuck); came = take() || came; if (state === "covered") uncover(); else if (state === "left") again(); });
   addEventListener("pagehide", e => { /* the browser's own buttons: hand the water over as well, and put it up here, so it opens again on the way back */
@@ -229,5 +241,5 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
       new MutationObserver(() => { clearInterval(iv); n = 0; if (html.hasAttribute("data-news-earth")) iv = setInterval(look, 250); else cool(); }).observe(html, { attributeFilter: ["data-news-earth"] });
     }
   }
-  W.__TURN__ = { on: ON, soon: a => { const u = ON && mine(a); if (u) artOf(u); }, /* 按鈕出現的時候先抓好下一頁的第一張圖（只有檔案，不碰顯示卡）*/ get arriving() { return !!came; }, get from() { return came?.from || ""; }, ready: arrived, go, warm, tune: T, get state() { return { state, busy, ready: ready(), still: still.length }; } };
+  W.__TURN__ = { on: ON, soon: a => { const u = ON && mine(a); if (u) artOf(u); }, /* 按鈕出現的時候先抓好下一頁的第一張圖（只有檔案，不碰顯示卡）*/ get arriving() { return !!came; }, get from() { return came?.from || ""; }, ready: arrived, spread, go, warm, tune: T, get state() { return { state, busy, ready: ready(), still: still.length }; } };
 })();

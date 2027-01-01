@@ -8,7 +8,7 @@ import { clamp, ss, near } from "../index-v4/core/road.js";
 import { createClouds, filmP, CUT } from "../index-v4/end/clouds.js";
 import { createEarth, ORBIT } from "./earth.js?v=orbit-2";
 import { createPrinciples } from "../index-v4/end/principles.js";
-import { HTML } from "../index-v4/end/page.js";
+import { HTML } from "../index-v4/end/page.js?v=menu-1";
 const GO = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';   /* 全站按鈕同一個箭頭 */
 /* 地球標題下面的按鈕（2026-12-30）。內頁做好以後，把網址填進 href 就會連過去，例如 href: "global.html" */
 const MORE = { text: "查看全球布局", href: "" };

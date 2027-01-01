@@ -59,8 +59,8 @@ void main(){
   c=vMat<2.5?c*1.18+vec3(.08,.10,.11):c*1.30+vec3(.02,.15,.26);   /* F 中間那一片藍也要夠亮，才讀得出是 F */ o=vec4(sqrt(clamp(c,0.,1.)),1.);
 }`;
 
-export function createWord(renderer, { GLASS, HEAD, uniforms }) {
-  const { w, h } = SHEET, rt = new THREE.WebGLRenderTarget(w, h, { samples: 4, depthBuffer: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, colorSpace: THREE.NoColorSpace });
+export function createWord(renderer, { GLASS, HEAD, uniforms, samples = 4 }) {
+  const { w, h } = SHEET, rt = new THREE.WebGLRenderTarget(w, h, { samples, depthBuffer: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, colorSpace: THREE.NoColorSpace });
   const Mw = Array.from({ length: 12 }, () => new THREE.Matrix4()), eye = new THREE.Matrix3(), geo = wordmark(), mids = geo.userData.mids;
   const B = new THREE.Mesh(geo, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, forceSinglePass: true, vertexShader: VS, fragmentShader: FS(GLASS, HEAD), uniforms: { ...uniforms, uM: { value: Mw }, uAt: { value: new THREE.Vector4(0, 0, .94, .94 * w / h) }, uEye: { value: eye } } }));
   B.frustumCulled = false; const scene = new THREE.Scene(), cam = new THREE.Camera(), old = new THREE.Color(); scene.add(B);

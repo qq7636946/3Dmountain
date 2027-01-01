@@ -249,7 +249,7 @@ export async function createDrops(ctx) {
   const v4 = (n = 4) => Array.from({ length: n }, () => new THREE.Vector4()), D = v4(), Sh = v4(), Ti = v4(), Wa = v4(), B = v4(), Pt = v4(BEADS), Pv = v4(BEADS);
   const rip = ctx.ripple.uniforms, tank = createTank(rip), u = { ...U, ...rip, env: { value: env }, uSA: { value: new THREE.Vector4() }, uSB: { value: new THREE.Vector4() }, uAz: { value: new THREE.Vector2() }, uDown: { value: 0 }, uLay: { value: new THREE.Vector3(0, .02, 1.12) }, uGlint: { value: new THREE.Vector3(1, .95, .86) }, uD: { value: D }, uS: { value: Sh }, uIc: { value: Ti }, uW: { value: Wa }, uAll: { value: 0 }, uSway: { value: 0 }, uWord: { value: null }, uFit: { value: SHEET.w / SHEET.h } };
   const gu = { ...u, uB: { value: B }, uC: { value: new THREE.Vector4() }, uQ: { value: new THREE.Vector4(3, .2, .02, 50) }, uX: { value: new THREE.Vector2(1, 1) }, uLay: { value: new THREE.Vector3(0, .02, 1.12) } };
-  const word = createWord(renderer, { GLASS, HEAD, uniforms: u });
+  const word = createWord(renderer, { GLASS, HEAD, uniforms: u, samples: ctx.mobile ? 0 : 4 });
   word.rt.resolveDepthBuffer = false; // 字標只取顏色，仍保留繪製用的 4x MSAA 深度測試。
   u.uWord.value = gu.uWord.value = word.texture;
   const quad = n => { const p = [], a = [], x = []; for (let i = 0; i < n; i++) { for (const [X, Y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { p.push(X, Y, 0); a.push(i); } x.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3); } const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setAttribute("aI", new THREE.Float32BufferAttribute(a, 1)); g.setIndex(x); return g; };

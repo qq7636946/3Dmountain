@@ -264,6 +264,28 @@ html #loader { background: radial-gradient(70% 55% at 50% 0%, rgb(120 170 210 / 
     radial-gradient(circle 54px at var(--x, 28%) var(--y, 12%), rgb(255 255 255 / calc(var(--lit, 0) * .52)), transparent 72%),
     var(--ios-rim-orb);
 }
+/* 觸控裝置無滑鼠游標聚光燈：省去雙重 mask-composite 離屏遮罩層與色彩矩陣濾鏡，改用零位移內嵌光學亮邊 */
+@media (hover: none) and (pointer: coarse) {
+  #ui, #story, #end {
+    --ios-fx: blur(4px);
+    --ios-fx-orb: blur(3.5px);
+    --ios-shadow:
+      0 10px 26px -12px rgb(4 16 34 / .16),
+      inset 0 1px .5px 0 rgb(255 255 255 / .34),
+      inset 0 -1px 1px 0 rgb(208 240 255 / .10),
+      inset 0 0 0 .75px rgb(255 255 255 / .20);
+    --ios-orb-shadow:
+      0 6px 16px -6px rgb(4 16 34 / .18),
+      inset 0 1px .5px 0 rgb(255 255 255 / .44),
+      inset 0 -1px 1px 0 rgb(208 240 255 / .12),
+      inset 0 0 0 .75px rgb(255 255 255 / .26);
+  }
+  #ui :where(.ios-glass, .ios-orb, .cm-top > .v4-glass, .cm-sound, .cm-pill)::after,
+  #story :where(.v4-pill.v4-glass)::after {
+    content: none !important;
+    display: none !important;
+  }
+}
 
 /* ---------- 0. 左上角：LOGO 直接放在畫面上，沒有外框（2026-12-29） + 頂部按鈕列下方的橫線 ---------- */
 /* 按鈕列上緣到畫面頂端、下緣到橫線，都用 --top，所以永遠一樣高（2026-12-29） */
@@ -1655,7 +1677,7 @@ async function createMirror(ctx) {
     U.uCam.value.set(ex, ey, ez); SKY_A.value = 1; for (const o of off) o.visible = true; ok = true;
   }
   return { object: null, ready: Promise.resolve(), update(f) {
-    const p = f.q ?? f.p, k = p < .8 ? 1 - sm(.427, .476, p) : 0; MIRROR.uMirror.value = k; if (f.stage === "under" || f.stage === "earth" || k <= 0) { ok = false; return; }
+    const p = f.q ?? f.p, k = p < .8 ? 1 - sm(.427, .476, p) : 0; MIRROR.uMirror.value = k; if (f.stage === "under" || f.stage === "earth" || k <= 0) { ok = false; if (!f.warm && k <= 0 && p > .54 && rt.width > 4) rt.setSize(4, 4); return; }
     // 鏡面有自己的投影矩陣。用位移、視角及焦距控制重投影誤差；
     // 以反射紋理的模糊半徑作上限，前進中至多沿用一格，入水與切鏡立即更新。
     const a = last.elements, b = camera.matrixWorld.elements;
@@ -2443,12 +2465,67 @@ const createV5Post = (() => {
     } };
   }
 
-  function create(renderer, samples, crisp) {
+  function create(renderer, samples, crisp, directOnly = false) {
     const o = { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, colorSpace: THREE.NoColorSpace };
-    const main = new THREE.WebGLRenderTarget(4, 4, { ...o, depthBuffer: true, samples, resolveDepthBuffer: false });
-    const L = [0, 1, 2].map(() => new THREE.WebGLRenderTarget(4, 4, o));
-    const flat = new THREE.WebGLRenderTarget(4, 4, o);
+    const idlePx = directOnly ? 1 : 2;
+    const main = new THREE.WebGLRenderTarget(idlePx, idlePx, { ...o, depthBuffer: true, samples: directOnly ? 0 : samples, resolveDepthBuffer: false });
     const px = () => ({ value: new THREE.Vector2() });
+    let flat = null, fw = 4, fh = 4, usedAt = -99, parked = true;
+
+    function ensureMain(nowSec) {
+      if (nowSec !== undefined) usedAt = nowSec;
+      if (parked || main.width !== fw || main.height !== fh) {
+        main.setSize(fw, fh);
+        parked = false;
+      }
+      return main;
+    }
+
+    function park() {
+      if (!parked && main.width > idlePx) main.setSize(idlePx, idlePx);
+      if (flat && flat.width > 4) flat.setSize(4, 4);
+      parked = true;
+    }
+
+    function idle(nowSec, hold) {
+      if (hold) { usedAt = nowSec; return; }
+      if (!parked && nowSec - usedAt > 3.6) park();
+    }
+
+    /* 手機與純觸控平板零後製直出：不配置 3 階模糊與解析 FBO、不編譯 DOWN/FINAL 著色器；
+       98% 時間直接渲染至預設畫布（啟用行動端 TBDR 晶片內建免費硬體反鋸齒），僅在破水／開海／地球過場瞬間按需啟用單張無 MSAA 緩衝，過場結束自動縮回 1×1 釋放 VRAM。 */
+    if (directOnly) {
+      const u = { uRes: { value: new THREE.Vector2(4, 4) }, uTilt: { value: 0 }, uVig: { value: 0 }, uCrisp: { value: 0 } };
+      function size(w, h) {
+        w = Math.max(4, w | 0); h = Math.max(4, h | 0);
+        if (w === fw && h === fh) return;
+        fw = w; fh = h;
+        u.uRes.value.set(w, h);
+        if (!parked) main.setSize(w, h);
+      }
+      function sync() {}
+      function draw(scene, cam, filmPass, nowSec) {
+        if (filmPass) {
+          ensureMain(nowSec);
+          renderer.setRenderTarget(main); renderer.render(scene, cam);
+          filmPass.u.s.value = main.texture; filmPass.draw(renderer, null);
+        } else {
+          renderer.setRenderTarget(null); renderer.render(scene, cam);
+        }
+      }
+      function film(scene, cam, nowSec) {
+        ensureMain(nowSec);
+        renderer.setRenderTarget(main); renderer.render(scene, cam); renderer.setRenderTarget(null);
+        return main.texture;
+      }
+      const getTarget = nowSec => ensureMain(nowSec);
+      const api = { u, size, sync, draw, main, film, getTarget, park, idle, directOnly: true };
+      window.V5_POST = api;
+      return api;
+    }
+
+    const L = [0, 1, 2].map(() => new THREE.WebGLRenderTarget(4, 4, o));
+    flat = new THREE.WebGLRenderTarget(4, 4, o);
     const down = mkPass(DOWN, { s: { value: null }, px: px() });
     const u = {
       s0: { value: main.texture }, s1: { value: L[0].texture }, s2: { value: L[1].texture }, s3: { value: L[2].texture },
@@ -2458,14 +2535,13 @@ const createV5Post = (() => {
       uVig: { value: .22 }, uCrisp: { value: crisp }
     };
     const fin = mkPass(FINAL, u);
-    let fw = 4, fh = 4;
     const tiltMul = Q.has("tilt") ? Math.max(0, +Q.get("tilt")) : 1;
 
     function size(w, h) {
       w = Math.max(4, w | 0); h = Math.max(4, h | 0);
       if (w === fw && h === fh) return;
       fw = w; fh = h;
-      main.setSize(w, h);
+      if (!parked) main.setSize(w, h);
       L.forEach((t, i) => t.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1))));
       u.uRes.value.set(w, h);
     }
@@ -2486,9 +2562,10 @@ const createV5Post = (() => {
       u.uCenter.value.set(.5 + (shift?.dx || 0) * .65, .52 - (shift?.dy || 0) * .5);
     }
 
-    function draw(scene, cam, filmPass) {
+    function draw(scene, cam, filmPass, nowSec) {
       if (u.uTilt.value <= .005 && u.uVig.value <= .001 && u.uCrisp.value <= .001) {
         if (filmPass) {
+          ensureMain(nowSec);
           renderer.setRenderTarget(main); renderer.render(scene, cam);
           filmPass.u.s.value = main.texture; filmPass.draw(renderer, null);
         } else {
@@ -2496,6 +2573,7 @@ const createV5Post = (() => {
         }
         return;
       }
+      ensureMain(nowSec);
       // 依最大散景只畫用得到的層，保持相鄰層的連續混合。
       const maxK = Math.min(1, (1 + u.uEdge.value) * u.uTilt.value) * 3;
       const levels = maxK > 2 ? 3 : maxK > 1 ? 2 : maxK > .02 ? 1 : 0;
@@ -2513,13 +2591,19 @@ const createV5Post = (() => {
         fin.draw(renderer, flat);
         filmPass.u.s.value = flat.texture; filmPass.draw(renderer, null);
       } else {
+        if (flat.width > 4) flat.setSize(4, 4);
         fin.draw(renderer, null);
       }
     }
 
     /* 海打開的時候，海岸先畫進這一張（本來就有的圖，不另外佔記憶體） */
-    function film(scene, cam) { renderer.setRenderTarget(main); renderer.render(scene, cam); renderer.setRenderTarget(null); return main.texture; }
-    const api = { u, size, sync, draw, main, film };
+    function film(scene, cam, nowSec) {
+      ensureMain(nowSec);
+      renderer.setRenderTarget(main); renderer.render(scene, cam); renderer.setRenderTarget(null);
+      return main.texture;
+    }
+    const getTarget = nowSec => ensureMain(nowSec);
+    const api = { u, size, sync, draw, main, film, getTarget, park, idle, directOnly: false };
     window.V5_POST = api;
     return api;
   }
@@ -2889,17 +2973,17 @@ return createUI;
 
 /* ─────────────────── Engine ─────────────────── */
 const Q = new URLSearchParams(location.search), $ = id => document.getElementById(id), base = new URL("./index-v4/", import.meta.url).href, still = matchMedia("(prefers-reduced-motion: reduce)").matches, touch = matchMedia("(pointer: coarse)").matches;
-const phone = Q.has("phone") ? Q.get("phone") === "1" : Math.min(innerWidth, innerHeight) < 760 && touch, STEP = .0138, stride = p => p < .55 ? 1 : p < 1.18 ? 1 + 1.1 * ss(.55, .61, p) - 1.05 * ss(.985, 1.06, p) : 1.05 + .45 * ss(1.18, 1.3, p) - .5 * ss(1.84, 1.96, p),   /* 滾一格走多少：四條河到大海那一段一路不停，走兩倍；海岸的四個理由隔得遠，走 1.5 倍，到最新消息前平滑收斂回 1 倍（C¹ 連續無斷點） */
+const phone = Q.has("phone") ? Q.get("phone") === "1" : Math.min(innerWidth, innerHeight) < 760 && touch, mobile = Q.has("post") ? Q.get("post") === "0" : (!Q.has("tilt") && (phone || (touch && (!matchMedia("(any-pointer: fine)").matches || /iPad|Android|Mobile/i.test(navigator.userAgent))))), STEP = .0138, stride = p => p < .55 ? 1 : p < 1.18 ? 1 + 1.1 * ss(.55, .61, p) - 1.05 * ss(.985, 1.06, p) : 1.05 + .45 * ss(1.18, 1.3, p) - .5 * ss(1.84, 1.96, p),   /* 滾一格走多少：四條河到大海那一段一路不停，走兩倍；海岸的四個理由隔得遠，走 1.5 倍，到最新消息前平滑收斂回 1 倍（C¹ 連續無斷點） */
    frame = () => new Promise(r => { let d = false; const f = () => { if (!d) { d = true; r(); } }; requestAnimationFrame(f); setTimeout(f, 60); }), nap = ms => new Promise(r => setTimeout(r, ms));
 /* 站：從 from 到 to 才有字（數字和文案表一致） */
 const STOPS = [["under", -1, -1, 0, 1], ["insight", .06, 0, .12, 1], ["course", .2, .15, .25, 1], ["value", .32, .28, .372, 1], ["rivers", .632, .505, .676, 2], ["public", .722, .676, .768, 2], ["private", .814, .768, .86, 2], ["derivatives", .905, .86, .95, 2], ["connect", 1.036, .992, 1.085, 2], ["why", 1.238, 1.12, 1.27, 3], ["research", 1.37, 1.27, 1.43, 3], ["technology", 1.51, 1.43, 1.57, 3], ["discipline", 1.66, 1.59, 1.73, 3], ["partnership", 1.80, 1.75, 1.87, 3], ["news", 2, 1.95, 2, 4], ["earth", null, null, null, 5], ["principles", null, null, null, 5], ["contact", null, null, null, 5]].map(([id, p, from, to, section]) => ({ id, p, from, to, section })), BY = Object.fromEntries(STOPS.map(s => [s.id, s]));
 const stageOf = p => p < .37 ? "canyon" : p < .53 ? "climb" : p < .94 ? "rivers" : p < 1.9 ? "coast" : "news", sectionOf = p => p < .455 ? 1 : p < 1.11 ? 2 : p < 1.9 ? 3 : 4;
 
-const S = { p: 0, target: 0, v: 0, rise: 0, ready: false, wait: 0, stage: "under", station: null, section: 1, way: 0, moving: false, phone, menu: false, explore: false, sound: false, later: false, part: null, foot: false, busy: false, cover: false, frames: 0, errors: [] };
+const S = { p: 0, target: 0, v: 0, rise: 0, ready: false, wait: 0, stage: "under", station: null, section: 1, way: 0, moving: false, phone, mobile, menu: false, explore: false, sound: false, later: false, part: null, foot: false, busy: false, cover: false, frames: 0, errors: [] };
 const f = { p: 0, dt: 0, time: 0, pose: null, stage: "under", rest: false, w: innerWidth, h: innerHeight, rise: 0, words: 0, deep: -14, wet: false, explore: false };
 const hear = {}, tell = (n, ...a) => { for (const c of hear[n] || []) try { c(...a); } catch (e) { console.error(e); } }, load = async (path, name) => { try { const m = await import(new URL(path, base).href); if (!m[name]) throw new Error("沒有 " + name); return m[name]; } catch (e) { console.warn("還沒有：", path, e.message); return null; } };
 
-const canvas = $("land"), app = { S, f, STOPS, phone, still, tier: "high", edge: null, ground, on(n, c) { (hear[n] ||= []).push(c); return () => { hear[n] = hear[n].filter(x => x !== c); }; } }; window.V5 = window.V4 = { S, app, f, THREE, U };
+const canvas = $("land"), app = { S, f, STOPS, phone, mobile, still, tier: "high", edge: null, ground, on(n, c) { (hear[n] ||= []).push(c); return () => { hear[n] = hear[n].filter(x => x !== c); }; } }; window.V5 = window.V4 = { S, app, f, THREE, U };
 let ui = null, story = null;
 /* 預演（2026-12-29）：載入畫面整片蓋著的時候，把之後才會出現的字、玻璃、照片真的擺出來畫一次（看不見，但瀏覽器照樣會畫）。
    瀏覽器第一次畫某一種樣子要準備 20–140 毫秒，在這裡先做完，捲到的時候才不會頓。開場前會等正在做的那一段收好；開場以後就不能再這樣做（do 回 false） */
@@ -2912,9 +2996,9 @@ async function start() {
   await shownRing;   /* 先讓載入的圓環真的出現在畫面上，再打開立體畫布（開畫布會占住顯示卡 0.2 秒）；最多等 0.2 秒（2026-12-30）*/
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, stencil: false, powerPreference: "high-performance" }); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping; renderer.setClearColor(0x7fa3c2, 1); renderer.info.autoReset = false; for (const n of ["KHR_parallel_shader_compile", "WEBGL_clip_cull_distance", "WEBGL_multi_draw", "OVR_multiview2", "EXT_texture_filter_anisotropic"]) renderer.extensions.has(n);   /* 顯示卡會什麼，趁它還沒開始忙先問好：忙的時候問一次要等 0.1 秒（2026-12-30）*/
   const packed = prepare(renderer, ["o=vec4(g(0),g(1),g(2),1.);", "o=vec4(g(0),0.,0.,1.);", "vec2 s=(vec2(g(0),g(1))-.5)*8.; o=vec4(g(0),g(1),min(dot(s,s)/8.,1.),g(2));", "o=vec4(g(0),g(1),g(2),g(3));"]);
-  const gl = renderer.getContext(), dbg = gl.getExtension("WEBGL_debug_renderer_info"), gpu = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : "", tier = app.tier = Q.get("q") || (phone ? "low" : /Intel|UHD|Iris|Microsoft Basic|SwiftShader|Mali|Adreno [1-6]/i.test(gpu) ? "mid" : "high");
+  const gl = renderer.getContext(), dbg = gl.getExtension("WEBGL_debug_renderer_info"), gpu = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : "", tier = app.tier = Q.get("q") || (phone ? "low" : (mobile || /Intel|UHD|Iris|Microsoft Basic|SwiftShader|Mali|Adreno [1-6]/i.test(gpu)) ? "mid" : "high");
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, .1, 4000), R = createRoad({ still, tall: Q.has("tall") }), mods = []; // 地形、河水、草叢和水滴都在著色器內以世界座標變形。主場景的物件矩陣固定。
-  { const X = n => gl.getExtension(n), s3 = X("WEBGL_compressed_texture_s3tc") ? "bc1" : 0, as = X("WEBGL_compressed_texture_astc") ? "astc" : "rgba"; window.__MAP__?.start?.(tier === "high" && !phone && X("EXT_texture_compression_bptc") ? "bc7" : s3 || as, X("EXT_texture_compression_rgtc") ? "bc5" : s3 || as); }   /* 背景先下載的兩張岩石：這台要哪一種格式（和 createWorld 的選法一樣）*/
+  { const X = n => gl.getExtension(n), s3 = X("WEBGL_compressed_texture_s3tc") ? "bc1" : 0, as = X("WEBGL_compressed_texture_astc") ? "astc" : "rgba"; window.__MAP__?.start?.(tier === "high" && !mobile && X("EXT_texture_compression_bptc") ? "bc7" : s3 || as, X("EXT_texture_compression_rgtc") ? "bc5" : s3 || as); }   /* 背景先下載的兩張岩石：這台要哪一種格式（和 createWorld 的選法一樣）*/
   scene.matrixWorldAutoUpdate = false;
   /* 雙階段 C² 絲滑滾動核心：自適應滾輪／觸控板前導濾波 + 幀率無關二階過阻尼解析積分（60/120/144Hz 完全一致、零歐拉抖動） */
   const scroll = { goal: 0, lead: 0, rate: 42, wheelAt: 0, touch: false, smoothDt: 1 / 60, syncedTarget: 0, at: 0, dir: 0 };
@@ -2989,7 +3073,7 @@ async function start() {
     R.p = R.target = p;
     scroll.vNext = v;
   }
-  const post = createV5Post.create(renderer, tier === "high" ? 4 : tier === "mid" ? 2 : 0, tier === "high" ? .55 : 0);
+  const post = createV5Post.create(renderer, mobile ? 0 : tier === "high" ? 4 : tier === "mid" ? 2 : 0, mobile ? 0 : tier === "high" ? .55 : 0, mobile);
   let under = null, drop = null, end = null, edge = null, W = 0, H = 0, wide = 1, lighter = 1, time = 0, last = 0, busy = false, lost = false, held = false, begun = 0, hurry = false;
 
   /* ---------- 給介面用的 ---------- */
@@ -3017,8 +3101,8 @@ async function start() {
   function size3() { const was = S.p >= PASS.way[0] - .001 && lay3 ? S.station : null; rests(); renderer.getDrawingBufferSize(size); sea3?.size(W, H, S.dpr); way3?.resize?.(W, H); if (was && BY[was]?.p && !S.moving && !S.later && Math.abs(BY[was].p - R.p) > .002) R.set(BY[was].p); }
   let quiet = 0, drawn = false; const sized = () => { resize(); ui?.resize?.(W, H); story?.resize?.(W, H); size3(); tell("resize", W, H); }; let sizeT = 0; addEventListener("resize", () => { clearTimeout(sizeT); sizeT = setTimeout(sized, 60); });
 
-  // 地球切換到理念時，地景已退場。沿用同尺寸的深度緩衝，省下另一整張多重採樣畫面。
-  const target = () => post.main;
+  // 地球切換到理念時，地景已退場。按需喚醒同尺寸緩衝，平時閒置可縮回極小尺寸省下整張畫面記憶體。
+  const target = () => { renderer.getDrawingBufferSize(size); post.size(size.x, size.y); return post.getTarget(time); };
 
   /* ---------- 每一格 ---------- */
   const lens = q => clamp(q * R.lens(cam.aspect, R.q ?? 0), 14, 84);
@@ -3050,9 +3134,11 @@ async function start() {
   const run = (m, frame) => { try { m.update?.(frame); } catch (e) { if (!m.bad) { m.bad = true; S.errors.push(String(e)); console.error("update：", m.name, e); } } };
   function land(wet) {
     const line = wet && under.lay(cam, time) || warm === 2;
-    renderer.getDrawingBufferSize(size); post.size(size.x, size.y);
-    post.sync(cam, f.pose || R.now, viewShift);
-    post.draw(scene, cam, line && under ? under.film : null);
+    if (!post.directOnly || line) {
+      renderer.getDrawingBufferSize(size); post.size(size.x, size.y);
+      if (!post.directOnly) post.sync(cam, f.pose || R.now, viewShift);
+    }
+    post.draw(scene, cam, line && under ? under.film : null, time);
   }
   let warm = 0, litP = -1, flew = null; f.q = f.from = 0; f.air = -1; const soft = k => k * k * k * (k * (k * 6 - 15) + 10);
   /* ---------- 為何選擇的海（index3/sea.js）和路（index3/way.js）：開場後閒著才載 ---------- */
@@ -3084,7 +3170,8 @@ async function start() {
       }
     }
     let film;
-    try { film=post.film(scene,cam); } finally { mask.visible=false; }
+    renderer.getDrawingBufferSize(size); post.size(size.x, size.y);
+    try { film=post.film(scene,cam,time); } finally { mask.visible=false; }
     sea3.draw({ open, x:mid.x, y:mid.y, film, cam, at:hit, r:L.R, veil });
   }
   const drawGround = () => ground3(f.wet);
@@ -3098,7 +3185,7 @@ async function start() {
     if (wet && !under.S.to) { const m = .012 * ss(.72, 1, under.S.t); if (R.p > m) { R.p = m; R.v = 0; if (scroll.lead > m) scroll.lead = m; } }
     if (under && under.S.on) { under.k = now.y / 2.47; under.step(dt, !still); if (wet) under.camera(now); } const E = end?.E; end?.step(dt, S.explore ? R.p : R.q ?? R.p, still, force || busy);   /* 用鏡頭真正的位置：飛的時候 R.p 已經是終點 */
     /* 狀態 */
-    const deep = wet && under.covered, later = !!E && E.t > 0, covers = !!end?.covers, stage = deep ? "under" : covers ? "earth" : stageOf(R.q); f.p = S.explore ? S.p : R.q; f.dt = force ? dt : scroll.smoothDt; f.time = time; f.pose = now; f.wet = wet; f.explore = S.explore || !!free; f.stage = stage; f.rise = S.rise = under ? wet ? under.S.t : 1 : 1; f.deep = under ? under.y : 2.47; /* 從空中飛過去：R.q 一開始就是終點，所以另外記「從哪裡飛、飛到幾成」，草、水滴、倒影、調色才不會在第一格就整個換掉 */ f.air = R.fly && R.fly.a == null ? R.fly.t : -1; if (R.fly !== flew) { flew = R.fly; f.from = f.q; } f.q = f.air >= 0 ? mix(f.from, f.p, soft(f.air)) : f.p; f.words = E ? R.p < 1.9 ? 0 : 1 - ss(2.004, 2.11, E.P) : 1;
+    const deep = wet && under.covered, later = !!E && E.t > 0, covers = !!end?.covers, stage = deep ? "under" : covers ? "earth" : stageOf(R.q); f.p = S.explore ? S.p : R.q; f.dt = force ? dt : scroll.smoothDt; f.time = time; f.pose = now; f.wet = wet; f.warm = warm; f.explore = S.explore || !!free; f.stage = stage; f.rise = S.rise = under ? wet ? under.S.t : 1 : 1; f.deep = under ? under.y : 2.47; /* 從空中飛過去：R.q 一開始就是終點，所以另外記「從哪裡飛、飛到幾成」，草、水滴、倒影、調色才不會在第一格就整個換掉 */ f.air = R.fly && R.fly.a == null ? R.fly.t : -1; if (R.fly !== flew) { flew = R.fly; f.from = f.q; } f.q = f.air >= 0 ? mix(f.from, f.p, soft(f.air)) : f.p; f.words = E ? R.p < 1.9 ? 0 : 1 - ss(2.004, 2.11, E.P) : 1;
     goes.open = S.explore ? 0 : openAt(f.p);
     const sunk = goes.open >= 1 && !!sea3;
     // 水下、外海或地球完全覆蓋鏡頭時，仍推進時間與導覽，略過不可見地景的投影和光照。
@@ -3122,10 +3209,11 @@ async function start() {
     /* 畫 */
     if (!deep || warm) {
       U.uTime.value = time; U.uCam.value.copy(cam.position);
-      if (!covers) for (const m of mods) if (!sunk || m.name === "createDrops") run(m, f);
+      if (!covers && (!sunk || f.q < 1.23 || app.riverDrops?.tank?.alive)) for (const m of mods) if (!sunk || m.name === "createDrops") run(m, f);
       if (end) drawn = end.draw(time, covers ? null : drawGround, target);
       else { ground3(wet); drawn = true; }
     }
+    post.idle(time, warm > 0 || (post.directOnly ? (wet || (!covers && !S.explore && f.p > 1.03 && f.p < 1.24)) : (!covers && (!sunk || f.p < 1.26))) || (covers && !!E && E.y > 0 && end.part !== "contact"));
     S.frames++; if (!warm) { sounds?.(wet && under.y < -.1 ? "under" : stage); try { ui?.update(f); story?.update(f); way3?.update(goes); } catch (e) { if (!S.bad) { S.bad = true; S.errors.push(String(e)); console.error("介面：", e); } } }
   }
 
@@ -3251,7 +3339,7 @@ async function start() {
     await frame();
   };
   const feed = x => strips(renderer, x, calm).catch(() => { x.dispose(); x.needsUpdate = true; renderer.initTexture(x); });   /* 切條送不成，就整張一次送 */
-  const ctx = { road: () => R.road, renderer, scene, camera: cam, tier, phone, still, base, calm, feed }, back = performance.getEntriesByType?.("navigation")[0]?.type === "back_forward" && !Q.has("p") && !Q.has("part") && history.state?.v4 || null, direct = !!back || Q.has("p") || Q.has("part") || Q.get("under") === "0";
+  const ctx = { road: () => R.road, renderer, scene, camera: cam, tier, phone, mobile, still, base, calm, feed }, back = performance.getEntriesByType?.("navigation")[0]?.type === "back_forward" && !Q.has("p") && !Q.has("part") && history.state?.v4 || null, direct = !!back || Q.has("p") || Q.has("part") || Q.get("under") === "0";
   const spot = () => { try { const v = S.ready && S.rise === 1 && { p: +S.p.toFixed(4), part: S.later ? S.part : null, y: end?.E.y | 0 }; history.replaceState({ ...history.state, v4: v || null }, ""); } catch { } }; addEventListener("pagehide", spot); document.querySelector(".sea-go")?.addEventListener("click", spot);   /* 離開前記下走到哪裡 */
   Object.assign(window.V4, { renderer, scene, cam, R, mods, step, ctx, go: app.go, jump: app.jump, set: p => app.go(p, { fast: true }) });
   Object.defineProperties(window.V4, { under: { get: () => under }, ui: { get: () => ui }, end: { get: () => end }, drop: { get: () => drop } });
@@ -3265,7 +3353,7 @@ async function start() {
   wadeWait = async () => { if (under) return; let over = false; wadeIn(true).finally(() => { over = true; }); const t = performance.now(); while (!under && !over && !queue && performance.now() - t < 12000) await nap(50); };
   /* 地景和結尾模組與水下場景並行下載。 */
   /* 四條河的水滴（2026-12-28）：另外一個檔，沒載到也不影響其他的 */
-  const beads = import("./index3/drops.js?v=surface-3"), createDrops = async c => (await beads).createDrops({ ...c, app, crystal: true, ripple: { uniforms: RIP, GLSL: RIP_GLSL } });
+  const beads = import("./index3/drops.js?v=surface-4"), createDrops = async c => (await beads).createDrops({ ...c, app, crystal: true, ripple: { uniforms: RIP, GLSL: RIP_GLSL } });
   const LIST = [createWorld,createSky,createMirror,createSea,createRiver,createDrop,createGulls,createGrass,createDrops].map(make => [make,make.name]);
   const codes = LIST.map(([make]) => Promise.resolve(make)), endCode = load("../index3/end.js?v=more-1", "createEnd").then(m => m || load("./end/end.js", "createEnd"));   /* 自己的一份：地球加光加雲、轉多一點慢一點 */
   /* 地形自己一條線，其他的跟在旁邊排隊，下載不會互相等；更新的順序還是照 LIST */
@@ -3381,7 +3469,7 @@ async function start() {
   const slow = { n: 0, bad: 0, cuts: 0, due: false }; function pace(d) { if (d > 200 || d < 1 || busy) { slow.n = slow.bad = 0; return; } slow.n++; if (d > 22.5) slow.bad++; if (slow.n < 100) return; if (slow.bad / slow.n > .35 && slow.cuts < 2) slow.due = true; slow.n = slow.bad = 0; }
   let drawnAt = 0, told = 0; const loop = t => {
     requestAnimationFrame(loop); if (document.hidden || lost || held) { last = t; drawnAt = t; return; }
-    if (S.moving || S.rise < 1 || R.fly || input.held || R.busy() || (end && !end.still) || under?.moving || ride.dir || busy) quiet = t; const idle = t - quiet > 1200; f.rest = idle; if (idle && t - drawnAt < 30) return; if (phone && S.rise < 1 && !S.moving && t - drawnAt < 10) return;   /* 第一幕靜止時最多每秒 60 張：120 Hz 的手機省一半的電和熱（2027-01-01） */  if (idle) { if (slow.due) { slow.due = false; slow.cuts++; lighter *= .8; resize(); sea3?.size(W, H, S.dpr); } } else pace(t - drawnAt); drawnAt = t; step(t); if (R.p > END - .006 && !sat && !(R.fly?.t < .8)) sat = performance.now();   /* 飛過來的時候，快到了才開始算停多久 */ else if (R.p < END - .015) sat = 0; };
+    if (S.moving || S.rise < 1 || R.fly || input.held || R.busy() || (end && !end.still) || under?.moving || ride.dir || busy) quiet = t; const idle = t - quiet > 1200; f.rest = idle; if (idle && t - drawnAt < (t - quiet > 2600 ? (mobile ? 48 : 34) : 30)) return; if (mobile && t - drawnAt < 10) return;   /* 行動裝置全站上限 60 FPS（120Hz 螢幕 1:2 整除鎖幀省一半電力與發熱），深度靜止降至 20 FPS */  if (idle) { if (slow.due) { slow.due = false; slow.cuts++; lighter *= .8; resize(); sea3?.size(W, H, S.dpr); } } else pace(t - drawnAt); drawnAt = t; step(t); if (R.p > END - .006 && !sat && !(R.fly?.t < .8)) sat = performance.now();   /* 飛過來的時候，快到了才開始算停多久 */ else if (R.p < END - .015) sat = 0; };
   requestAnimationFrame(loop); if (Q.has("shot")) setTimeout(() => { document.title = "ready"; }, +(Q.get("shot") || 0) || 400);
   canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); lost = true; setTimeout(() => ui?.miss?.("part"), 2500); });   // 多半一秒內就回來（重新載入）；真的不回來才說
   canvas.addEventListener("webglcontextrestored", () => location.reload());

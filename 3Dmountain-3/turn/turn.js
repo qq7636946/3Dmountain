@@ -1,6 +1,6 @@
 /* 內頁的進場、退場（2027-01-01）：關於我們、投資項目、最新消息、文章頁共用這一支，和首頁同一種水面圓形打開。
    退場：字先往上收 → 從按下的地方張開一圈水面，水裡就是下一頁的第一張圖，慢慢推近 → 一蓋住，這一頁的 3D 就停 → 換網址。
-   進場：下一頁的第一格就是同一張圖，接著推近，字先進來；3D 在圖的後面準備，連續幾格都順了才化開，看不到 3D 準備時的停頓。
+   進場：下一頁的第一格就是同一張圖，上面轉載入圓環（turn/load.js）；3D 全部在圖的後面準備好，才從圓環打開水面，字跟著進來，馬上可以滑。
    上一頁、下一頁：海面從剛才按的地方打開，停在離開時的位置。?turn=0 ＝ 一般連結；系統設定「減少動態」時只有淡入淡出。
    每一頁要寫的：
      1. <html data-page-turn data-turn-pic="第一張圖" data-turn-pic-m="手機的第一張圖">；指定段落的（?part=contact）寫 data-turn-pic-contact、data-turn-pic-contact-m
@@ -12,7 +12,7 @@
   const W = window, doc = document, html = doc.documentElement, loc = location;
   if (W.__TURN__) return;
   /* 可以調的數字（毫秒）：out 蓋滿、back 打開、still 圖化開、calm 最多等 3D 順下來多久；words＝打開到幾成字回來；hold＝水面張到幾成，底下的 3D 先停 */
-  const T = { wait: 80, out: 1120, back: 1100, words: .55, hold: .3, still: 700, calm: 1500, giveUp: 9000, stuck: 6000 },
+  const T = { wait: 80, out: 1120, back: 1100, words: .55, hold: .3, still: 700, calm: 1500, giveUp: 9000, load: 1050, stuck: 6000 },
     PUSH = { from: 1.06, ms: 4200, ease: [.25, .46, .45, .94], out: 1.1 }, /* 從多大推到剛好、多久、快慢；out＝水邊離開畫面多遠就換網址。和首頁 index3/turn.js 同一組 */
     PIC = "turn/news.webp?v=1", PICM = "images/news/article-sea-tall.webp"; /* 回上一頁時兩頁都用的海面：橫的、直的（網站根目錄）*/
   const ON = !/[?&]turn=0(&|$)/.test(loc.search) && html.hasAttribute("data-page-turn"), KEY = "fi-turn",
@@ -77,7 +77,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   }
   /* 推近：畫布和圖片（CSS）用同一條曲線、同一個起點，換手的時候看不出來 */
-  let since = 0, clock0 = 0; const bez = ([a, b, c, d]) => t => { if (t <= 0 || t >= 1) return Math.min(1, Math.max(0, t)); let p = t; for (let i = 0; i < 8; i++) { const q = 1 - p, x = 3 * q * q * p * a + 3 * q * p * p * c + p * p * p - t; p -= x / (3 * q * q * a + 6 * q * p * (c - a) + 3 * p * p * (1 - c)); } const q = 1 - p; return 3 * q * q * p * b + 3 * q * p * p * d + p * p * p; }, curve = bez(PUSH.ease),
+  let since = 0, clock0 = 0, rim = 0; const bez = ([a, b, c, d]) => t => { if (t <= 0 || t >= 1) return Math.min(1, Math.max(0, t)); let p = t; for (let i = 0; i < 8; i++) { const q = 1 - p, x = 3 * q * q * p * a + 3 * q * p * p * c + p * p * p - t; p -= x / (3 * q * q * a + 6 * q * p * (c - a) + 3 * p * p * (1 - c)); } const q = 1 - p; return 3 * q * q * p * b + 3 * q * p * p * d + p * p * p; }, curve = bez(PUSH.ease),
     zoom = () => since ? PUSH.from + (1 - PUSH.from) * curve((performance.now() - since) / PUSH.ms) : 1,
     KEYS = [[[{ transform: `scale(${PUSH.from})` }, { transform: "scale(1)" }], { duration: PUSH.ms, fill: "both", easing: `cubic-bezier(${PUSH.ease})` }]];
   function paint(o, rev, ap = 0, born = 0) {
@@ -87,7 +87,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
   /* t 0…1：慢慢起、中間快、輕輕落。開口停在最遠的角落外面，那時候水邊的波紋已經收完了 */
   function open(t, rev) {
     const a = box.width / box.height, far = Math.hypot((Math.abs(at[0] - .5) + .5) * a, Math.abs(at[1] - .5) + .5), k = t - .1035 * Math.sin(2 * Math.PI * t), r = -.03 + (far * 1.07 + .19) * k;
-    paint(t >= 1 ? 1 : Math.min(k, .9999), rev, r, Math.min(1, t * 10)); return r / far;
+    paint(t >= 1 ? 1 : Math.min(k, .9999), rev, r, Math.min(1, t * 10)); rim = r; return r / far;
   }
 
   /* ---------- 下一頁的第一張圖：那一頁自己寫在 <html> 上 ---------- */
@@ -158,9 +158,22 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
 
   /* ---------- 進場：第一張圖一直慢慢推近，字先進來；3D 在圖的後面準備，連續幾格都順了才把圖化開 ---------- */
   const calm = (most = T.calm) => new Promise(ok => { let n = 0, was = 0, over = false; const end = () => { if (!over) { over = true; clearTimeout(late); ok(); } }, late = setTimeout(end, most); raf(function f(t) { if (over) return; n = was && t - was < 34 ? n + 1 : 0; was = t; n >= 6 ? end() : raf(f); }); });
+  /* 有載入圓環的頁面（turn/load.js，2027-01-01）：圓環走滿、連續幾格都順了，從圓環中間打開水面；外面是這一頁的第一張圖，裡面是已經在動的頁面 */
+  const LOAD = W.__LOAD__, FIRST = LOAD?.img?.src ? { own: true, src: LOAD.img.src } : null; if (FIRST && ON && !less.matches) warm(null, FIRST);
+  async function unveil() {
+    await Promise.all([LOAD.full(), calm()]); let went = false; const enter = () => { if (went) return; went = true; LOAD.free(); try { page()?.enter?.({ from: came?.from || "" }); } catch (e) { warn(e); } };
+    if (ON && !less.matches && warming) await Promise.race([warming, sleep(600)]); const L = LOAD.el, D = LOAD.dial;
+    if (FIRST && ON && !less.matches && !busy && !state && ready() && art === FIRST) {
+      since = came?.z && came.c ? performance.now() - (Date.now() - came.c) : 0; at = [.5, .5]; size(); { const r = D.getBoundingClientRect(); at = [(r.x + r.width / 2) / box.width, (r.y + r.height / 2) / box.height]; } const R = D.offsetWidth * .47; let k = 1;
+      open(0, 1); host.style.zIndex = 2147483644; host.style.visibility = "visible"; await next(); await next(); LOAD.img.remove(); L.classList.add("is-open");
+      await play(T.load, t => { if (!went && t > .04) LOAD.free(); const far = open(t, 1), r = rim * box.height, o = 1 - Math.min(1, Math.max(0, (r - R * .55) / (R * 1.1))); if (o !== k) { k = o; D.style.transform = `scale(${Math.max(1, (r + 14) / R).toFixed(3)})`; D.style.opacity = o.toFixed(3); } if (far > .2) enter(); });
+      enter(); host.style.visibility = ""; host.style.zIndex = ""; LOAD.gone(); since = 0; setTimeout(cool, 1500);
+    } else { enter(); L.style.transition = "opacity .5s linear"; await next(); L.style.opacity = 0; await sleep(540); LOAD.gone(); }
+    setTimeout(ahead, 2500);
+  }
   let told = null, late = 0;
-  const arrived = ({ now = false } = {}) => { clearTimeout(late); return told ||= (async () => { const L = stills(); if (!now && L.length) await calm(); try { page()?.enter?.({ from: came?.from || "" }); } catch (e) { warn(e); } if (now) L.forEach(i => i.remove()); else await Promise.all(L.map(i => fade(i, 1, 0, T.still).then(() => i.remove()))); setTimeout(ahead, 2500); })(); };
-  if (came) late = setTimeout(arrived, T.giveUp); else addEventListener("load", () => setTimeout(ahead, 4500), { once: true });
+  const arrived = ({ now = false } = {}) => { clearTimeout(late); if (LOAD) return told ||= unveil().catch(e => { warn(e); LOAD.gone(); }); return told ||= (async () => { const L = stills(); if (!now && L.length) await calm(); try { page()?.enter?.({ from: came?.from || "" }); } catch (e) { warn(e); } if (now) L.forEach(i => i.remove()); else await Promise.all(L.map(i => fade(i, 1, 0, T.still).then(() => i.remove()))); setTimeout(ahead, 2500); })(); };
+  if (LOAD) { if (LOAD.asked) setTimeout(arrived); } else if (came) late = setTimeout(arrived, T.giveUp); else addEventListener("load", () => setTimeout(ahead, 4500), { once: true });
   addEventListener("fi-live", () => arrived()); if (W.__FI_LIVE__) arrived();
   addEventListener("pageshow", e => { if (!e.persisted) return; clearTimeout(stuck); take(); uncover(); });
   addEventListener("pagehide", e => { /* 換過去以後，這裡先換成海面蓋著：回來的第一格就是它 */
@@ -190,5 +203,5 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
       e.preventDefault(); e.stopImmediatePropagation(); const r = e.target.closest("a[href]").getBoundingClientRect(), k = e.detail && (e.clientX || e.clientY); go(u.href, { x: k ? e.clientX : r.x + r.width / 2, y: k ? e.clientY : r.y + r.height / 2 });
     }, true);
   }
-  W.__TURN__ = { on: ON, soon, calm, get arriving() { return !!came; }, get from() { return came?.from || ""; }, ready: arrived, zoom: () => 1, go, warm, tune: T, get state() { return { state, busy, ready: ready() }; } };
+  W.__TURN__ = { on: ON, get loading() { return !!LOAD?.up; }, soon, calm, get arriving() { return !!came; }, get from() { return came?.from || ""; }, ready: arrived, zoom: () => 1, go, warm, tune: T, get state() { return { state, busy, ready: ready() }; } };
 })();

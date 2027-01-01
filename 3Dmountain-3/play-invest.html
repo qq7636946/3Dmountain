@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-go="sea" data-home="index.html" data-page-turn data-turn-pic="play-invest-2/page.webp?v=1233" data-turn-pic-m="play-invest-2/page-m.webp?v=1233">
+<html lang="zh-Hant" data-go="sea" data-home="index.html" data-page-turn data-load-at=".5 .405 1.7778" data-load-at-m=".5 .4 .4621" data-turn-pic="play-invest-2/page.webp?v=1233" data-turn-pic-m="play-invest-2/page-m.webp?v=1233">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -26,7 +26,8 @@ if(!k||!k.u||!h.hasAttribute("data-page-turn")||/[?&]turn=0(&|$)/.test(location.
 w.__TURN_IN__=k;h.classList.add("is-turned","turn-first");n=d.createElement("style");n.textContent="html.turn-first body{visibility:hidden}";h.appendChild(n);n=w.requestAnimationFrame.bind(w);n(function(){n(function(){h.classList.remove("turn-first")})});i=d.createElement("img");i.id="turn-still";i.alt="";i.decoding="sync";i.src=k.u;
 i.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;max-width:none;margin:0;object-fit:cover;background:#0b2033;z-index:2147483645;pointer-events:none";h.appendChild(i);
 w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)return;a=e.animate(a[0],a[1]);a.startTime=performance.now()-(Date.now()-k.c);a.onfinish=function(){a.cancel()}})};w.__TURN_PUSH__(i)})(document,window)</script>
-<script defer src="turn/turn.js?v=1"></script>
+<script src="turn/load.js?v=1"></script>
+<script defer src="turn/turn.js?v=2"></script>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
@@ -319,6 +320,6 @@ c+=WH*L*(1.-.35*c);C=vec4(c,1.);}
 <script src="play-invest-2/reef.js?v=1240"></script>
 <script src="play-invest-2/drops.js?v=1233"></script>
 <script src="play-invest-2/gather.js?v=1233"></script>
-<script src="play-invest-2/page.js?v=turn-1"></script>
+<script src="play-invest-2/page.js?v=load-1"></script>
 </body>
 </html>

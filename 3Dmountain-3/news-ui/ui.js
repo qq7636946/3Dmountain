@@ -197,13 +197,14 @@ F.fonts = Promise.all([...[400, 500, 600].map(w => doc.fonts.load(w + ' 16px "No
 F.type = Promise.race([F.fonts, nap(600)]).then(() => { F.typed = true; });
 /* 從首頁轉場過來：底下已經是同一片水面，字和上面那條馬上進場，不等 3D */
 F.words = () => { body.classList.add('is-in'); }; F.controls = () => { ui.classList.remove('is-wait'); };
-if (window.__TURN_IN__) F.type.then(frame).then(() => { F.words(); F.controls(); });
+const LOAD = window.__LOAD__ || null, TURNED = !!window.__TURN_IN__ && !LOAD;   /* 有共用的載入圓環（turn/load.js，2027-01-01）：換頁過來的也在圓環後面把整頁走一遍 */
+if (TURNED) F.type.then(frame).then(() => { F.words(); F.controls(); });
 
 /* ---------- 載入：數字走到 100 → 深藍從圓環中間張開一個洞 ---------- */
 const loader = $('loader'), num = loader.querySelector('b'), ringA = loader.querySelector('.fg'), dial = loader.querySelector('svg.ring'), L = { v: 0, to: 0, n: -1 };
 const loading = dt => { L.v += (L.to - L.v) * near(dt, L.to >= 1 ? 22 : 6); if (L.to - L.v < .004) L.v = L.to; const n = Math.round(L.v * 100); if (n !== L.n) { L.n = n; num.textContent = n; ringA.style.strokeDashoffset = 100 - n; } return L.v < L.to; };
-F.load = k => { L.to = Math.max(L.to, clamp(k)); if (!window.__TURN_IN__) run(loading); };
-F.full = async () => { if (window.__TURN_IN__) return; F.load(1); const t = performance.now(); while (L.v < 1 && performance.now() - t < 700) await frame(); };
+F.load = k => { if (LOAD) return LOAD.step(clamp(k) * .97); L.to = Math.max(L.to, clamp(k)); if (!window.__TURN_IN__) run(loading); };
+F.full = async () => { if (window.__TURN_IN__ || LOAD) return; F.load(1); const t = performance.now(); while (L.v < 1 && performance.now() - t < 700) await frame(); };
 /* 載入畫面後面先把整頁真的走一遍（標題和按鈕、滑鼠圓圈、往下捲、列表、文章、選單），第一次出現才不會頓。
    載入那一片改成 99.7% 不透明：完全不透明的話，瀏覽器會整片跳過、什麼都沒準備到。換頁過來時底下已經看得到，只做看不見的那幾塊 */
 const tick = () => new Promise(r => { const t = setTimeout(r, 90); requestAnimationFrame(() => { clearTimeout(t); r(); }); }), wait = async n => { while (n--) await tick(); };
@@ -213,8 +214,8 @@ const walk = async () => { F.resize();
   /* 毛玻璃的模糊在顯示卡裡分成幾種寬度，按鈕換個位置就可能用到另一種（第一次要 0.08 秒）：每一種先畫一小塊 */
   const prep = body.appendChild(doc.createElement('div')); prep.className = 'prep'; prep.setAttribute('aria-hidden', 'true'); prep.innerHTML = [.8, 1.6, 2.3, 2.9, 3.5, 3.95, 4.5, 5.5, 22].map(v => `<i style="backdrop-filter:blur(${v}px) saturate(110%) brightness(1.015)"></i>`).join('') + [55, 28, 3].map(v => `<svg viewBox="0 0 54 54" width="54" height="54" style="flex:none;transform:rotate(-90deg)"><circle cx="27" cy="27" r="26" pathLength="100" vector-effect="non-scaling-stroke" style="fill:none;stroke:url(#v5IosArc);stroke-width:1.35;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:${v}"/></svg>`).join('');   /* 後面三個：右側圓環的弧線，第一次變長要 0.1 秒 */  const wiped = wait(3).then(() => prep.remove());
   if (N) { fill(NEWS[0]); void text.scrollHeight; await tick(); }
-  if (window.__TURN_IN__) await wiped;
-  if (window.__TURN_IN__) {   /* 從首頁轉場過來：底下看得到，不能真的捲下去。列表用一份幾乎看不見的副本先畫一次 */
+  if (TURNED) await wiped;
+  if (TURNED) {   /* 從首頁轉場過來：底下看得到，不能真的捲下去。列表用一份幾乎看不見的副本先畫一次 */
     const twin = $('all').cloneNode(true); twin.removeAttribute('id'); twin.inert = true; twin.setAttribute('aria-hidden', 'true'); for (const e of twin.querySelectorAll('[id]')) e.removeAttribute('id'); for (const e of twin.querySelectorAll('.row')) e.classList.add('is-seen'); twin.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;min-height:0;padding-top:16px;overflow:hidden;z-index:9;pointer-events:none;opacity:.004'; body.append(twin); await wait(4); twin.remove();
     for (const g of [[$('words')], [pane], [nav, fog]]) await faint(g); return; }
   const y0 = scrollY, down = F.listTop(), box = body.querySelector('.cm-cursor'); loader.style.opacity = .997; html.classList.add('is-try'); ui.classList.remove('is-wait'); body.classList.add('is-in'); await wait(3);
@@ -224,13 +225,14 @@ const walk = async () => { F.resize();
   ui.classList.add('is-wait'); body.classList.remove('is-in'); await tick(); html.classList.remove('is-try'); loader.style.opacity = ''; await tick();
 };
 /* 走一遍：直接打開這一頁時，檔案還在下載就先走（步驟一樣，只是提早）；從首頁轉場過來，照舊等 3D 排好 */
-F.walked = F.flat ? Promise.resolve() : window.__TURN_IN__ ? null : Promise.race([F.fonts, nap(1500)]).then(walk).catch(e => console.warn('先走一遍：', e));
+F.walked = F.flat ? Promise.resolve() : TURNED ? null : Promise.race([F.fonts, nap(1500)]).then(walk).catch(e => console.warn('先走一遍：', e));
 F.warm = async () => {
   if (!F.walked) return walk(); await F.walked; const first = $('words').firstElementChild; if (!first) return;   /* 正中那片玻璃上的字：排好位置以後才走得到 */
   loader.style.opacity = .997; html.classList.add('is-try', 'is-half'); first.classList.add('is-warm'); await wait(3); first.classList.remove('is-warm'); html.classList.remove('is-try', 'is-half'); loader.style.opacity = ''; await tick();
 };
 F.reveal = async begin => {   /* begin：玻璃開始進場 */
   if (F.state.opened) return; F.state.opened = true; const R = 74, W = innerWidth, H = innerHeight;
+  if (LOAD) { window.__TURN_PAGE__ = { enter() { window.__TURN_PAGE__ = { enter() { } }; F.words(); F.controls(); begin(); F.begin(); loader.remove(); } }; LOAD.done(); return; }   /* 水面從圓環打開的時候，字、按鈕、玻璃一起進場 */
   if (window.__TURN_IN__) { F.words(); F.controls(); begin(); loader.remove(); F.begin(); return; }
   let k = -1, gone = false; const go = () => { if (!gone) { gone = true; begin(); } }; let done = false;
   try { done = !!F.edge && !reduced && await F.edge.open((t, r) => { if (!t) { loader.classList.add('is-open'); go(); } const o = 1 - clamp((r - 30) / 210); if (o !== k) { k = o; dial.style.transform = `rotate(-90deg) scale(${Math.max(1, (r + 14) / R).toFixed(3)})`; dial.style.opacity = o.toFixed(3); } if (r > H * .22) F.words(); if (r > Math.min(W * .4, H * .7)) F.controls(); }); } catch (e) { console.warn('水面開口：', e); }
@@ -238,7 +240,7 @@ F.reveal = async begin => {   /* begin：玻璃開始進場 */
 };
 
 /* 3D 太久沒來（或這台電腦不能跑）：焦點改成一般圖片排開 */
-F.plain = () => { if (F.drive) return; F.gaveUp = true; if (N) html.classList.add('no-gl'); $('focus').querySelectorAll('img').forEach(i => { i.loading = 'eager'; }); loader.classList.add('is-done'); setTimeout(() => loader.remove(), 1100); F.words(); F.controls(); F.begin(); window.__TURN__?.ready?.(); };
+F.plain = () => { if (F.drive) return; F.gaveUp = true; if (N) html.classList.add('no-gl'); $('focus').querySelectorAll('img').forEach(i => { i.loading = 'eager'; }); loader.classList.add('is-done'); setTimeout(() => loader.remove(), 1100); F.words(); F.controls(); F.begin(); LOAD ? LOAD.done() : window.__TURN__?.ready?.(); };
 setTimeout(() => { if (!F.state.opened) F.plain(); }, 14000);
 
 /* 視窗跨過手機和電腦的界線：兩種輪播不同，重新開一次 */

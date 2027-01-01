@@ -1497,6 +1497,7 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
     }));
   let De;
   function Tn(t) {
+    I.__LOAD__?.done();
     if (t !== "lost") {
       (console.warn("go: no WebGL, plain page.", String(t)), ($ = !0), F.classList.remove("js", "gl-on"));
       for (const e of g) {
@@ -1508,6 +1509,17 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
   }
   /* 從首頁過來（2026-12-31）：第一格就是首頁水裡那張圖，標題馬上進場，不等 3D；圖照紙條上的時鐘繼續慢慢推近，
      3D 的畫布也跟著同一個大小，畫好了在底下換上來，看不到停住的那一下。直接打開、上一頁回來的都照舊 */
+  /* 2027-01-01 載入圓環（turn/load.js）擋著的時候，把整條路先走一遍：每一站的圖、打開水滴的畫法、最後合成 LOGO 的那一段，第一次出現才不會頓 */
+  const LOAD = I.__LOAD__?.up ? I.__LOAD__ : null;
+  async function rehearse(back) {
+    const most = (p, ms) => Promise.race([Promise.resolve(p).catch((e) => console.warn("go:", e)), Ot(ms)]);
+    (LOAD.step(0.5), await most(Promise.all([Ye(ze("lens", !0)), ...g.map(Tt)]), 4500), LOAD.step(0.68), await most(Promise.all([ht(b[1]), ht(b[2])]), 1000), LOAD.step(0.76));
+    const n = (A - 1) * 2, t0 = performance.now();
+    for (let i = 0; i <= n && performance.now() - t0 < 2600 && !$; i++) {
+      ((N = i / 2), pass(N), put(Vq(N)), (U = 0), (hold = !0), (_ = Math.round(N)), j(), await vt(), await vt(), LOAD.step(0.76 + (0.2 * i) / n));
+    }
+    ((hold = !1), clearTimeout(je), st(back), (et = 0), B(), await vt(), await vt(), await vt());
+  }
   async function seam() {
     const k = I.__TURN_IN__;
     if (!k?.u || !k.z || Y.matches || location.hash) return;
@@ -1518,6 +1530,7 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
         const a = r?.animate(n, o);
         a && (a.startTime = performance.now() - (Date.now() - k.c), (a.onfinish = () => a.cancel()));
       }
+    if (LOAD) return void (Me(), Jn(b[0], 0));
     (Me(), Jn(b[0], 0), await Promise.race([Z(".plate")?.decode?.().catch(() => {}), new Promise((r) => setTimeout(r, 400))]), I.__TURN__.ready({ now: !0 }));
     await new Promise((r) => {
       requestAnimationFrame(() => setTimeout(r));
@@ -1567,16 +1580,16 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
         await vt(),
         await vt(),
         /* 換頁過來（2027-01-01）：3D 在圖的後面先跑，連續幾格都順了才換上來 */
-        I.__TURN_IN__ && (await I.__TURN__?.calm?.()),
+        LOAD ? await rehearse(_) : I.__TURN_IN__ && (await I.__TURN__?.calm?.()),
         F.classList.add("gl-on"),
-        !I.__TURN_IN__ || !I.__TURN__ ? Be() : B(),
-        Ye(ze("lens", !0)).catch((d) => console.warn("go:", d)));
+        LOAD || (I.__TURN_IN__ && I.__TURN__) ? B() : Be(),
+        LOAD || Ye(ze("lens", !0)).catch((d) => console.warn("go:", d)));
       for (const d of g) Tt(d);
       Yt();
     } catch (a) {
       Tn(a);
     }
-    I.__TURN_IN__ && (I.__TURN__ ? I.__TURN__.ready() : ["turn-still", "turn-title"].forEach((a) => O.getElementById(a)?.remove()));
+    LOAD ? LOAD.done() : I.__TURN_IN__ && (I.__TURN__ ? I.__TURN__.ready() : ["turn-still", "turn-title"].forEach((a) => O.getElementById(a)?.remove()));
   })(),
     O.fonts?.ready.then(() => {
       (b.forEach((t) => {

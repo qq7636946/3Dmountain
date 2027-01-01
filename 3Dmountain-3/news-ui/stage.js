@@ -198,7 +198,7 @@ const tick = () => new Promise(r => { const t = setTimeout(r, 50); requestAnimat
 /* 先在載入畫面後面把每個位置、每種狀態都畫過一次：第一次換卡、第一次打開文章都不必再準備東西 */
 async function rehearse() {
   try { await Promise.race([Promise.all([renderer.compileAsync(ring, camera), renderer.compileAsync(glass.halos, camera), renderer.compileAsync(copy, flat), renderer.compileAsync(blur, flat)]), new Promise(r => setTimeout(r, 5000))]); } catch (e) { console.warn(e); }
-  const turned = !!window.__TURN_IN__, flow = F.flow; if (turned) { layer.style.opacity = .004; F.flow = () => { }; }   /* 換頁過來時沒有載入畫面擋著：字和刻度先別讓人看到 */
+  const turned = !!window.__TURN_IN__ && !window.__LOAD__, flow = F.flow; if (turned) { layer.style.opacity = .004; F.flow = () => { }; }   /* 換頁過來時沒有載入畫面擋著：字和刻度先別讓人看到 */
   const keep = [P.x, A.x, goal]; T.began = 0; T.w = 9; T.enter = 1; T.wait = 0; for (const c of cards) c.grow = 1;
   for (let i = 0; i < Math.max(1, N); i++) { P.x = A.x = goal = keep[2] + i + (i ? .5 : 0); step(0); T.w = 9; draw(); await tick(); }
   P.x = A.x = goal = keep[2]; opening.k = cur(); opening.x = opening.to = .5; step(0); draw(); await tick(); opening.x = opening.to = 0; opening.v = 0; const s = sy; sy = box.heroH * .5; step(0); draw(); await tick(); sy = s;
@@ -209,10 +209,10 @@ async function rehearse() {
 await rehearse(); F.load(.95); await warmed; await Promise.race([F.edgeReady, nap(2500)]); fit(); step(0); draw(); await F.full(); await tick();
 function begin() { T.from = goal; T.began = 1; T.w = 0; T.enter = reduced ? 1 : 0; T.wait = reduced ? 0 : N ? .55 : .3; if (!reduced && N > 1) { P.x = A.x = goal - 1.15; P.v = A.v = 0; } wake(); }
 T.fresh = 2; requestAnimationFrame(loop);
-window.__TURN_PAGE__ = { enter() { } }; addEventListener('pageshow', e => { if (e.persisted) { T.fresh = 3; still = false; wake(); } });
+window.__TURN_PAGE__ ||= { enter() { } }; addEventListener('pageshow', e => { if (e.persisted) { T.fresh = 3; still = false; wake(); } });
 if (window.__TURN__?.tune) window.__TURN__.tune.still = 900;   /* 換頁的水面慢慢化開，露出這片海 */
-if (window.__TURN_IN__) { window.__TURN_PUSH__?.(renderer.domElement); await window.__TURN__?.calm?.(); }   /* 換頁過來（2027-01-01）：海和第一張圖同一個大小接著推近；連續幾格都順了，卡片才進場、圖才化開 */
-F.reveal(begin); requestAnimationFrame(() => requestAnimationFrame(() => window.__TURN__?.ready?.()));
+if (window.__TURN_IN__) { window.__TURN_PUSH__?.(renderer.domElement); if (!window.__LOAD__) await window.__TURN__?.calm?.(); }   /* 換頁過來（2027-01-01）：海和第一張圖同一個大小接著推近；連續幾格都順了，卡片才進場、圖才化開 */
+F.reveal(begin); if (!window.__LOAD__) requestAnimationFrame(() => requestAnimationFrame(() => window.__TURN__?.ready?.()));
 /* 離開時馬上把顯示卡的記憶體還回去（首頁要用）*/
 addEventListener('pagehide', e => { if (!e.persisted) { try { world.dispose(); glass.dispose(); } catch { } renderer.dispose(); renderer.forceContextLoss(); } });
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); F.drive = null; F.plain(); });

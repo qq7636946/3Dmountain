@@ -64,7 +64,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1d3446; ove
 #loader { position: fixed; inset: 0; z-index: 50; background: #1d3446; }
 /* 載入：刻度圓環（2026-12-31）。--p 是進度 0–100，只有它在變；兩顆小點只轉 transform，主程式忙的時候也照樣順 */
 /* 底色和 water-edge.js 的 cover() 同一組數字：水面從圓環打開的那一下，顏色才會接得上 */
-html.is-turned #loader { background: none; } html.is-turned #loader .cm-dial { animation: dial-in .7s linear 1.1s backwards; } @keyframes dial-in { from { opacity: 0; } } html.is-turned #loader.is-gone { opacity: 0; transition: opacity .3s linear; }   /* 從內頁回來（2027-01-01）：後面是水下那張圖，載得久才看到圓環 */
+html.is-turned #loader { background: none; } html.is-turned #loader .cm-dial { animation: dial-in .45s linear .05s backwards; } @keyframes dial-in { from { opacity: 0; } } html.is-turned #loader.is-gone { opacity: 0; transition: opacity .3s linear; }   /* 從內頁回來（2027-01-01）：後面是水下那張圖，圓環馬上出現，和內頁一樣 */
 html:not(.is-turned) #loader { background: radial-gradient(70% 55% at 50% 0%, rgb(120 170 210 / .14), rgb(120 170 210 / 0) 70%), radial-gradient(120% 95% at 50% 42%, rgb(24 54 79), rgb(16 42 66) 46%, rgb(10 28 47)); }
 #loader .cm-dial { --d: 300px; width: var(--d); height: var(--d); margin: calc(var(--d) / -2); }
 #loader .ld { --p: 0; position: absolute; inset: 0; will-change: transform, opacity; }

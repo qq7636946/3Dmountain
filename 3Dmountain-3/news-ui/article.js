@@ -93,10 +93,11 @@ if (fine) {
 
 /* ---------- 進場 ---------- */
 const photo = q('.slab img', doc), ready = Promise.race([Promise.all([doc.fonts.ready, photo ? photo.decode().catch(() => { }) : 0]), nap(900)]);
-const start = async () => { await ready; await frame(); measure(); flag(ui, 'is-read', y > H * .3); body.classList.add('is-in'); ui.classList.remove('is-wait'); }; start();
-if (TURN) { if (TURN.tune) TURN.tune.still = 900; ready.then(frame).then(() => TURN.ready()); }
-window.__TURN_PAGE__ = { enter() { } }; addEventListener('pageshow', e => { if (e.persisted) { y = scrollY; paint(); A.wake?.(); } });
+const LOAD = window.__LOAD__ || null;   /* 載入圓環（turn/load.js，2027-01-01）：海畫好了水面才打開，文章跟著進場 */
+const start = async () => { await ready; await frame(); measure(); flag(ui, 'is-read', y > H * .3); if (LOAD) return; body.classList.add('is-in'); ui.classList.remove('is-wait'); }; start();
+if (TURN && !LOAD) { if (TURN.tune) TURN.tune.still = 900; ready.then(frame).then(() => TURN.ready()); }
+window.__TURN_PAGE__ = { enter() { if (LOAD) { body.classList.add('is-in'); ui.classList.remove('is-wait'); } } }; addEventListener('pageshow', e => { if (e.persisted) { y = scrollY; paint(); A.wake?.(); } });
 
 /* ---------- 背景那片海 ---------- */
 const small = innerWidth <= 760 || innerHeight <= 480 || innerHeight > innerWidth * 1.05, Q = new URLSearchParams(location.search).get('sea'), live = Q === 'live' || Q !== 'pic' && !small && !reduced && !navigator.connection?.saveData;
-(async () => { await ready; if (!live) { await nap(came ? 500 : 60); $('water').classList.add('is-pic'); return; } await nap(came ? 900 : 500); await new Promise(r => window.requestIdleCallback ? requestIdleCallback(r, { timeout: 1200 }) : r()); try { await (await import('./article-sea.js')).start(A); } catch (e) { console.warn('海沒有載到，改用圖片：', e?.message || e); $('water').classList.add('is-pic'); } })();
+(async () => { await ready; if (!live) { if (!LOAD) await nap(came ? 500 : 60); $('water').classList.add('is-pic'); return; } if (LOAD) LOAD.step(.4); else { await nap(came ? 900 : 500); await new Promise(r => window.requestIdleCallback ? requestIdleCallback(r, { timeout: 1200 }) : r()); } try { await (await import('./article-sea.js')).start(A); } catch (e) { console.warn('海沒有載到，改用圖片：', e?.message || e); $('water').classList.add('is-pic'); } })().then(frame).then(() => { LOAD?.step(.9); return LOAD?.up && (async () => { const H = document.documentElement, B = document.body, U = document.getElementById('ui'), t = () => new Promise(r => { const k = setTimeout(r, 90); requestAnimationFrame(() => { clearTimeout(k); r(); }); }); H.classList.add('is-try'); U.classList.remove('is-wait'); B.classList.add('is-in'); await t(); await t(); await t(); U.classList.add('is-wait'); B.classList.remove('is-in'); await t(); H.classList.remove('is-try'); await t(); })(); }).then(() => LOAD?.done());   /* 字、圖、按鈕先在圓環後面畫過一次，進場那一格才不會頓 */

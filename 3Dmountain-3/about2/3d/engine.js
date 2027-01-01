@@ -37,7 +37,7 @@ export async function start(page) {
   for (const s of PASSES) renderer.compile(s, cam);      /* 水滴和後製的著色器最先交給顯示卡編譯：它們不用等任何檔案 */
   let ready_ = null; const lit = new Promise(r => { ready_ = r; });      /* 第一張 3D 畫面亮出來了 */
   const valley = createValley({ renderer, camera: cam, base: new URL(page.world, doc.baseURI).href, tier, phone: small, still: less, wait: () => S.ready ? frame() : breathe(), onLoad: f => page.load(f * .9), from: () => S.u, shown: () => lit }), twins = createTwins({ valley, balls, tier });
-  balls.attach(valley);
+  balls.attach(valley); if (window.__LOAD__?.up) for (const k of ["both", "open"]) balls.kind(k).ready(renderer).catch(() => { });
 
   /* 這個螢幕一秒幾格（載入的時候就開始數） */
   let beat = 16.7, best = 0; const gaps = []; function tick(d) { if (d < 3 || d > 40 || gaps.push(d) < 60) return; const b = gaps.sort((x, y) => x - y)[12]; gaps.length = 0; best = best ? Math.min(best, b) : b; if (b < beat - .4 || b > beat + 3) beat = +b.toFixed(2); }
@@ -74,7 +74,7 @@ export async function start(page) {
   /* 2026-12-29 「清水變成圖」「點開」的著色器在背景編:還沒編好就碰到它,瀏覽器會整頁停下來等(第一次來的人可以停好幾秒)。所以沒好之前先不用它:水滴多當一下清水、打開的動作在包住畫面之前多等一下 */
   const late = { both: 0, open: false };
   const spot = {}, now = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, fov: 55 }, v = new V3(), corner = () => { const t = Math.tan(cam.fov * Math.PI / 360) * Math.hypot(1, cam.aspect); return t / Math.sqrt(1 + t * t); };
-  /* 2026-12-30 滑順和節奏照 play-invest-2.html(客戶要兩頁一樣):像一條調到剛好不會彈的彈簧,直接走向下一站,起步快、收尾柔,一次到位。
+  /* 2026-12-30 滑順和節奏照 play-invest-2.html(兩頁一樣):像一條調到剛好不會彈的彈簧,直接走向下一站,起步快、收尾柔,一次到位。
      follow 跟得多緊、push 起步多快、top 每秒最多走幾站(離得越遠越快)、last 最後一段是平常一段的幾倍久。球、鏡頭、字全部看 S.p,所以永遠同時到 */
   const PACE = window.__IV_PACE__ = { follow: 4.8, push: 3.4, top: .92, last: 1.35 }, V = s => s <= n ? s : n + (s - n) * PACE.last, sV = v => v <= n ? v : n + (v - n) / PACE.last;
   function glide(dt) {
@@ -99,7 +99,7 @@ export async function start(page) {
     dusk.forEach((d, j) => { const to = d === s ? k : 0; d.k = force ? to : d.k + (to - d.k) * (1 - Math.exp(-dt * (to ? (S.u > SHADE.sea ? 2 : 3) : busy ? 9 : 4.5))); if (Math.abs(to - d.k) < .003) d.k = to; else busy = true; if (d === s) F.uAt.value[j].set(w.x / W, 1 - w.y / H - (w.i < 0 ? .055 : w.i >= n && !tall ? .06 : 0), w.i < 0 ? (tall ? 1.95 : SHADE.wide) * W / H : w.i >= n ? 1 / (w.w / 2 / W + (tall ? .16 : .15)) : 1 / (w.w / 2 / W + (tall ? .10 : .115)), w.i < 0 ? (tall ? 6.5 : SHADE.high) : w.i >= n ? 1 / (w.h / 2 / H + .18) : 1 / (w.h / 2 / H + (tall ? .12 : .15))), F.uAtE.value.setComponent(j, w.i < 0 ? SHADE.soft : SHADE.fade); F.uAtK.value.setComponent(j, d.k); }); { const a = dusk.reduce((v, d) => v + (d.i < 0 ? d.k : 0), 0), b = dusk.reduce((v, d) => v + d.k, 0); F.uWarm.value = b > 0 ? a / b : 0; } if (busy) S.calm = false;
   }
 
-  /* 遠近（12-26 客戶：後面的水滴要比較模糊，要有層次）：像一顆真的鏡頭，對焦在現在看的那一顆。
+  /* 遠近（12-26：後面的水滴要比較模糊，要有層次）：像一顆真的鏡頭，對焦在現在看的那一顆。
      離焦距越遠越模糊（算法和相機一樣：1/距離 差多少），後面的還蒙上一點空氣的顏色，擦過鏡頭的那一顆也會化開。
      只跟捲動有關：走近一站慢慢對到焦，離開就放掉，手停就停。DEPTH.k＝0 就是原來的樣子（網址 ?depth=0） */
   let open_ = 0;      /* 光圈現在開多大 */
@@ -112,7 +112,7 @@ export async function start(page) {
   let rest_ = false;
   function step(ms, force) {
     const dt = force ? 1 / 60 : Math.min(.05, (ms - step.was) / 1000 || 0); step.was = ms; S.time += dt; const t = S.time;
-    if (!S.fix && !force && S.open < 0) page.settle(); if (!S.fix) { S.q = page.where(); S.target = pace(S.q); } if (force) { S.p = S.q; S.u = S.target; S.vp = 0; } else if (S.open < 0) glide(dt);
+    if (!S.fix && !force && S.open < 0) page.settle(); if (!S.fix) { S.q = page.where(); S.target = pace(S.q); } if (force) { S.p = S.q; S.u = S.target; S.vp = 0; } else if (S.open < 0 && !(window.__LOAD__?.up)) glide(dt);      /* 載入圓環還在：鏡頭停在開頭，打開了才往前走（2027-01-01） */
     if (late.both > 0 && late.both < 1) late.both = Math.min(1, late.both + dt * 1.4);
     if (S.dir) { S.k = clamp(S.k + S.dir * dt * 1000 / (S.dir > 0 ? TIME.open : TIME.close)); if (S.dir > 0 && !late.open && !force) S.k = Math.min(S.k, .22); if (S.k >= 1 && S.dir > 0) { S.dir = 0; page.opened(S.open); for (const d of [1, n - 1]) dress(list[(S.open + d) % n]); } if (S.k <= 0 && S.dir < 0) { S.dir = 0; S.open = -1; page.closed(); } }
     plan.pose(S.u, now); cam.fov = plan.lens(cam.aspect, now.fov); S.calm = true;
@@ -185,15 +185,28 @@ export async function start(page) {
   if (needPicNow) await warmBalls;
   show();
   const clock = gl.getExtension("EXT_disjoint_timer_query_webgl2");
+  /* 2027-01-01 載入圓環（turn/load.js）擋著的時候，把原本亮出來以後才慢慢做的事全部做完，再把整條河先走一遍：打開以後滑下去，每一段都已經畫過一次 */
+  const LOAD = window.__LOAD__?.up ? window.__LOAD__ : null;
+  if (LOAD) {
+    const t0 = performance.now(), room = ms => performance.now() - t0 < ms && LOAD.up && !lost, most = (p, ms) => Promise.race([Promise.resolve(p).catch(e => console.warn("準備：", e?.message || e)), new Promise(r => setTimeout(r, ms))]);
+    LOAD.step(.62); const far = ["sea", "gulls"].map(k => valley.later(k)); await most(warmBalls, 1500);
+    for (const k of ["both", "open"]) if (room(4000)) await most(balls.kind(k).ready(renderer).then(async () => { const p = balls.kind(k), T = balls.tile; if (lost) return; p.draw(renderer, post.tiny()); renderer.setRenderTarget(null); if (k === "both") { await breathe(); T.viewport.set(0, 0, 2, 2); T.scissor.set(0, 0, 2, 2); T.scissorTest = true; p.draw(renderer, T); renderer.setRenderTarget(null); } await breathe(); late[k] = k === "both" ? 1 : true; }), 2500);
+    LOAD.step(.70);
+    for (const m of far) if (room(5500)) await most(m.then(m => m?.object && touch(m.object)), 3000);
+    LOAD.step(.78);
+    if (!S.fix && !Q.has("hold")) { const end = n + 1, steps = end * 2, t1 = performance.now(); S.fix = true; for (let i = 0; i <= steps && performance.now() - t1 < 2600 && room(8500); i++) { S.q = S.p = i / 2; S.target = S.u = pace(S.q); S.vp = 0; step(performance.now(), true); await frame(); LOAD.step(.78 + .16 * i / steps); } S.fix = null; await quiet(); S.q = page.where(); S.p = early ? 0 : S.q; S.target = pace(S.q); S.u = early ? plan.from : S.target; S.vp = 0; S.time = FIRST; show(); }
+    for (let i = 0; i < n && room(9000); i++) if (!cells[i]) await most(mini(i), 400);
+    LOAD.step(.97);
+  }
   await frame(); page.warm(false); await frame(); S.ready = true; ready_(); root.dataset.ivPerf = `${tier}:${Math.round(performance.now())}ms`; page.load(1);
   /* 2026-12-29 亮出來以後不凍住（index3 的做法）：還沒輪到的準備工作排成一列，一次只做一件；每一件開始之前先確定手停著、顯示卡真的空著（丟一面小旗子，連續三次馬上回來）。
      開一張新畫布、問著色器編好了沒，瀏覽器都要停在原地等顯示卡回答；它正忙的時候問，河面、文字、滾動就全部停住。所以是看它忙不忙，不是看過了幾秒 */
   const nap = ms => new Promise(r => setTimeout(r, ms)), lull = async (hand = true, most = 1e9) => { const end = performance.now() + most; for (let ok = 0; ok < 3 && performance.now() < end && !lost;) { await frame(); if (doc.hidden || hand && (!S.here && !S.fix && S.open < 0 || S.vp || S.dir || S.away)) { ok = 0; await nap(90); continue; } const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t = performance.now(); if (!f) return; gl.flush(); let done = false; for (let i = 0; i < 40 && !(done = gl.getSyncParameter(f, gl.SYNC_STATUS) === gl.SIGNALED); i++) await frame(); gl.deleteSync(f); ok = done && performance.now() - t < beat * 2.6 ? ok + 1 : 0; } };
   let last = Promise.resolve(); const line = (job, hand, most) => last = last.then(() => lull(hand, most)).then(job).catch(e => console.warn("準備：", e?.message || e)); window.__FI_LINE__ = line; window.__FI_LULL__ = () => lull(false, 500);
   /* 「清水變成圖」「點開」的著色器：亮出來以後馬上在背景編(交出去就好,不用等手停);編好先畫兩點,才開始用 */
-  for (const k of ["both", "open"]) balls.kind(k).ready(renderer).then(() => lull(false, 1500)).then(async () => { const p = balls.kind(k), T = balls.tile; if (lost) return; p.draw(renderer, post.tiny()); renderer.setRenderTarget(null); if (k === "both") { await frame(); T.viewport.set(0, 0, 2, 2); T.scissor.set(0, 0, 2, 2); T.scissorTest = true; p.draw(renderer, T); renderer.setRenderTarget(null); } await frame(); late[k] = k === "both" ? .001 : true; }).catch(e => { console.warn("準備：", e?.message || e); late[k] = k === "both" ? 1 : true; });
+  for (const k of ["both", "open"]) if (!late[k]) balls.kind(k).ready(renderer).then(() => lull(false, 1500)).then(async () => { const p = balls.kind(k), T = balls.tile; if (lost) return; p.draw(renderer, post.tiny()); renderer.setRenderTarget(null); if (k === "both") { await frame(); T.viewport.set(0, 0, 2, 2); T.scissor.set(0, 0, 2, 2); T.scissorTest = true; p.draw(renderer, T); renderer.setRenderTarget(null); } await frame(); late[k] = k === "both" ? .001 : true; }).catch(e => { console.warn("準備：", e?.message || e); late[k] = k === "both" ? 1 : true; });
   /* 外海、海鷗:開場看不到,亮出來以後再載;走到最後一段之前一定在 */
-  for (const k of ["sea", "gulls"]) line(async () => { const m = await valley.later(k); await lull(false, 900); if (m?.object) await touch(m.object); }, false, 400);
+  for (const k of ["sea", "gulls"]) if (!valley.parts[k]) line(async () => { const m = await valley.later(k); await lull(false, 900); if (m?.object) await touch(m.object); }, false, 400);
   page.ready(line);
 
   /* 換頁（page-change.js）：水滴邊緣要這一格的畫面；水滴長大的時候河還在流（慢一點的顯示卡先停住），整個蓋住才不畫；從瀏覽器的記憶裡回來就從頭開始 */

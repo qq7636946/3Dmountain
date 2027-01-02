@@ -17,7 +17,7 @@ export async function start(A) {
   time(); await nap(60); let ms = 99; for (let i = 0; i < 3; i++) { ms = Math.min(ms, time()); await nap(24); } A.cost = +ms.toFixed(1); if (ms > 9) { ease = Math.max(.6, Math.sqrt(9 / ms)); fit(); draw(0); }
   const loop = t => {
     if (lost) return; const rest = !fresh && (A.y > innerHeight * .8 || A.menu || document.hidden); if (rest) { on = false; return; } requestAnimationFrame(loop);
-    if (!fresh && (odd ^= 1) && t - last < 30) return; const dt = Math.min(.05, (t - last) / 1000); last = t; draw(dt); if (fresh) fresh--;
+    if (!fresh && t - last < 26) return; const dt = Math.min(.05, (t - last) / 1000); last = t; draw(dt); if (fresh) fresh--;
   };
   let on = true; A.wake = () => { if (!on && !lost) { on = true; last = performance.now(); requestAnimationFrame(loop); } }; document.addEventListener('visibilitychange', () => A.wake()); requestAnimationFrame(t => { last = t; loop(t); });
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { fit(); A.wake(); }, 160); }); canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; canvas.classList.remove('is-on'); A.$('water').classList.add('is-pic'); });

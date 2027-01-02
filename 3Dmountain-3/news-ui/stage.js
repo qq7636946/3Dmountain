@@ -132,7 +132,7 @@ const inv = new THREE.Matrix4(), ro = new THREE.Vector3(), rd = new THREE.Vector
 function pick(px, py) { if (px < 0) return null; const nx = px / view.w * 2 - 1, ny = 1 - py / view.h * 2; let best = null, far = 1e9; for (const c of cards) { if (!c.object.visible || c.place.enter < .5) continue; inv.copy(c.object.matrix).invert(); ro.copy(camera.position).applyMatrix4(inv); rd.set(nx, ny, .5).unproject(camera).applyMatrix4(inv).sub(ro); const t = -ro.z / rd.z; if (t > 0 && t < far && Math.abs(ro.x + rd.x * t) < size.w / 2 && Math.abs(ro.y + rd.y * t) < size.h / 2) { best = c; far = t; } } return best; }
 
 /* ==================== 9. 每一格 ==================== */
-const q = new THREE.Quaternion(), eul = new THREE.Euler(0, 0, 0, 'YXZ'), v3 = new THREE.Vector3(), one = new THREE.Vector3(), WM = new THREE.Matrix4(), T = { t: 0, w: 0, began: -1, enter: 0, last: 0, frame: 0, owe: 0, fresh: 3 }, sorted = [];
+const q = new THREE.Quaternion(), eul = new THREE.Euler(0, 0, 0, 'YXZ'), v3 = new THREE.Vector3(), one = new THREE.Vector3(), WM = new THREE.Matrix4(), T = { t: 0, w: 0, began: -1, enter: 0, last: 0, frame: 0, owe: 0, half: 0, fresh: 3 }, sorted = [];
 let sy = scrollY, shown = true;
 /* 一片玻璃在哪裡。d＝離正中幾個位置；live＝加上滑鼠和輕晃（字用的那一份不加）*/
 function pose(c, d, p, live, out) {
@@ -179,7 +179,7 @@ function loop(t) {
   if (F.state.menu && !moving() && !T.fresh) return;                    /* 選單蓋住整個畫面：不畫 */
   if (inList && !T.fresh && still) { sy = want; return; }               /* 列表：背景停在最後一格，不再畫 */
   const quiet = !moving() && want === sy && t - awake > 1400; T.owe = Math.min(.1, T.owe + raw);
-  if (quiet && !T.fresh) { if (F.isOpen() || reduced && T.w > 4) { T.owe = 0; return; } if (turn ^= 1) { air(); return; } }   /* 停著：一格畫海、一格畫玻璃；看文章時不畫 */
+  if (quiet && !T.fresh) { if (F.isOpen() || reduced && T.w > 4) { T.owe = 0; return; } if (t - T.half < 9.5) return; T.half = t; if (turn ^= 1) { air(); return; } }   /* 停著：一格畫海、一格畫玻璃；看文章時不畫。螢幕一秒 120 格的也照一秒 60 格的走，不多畫一倍（2027-01-02） */
   if (T.ghosts?.length && !F.state.menu) ghost(T.ghosts.shift());
   const dt = Math.min(.05, T.owe); T.owe = 0; sy = want; shown = sy < box.heroH; step(dt); world.step(dt, { mx: mouse.sx, v: P.v }); if (!quiet || T.fresh) air(); paint(); if (T.fresh) T.fresh--; still = inList;
 }

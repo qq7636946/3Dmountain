@@ -50,12 +50,15 @@ void main(){
     D.all = all;
 
     /* 每一格算一次：哪些看得到、在畫面哪裡、多大、多糊、多濃。avoid(x, y, r, d) 回傳 0–1 */
-    const far = [], near = [];
+    const far = [], near = []; let box = 0;
     D.step = (V, T, W, H, t, amount, avoid) => {
-      far.length = near.length = 0; if (!D.ready || amount < .003) return; const tall = W / H < 1, nar = mix(.30, 1, ss(.45, 1.5, W / H)), cap = LOOK.max * H;
+      far.length = near.length = 0; if (!D.ready || amount < .003) return; const tall = W / H < 1, nar = mix(.30, 1, ss(.45, 1.5, W / H)), cap = LOOK.max * H, vp = V.p, vb = V.b, vr = V.r, vu = V.u, flat = Math.hypot(vb[0], vb[1]);
+      /* 路中線在哪只跟畫面的比例有關，記起來，不用每一格替每一滴重算整條路（2027-01-02） */
+      if (box !== env.w / env.h) { box = env.w / env.h; for (const o of all) o.cx = env.path(clamp(-o.z, 0, env.length)).pos[0]; }
       for (const o of all) {
-        const bob = t * .42 + o.id * 40, cx = env.path(clamp(-o.z, 0, env.length)).pos[0], X = cx + (o.x - cx) * nar + .05 * Math.sin(bob), Y = o.y + .07 * Math.sin(bob * .83 + 1), Z = o.z, a = X - V.p[0], b = Y - V.p[1], c = Z - V.p[2], d = -(a * V.b[0] + b * V.b[1] + c * V.b[2]); if (d < LOOK.near[0] || d > LOOK.far[1]) continue;
-        const x = W / 2 + (a * V.r[0] + b * V.r[1] + c * V.r[2]) / d * T, y = H / 2 - (a * V.u[0] + b * V.u[1] + c * V.u[2]) / d * T, r = o.r / d * T * (tall ? .82 : 1);
+        const cx = o.cx, x0 = cx + (o.x - cx) * nar, a0 = x0 - vp[0], b0 = o.y - vp[1], c = o.z - vp[2], d0 = -(a0 * vb[0] + b0 * vb[1] + c * vb[2]), slack = .09 * flat; if (d0 < LOOK.near[0] - slack || d0 > LOOK.far[1] + slack) continue;      /* 晃也晃不進來的先跳過 */
+        const bob = t * .42 + o.id * 40, a = x0 + .05 * Math.sin(bob) - vp[0], b = o.y + .07 * Math.sin(bob * .83 + 1) - vp[1], d = -(a * vb[0] + b * vb[1] + c * vb[2]); if (d < LOOK.near[0] || d > LOOK.far[1]) continue;
+        const x = W / 2 + (a * vr[0] + b * vr[1] + c * vr[2]) / d * T, y = H / 2 - (a * vu[0] + b * vu[1] + c * vu[2]) / d * T, r = o.r / d * T * (tall ? .82 : 1);
         put(o, x, y, r, d, amount * ss(LOOK.near[0], LOOK.near[1], d) * (1 - ss(LOOK.far[0], LOOK.far[1], d)), avoid, W, H, cap);
       }
       for (const e of D.extra) if (e.a > .003) put(e, e.x, e.y, e.r, e.d, e.a, null, W, H, cap);

@@ -27,14 +27,16 @@ q('.v5-rail-list').innerHTML = NEWS.map((n, i) => `<li><button type="button" cla
 q('.v5-tele-ticks').innerHTML = NEWS.map((n, i) => `<button type="button" class="v5-tele-tick" data-k="${i}" style="--t:${N > 1 ? i * 100 / (N - 1) : 0}%"></button>`).join('');
 const nodes = qa('.v5-node'), ticks = qa('.v5-tele-tick');
 NEWS.forEach((n, i) => { nodes[i].querySelector('.v5-zh').textContent = n.c || two(i + 1); for (const b of [nodes[i], ticks[i]]) b.setAttribute('aria-label', `第 ${i + 1} 則：${n.title}`); });
-let teleH = 206, lastFlow = -1, pct = -1, flowAt = 0, now = -1, swapT = 0;
-F.measure = () => { teleH = line.offsetHeight || 206; const v = lastFlow; lastFlow = -1; if (v >= 0) F.flow(v); };
+let flowP = -1, teleH = 206, lastFlow = -1, pct = -1, flowAt = 0, now = -1, swapT = 0;
+const cart = doc.createElement('div'); cart.className = 'v5-cart'; reticle.before(cart); cart.append(reticle);   /* 玻璃珠外面包一層，動外層：玻璃本身的樣式不用每一格重算 */
+const slide = (top, p) => { topBar.style.transform = `scaleX(${top.toFixed(4)})`; railFill.style.transform = prog.style.transform = `scaleY(${p.toFixed(4)})`; cart.style.transform = `translate3d(0,${(p * teleH).toFixed(2)}px,0)`; }; let arcAt = -1, wayAt = -1;
+F.measure = () => { teleH = line.offsetHeight || 206; const v = lastFlow; lastFlow = wayAt = arcAt = -1; if (v >= 0) F.flow(v); };
 /* v：輪播走到哪裡（0 … N-1，可以是小數；從最後一則繞回第一則時是 N-1 … N） */
 F.flow = v => {
-  if (Math.abs(v - lastFlow) < .0004) return; lastFlow = v; if (N < 2) return;
+  const same = Math.abs(v - lastFlow) < .0004; if (same && wayAt === arcAt && wayAt === flowP) return; if (!same) lastFlow = v; else v = lastFlow; if (N < 2) return;
   const w = mod(v, N), L = N - 1, e = w <= L ? w / L : 1 - (w - L), p = clamp(e), top = clamp((p * L + .85) / (L + .85), .16, 1);
-  topBar.style.transform = `scaleX(${top.toFixed(4)})`; railFill.style.transform = prog.style.transform = `scaleY(${p.toFixed(4)})`; reticle.style.transform = `translate3d(0,${(p * teleH).toFixed(2)}px,0)`; arc.style.strokeDashoffset = (100 - Math.max(4, p * 100)).toFixed(2);
-  const n = Math.round(p * 100), t = performance.now(); if (n !== pct && (t - flowAt > 70 || p === 0 || p === 1 || Math.abs(w - Math.round(w)) < .004)) { flowAt = t; flowNum.textContent = pct = n; }
+  flowP = p; if (same ? wayAt !== p : Math.abs(p - wayAt) * teleH >= .25) { wayAt = p; slide(top, p); } if (same ? arcAt !== p : Math.abs(p - arcAt) >= .004) { arcAt = p; arc.style.strokeDashoffset = (100 - Math.max(4, p * 100)).toFixed(2); }   /* 走不到四分之一點先不寫，停下來那一格補到準 */
+  const n = Math.round(p * 100), t = performance.now(); if (n !== pct && (t - flowAt > 70 || p === 0 || p === 1 || Math.abs(w - Math.round(w)) < .004)) { flowAt = t; pct = n; if (flowNum.firstChild) flowNum.firstChild.nodeValue = n; else flowNum.textContent = n; }
 };
 F.index = (k, first) => {
   if (k === now || !N) return; now = k; const n = NEWS[k], no = two(k + 1), en = enOf(n.cat);
@@ -154,14 +156,14 @@ addEventListener('keydown', e => {
 /* 開場那張畫布（和首頁同一支 water-edge.js）：先開好，3D 的畫布在它後面 */
 F.edge = null;
 const edgeLoad = () => import('../index-v4/end/water-edge.js').then(async m => { F.edge = m.createWaterEdge({ host: body, exitPicture: 'images/news/sea.webp', zIndex: 15 }); await F.edge.ready; return F.edge; }).catch(e => { console.warn('水面開口：', e?.message || e); return null; });
-F.edgeReady = reduced ? Promise.resolve(null) : F.flat ? Promise.resolve(null) : window.__LOAD__?.quiet ? nap(0).then(() => begun).then(() => nap(3600)).then(() => F.still?.()).then(edgeLoad) : edgeLoad();   /* 手機沒有開場，不用這張 */
+F.edgeReady = reduced || F.flat || window.__LOAD__ ? Promise.resolve(null) : edgeLoad();   /* 手機沒有開場，不用這張。有載入圓環的（turn/load.js）開場是圓環自己打開的，也用不到：少開一張畫布，最新消息打開快一點；選單的水底自己開一張一樣大的（2027-01-02） */
 const begun = new Promise(r => { F.begin = r; });
 /* 開場後趁空檔，把每一則文章的字先排一次：第一次打開才不會頓 */
 begun.then(() => F.quiet && nap(3400)).then(async () => { for (const n of [...NEWS.slice(1), ...NEWS.slice(0, 1)]) { await calm(); await F.still?.(); await nap(260); if (isOpen() || F.gaveUp || F.flat) return; fill(n); void text.scrollHeight; } });
 const calm = async () => { do await nap(F.state.menu ? 30 : 120); while (doc.hidden || F.drive?.moving?.()); };
 /* 選單的岩石（和首頁同一份圖，0.26 MB）：要用到才拿。滑鼠往右上角走、手指碰到選單鈕、鍵盤走到，就開始 */
 /* 選單的岩石先準備好（turn/rock.js，2027-01-02）：頁面開好、手停著就備 */
-if (!reduced && !mq('(prefers-reduced-transparency: reduce)')) import('../turn/rock.js?v=1').then(async m => { const d = await m.rock({ nav, burger, on: () => F.state.menu, begun, busy: () => F.drive?.moving?.(), edge: F.flat ? null : F.edgeReady }); if (!d) return; deep = d; d.gone = () => { veil = false; ui.classList.remove('is-veil'); nav.classList.remove('is-deep'); }; if (F.state.menu && !veil) veil = m.late(d, nav, ...at()); }).catch(e => console.warn('選單的水底：', e?.message || e));
+if (!reduced && !mq('(prefers-reduced-transparency: reduce)')) import('../turn/rock.js?v=1').then(async m => { const d = await m.rock({ nav, burger, on: () => F.state.menu, begun, busy: () => F.drive?.moving?.(), edge: F.edgeReady }); if (!d) return; deep = d; d.gone = () => { veil = false; ui.classList.remove('is-veil'); nav.classList.remove('is-deep'); }; if (F.state.menu && !veil) veil = m.late(d, nav, ...at()); }).catch(e => console.warn('選單的水底：', e?.message || e));
 
 /* ---------- 配樂和水聲（和首頁同一支 index3/music/music.js，按了才拿、才開） ---------- */
 { const both = [$('sound'), $('hear')].filter(Boolean); let on = false, S = null; const press = async () => { on = !on; for (const b of both) b.setAttribute('aria-pressed', on); try { S ??= await import('../index3/music/music.js?v=3'); S.where('news'); await S.sound(on); } catch (e) { console.warn('水聲：', e?.message || e); } };

@@ -16,24 +16,30 @@ window.GO_UI = (() => {
 <div class="ux-body"><p class="ux-name" lang="en" aria-hidden="true">${all[0].en}</p><div class="ux-track">${all.map((s, i) => `<a class="ux-stop" href="#${s.id}" data-go="${i}" style="--t:${(i * 100 / LAST).toFixed(3)}%" tabindex="-1" aria-label="前往 ${two(i + 1)} ${s.zh}"></a>`).join("")}<div class="ux-way" aria-hidden="true"><i></i><span class="ux-bead ux-orb is-blur"></span></div></div></div>
 <p class="ux-flow" aria-hidden="true"><i></i><span lang="en">FLOW</span><span><b>0</b><small>%</small></span></p></aside>
 <button type="button" class="ux-sound ico" data-sound data-lit aria-pressed="false" aria-label="環境水聲">${BEAT}</button>
-<button type="button" class="ux-hint" data-step="1"><span class="is-wheel">向下滾動</span><span class="is-touch">向上滑動</span>${svg("m4 6 4 4 4-4")}</button>
+<button type="button" class="ux-hint" data-step="1"><span class="is-wheel">向下滾動</span><span class="is-touch">向上滑動</span><i class="ux-nod">${svg("m4 6 4 4 4-4")}</i></button>
 <nav class="ux-pill ux-glass" aria-label="章節"><button type="button" class="ux-btn ux-orb" data-step="-1" aria-label="上一站">${PREV}</button><p><b>01</b><span>${all[0].zh}</span></p><button type="button" class="ux-btn ux-orb" data-step="1" aria-label="下一站">${NEXT}</button></nav>`;
   doc.getElementById("page").after(box);
   const $ = s => box.querySelector(s), $$ = s => [...box.querySelectorAll(s)], bar = $(".ux-nav"), rail = $(".ux-rail"), tele = $(".ux-tele"), now = $(".ux-pill p"), hint = $(".ux-hint"), sets = [$$(".ux-node"), $$(".ux-stop")], steps = $$("[data-step]:not(.ux-hint)");
   const T = { no: $(".ux-no"), zh: $(".ux-zh"), en: $(".ux-en"), cur: $(".ux-cur"), name: $(".ux-name"), fill: $(".ux-fill > i"), axis: $(".ux-axis b"), way: $(".ux-way > i"), bead: $(".ux-bead"), arc: $(".ux-dial .fg"), flow: $(".ux-flow b") };
-  let wayH = 206, at = -1, was = -1, pct = -1, swap = 0, open = false;
+  /* 每一格都在動的細線、軸、亮點（2027-01-02）：走不到四分之一點就先不寫，停下來那一格補到準。
+     亮點外面多包一層，只動外層：亮點自己有兩層光暈，動它就要跟著重算 */
+  const cart = doc.createElement("div"); cart.className = "ux-cart"; T.bead.before(cart); cart.append(T.bead);
+  let wayH = 206, at = -1, was = -1, pct = -1, swap = 0, open = false, arcAt = -1, wayAt = -1, pill_ = true, shown = null;
+  const go = (f, v) => { T.fill.style.transform = `scaleX(${f.toFixed(4)})`; T.axis.style.transform = T.way.style.transform = `scaleY(${v})`; cart.style.transform = `translate3d(0,${(v * wayH).toFixed(2)}px,0)`; };
+  /* 進度圈要重畫才會變長：走不到半個點就先不畫，停下來再補到剛好 */
+  const arc = v => { arcAt = v; T.arc.style.strokeDashoffset = (100 - Math.max(4, v * 100)).toFixed(2); };
   const U = { N };
 
   /* ---------- 走到哪裡：k ＝ 第幾站（0 … N-1，可以是小數） ---------- */
   U.measure = () => {
-    wayH = $(".ux-way").offsetHeight || 206; was = -1; const a = rail.getBoundingClientRect(), b = tele.getBoundingClientRect();
+    wayH = $(".ux-way").offsetHeight || 206; was = wayAt = pct = -1; pill_ = (now.offsetHeight || 0) > 0; const a = rail.getBoundingClientRect(), b = tele.getBoundingClientRect();
     U.left = a.width ? Math.round(a.right) : 0; U.right = b.width ? Math.round(b.left) : 0;      // 兩側的介面佔到哪裡，字才不會排到它們下面（0 ＝ 沒有顯示）
   };
   U.flow = k => {
-    const v = Math.round(clamp(k / LAST) * 2000) / 2000; if (v === was) return; was = v; const f = clamp((v * LAST + .85) / (LAST + .85), .1), z = Math.round(v * 100);
-    T.fill.style.transform = `scaleX(${f.toFixed(4)})`; T.axis.style.transform = T.way.style.transform = `scaleY(${v})`; T.bead.style.transform = `translate3d(0,${(v * wayH).toFixed(2)}px,0)`; T.arc.style.strokeDashoffset = (100 - Math.max(4, v * 100)).toFixed(2);
-    if (z !== pct) { pct = z; T.flow.textContent = z; now.style.setProperty("--p", Math.round(f * 100) + "%"); }
-    hint.classList.toggle("is-on", k < .03);
+    const v = Math.round(clamp(k / LAST) * 2000) / 2000; const f = clamp((v * LAST + .85) / (LAST + .85), .1), slide = () => { wayAt = v; go(f, v); }; if (v === was) { if (arcAt !== v) arc(v); if (wayAt !== v) slide(); return; } was = v; const z = Math.round(v * 100);
+    if (Math.abs(v - wayAt) * wayH >= .25) slide(); if (Math.abs(v - arcAt) >= .004) arc(v);      /* 走不到四分之一點先不寫，停下來那一格補到準 */
+    if (z !== pct) { pct = z; if (T.flow.firstChild) T.flow.firstChild.nodeValue = z; else T.flow.textContent = z; if (pill_) now.style.setProperty("--p", Math.round(f * 100) + "%"); }      /* 膠囊只有手機看得到 */
+    if (shown !== k < .03) hint.classList.toggle("is-on", shown = k < .03);
     index(clamp(Math.round(k), 0, LAST));
   };
   function index(k) {

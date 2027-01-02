@@ -15,7 +15,7 @@
 <!-- 字：全站同一套，字級和字型都在 type/type.css（2026-12-30）。這裡不要加字型的 preload 或 document.fonts.load：量過，第一個畫面會晚 0.3 秒 -->
 <link rel="stylesheet" href="type/type.css?v=e6a309f09">
 
-<link rel="stylesheet" href="about2/page.css?v=mid-1"><link rel="stylesheet" href="about2/ui.css?v=see-1"><link rel="stylesheet" href="turn/menu.css?v=1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="about2/page.css?v=calm-1"><link rel="stylesheet" href="about2/ui.css?v=calm-1"><link rel="stylesheet" href="turn/menu.css?v=1" media="print" onload="this.media='all'">
 <script>/* 換頁的進場（turn/turn.js，2027-01-01）：上一頁水裡那張圖，就是這一頁的第一個畫面，照同一個時鐘接著推近。一定要在 <head> 裡、turn.js 的前面 */
 (function(d,w){var h=d.documentElement,S,k,i,n;try{S=sessionStorage;k=JSON.parse(S.getItem("fi-turn"));["","-p","-x"].forEach(function(e){S.removeItem("fi-turn"+e)})}catch(e){}n=(performance.getEntriesByType("navigation")[0]||{}).type;
 if(!k||!k.u||!h.hasAttribute("data-page-turn")||/[?&]turn=0(&|$)/.test(location.search)||Date.now()-k.t>15e3||n&&n!=="navigate")return;
@@ -34,7 +34,7 @@ w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)retu
     "./about2/3d/beads.js": "./about2/3d/beads.js?v=630633ec9",
     "./about2/3d/engine.js": "./about2/3d/engine.js?v=seam-1",
     "./about2/3d/glass.glsl.js": "./about2/3d/glass.glsl.js?v=188945f8a",
-    "./about2/3d/gpu.js": "./about2/3d/gpu.js?v=c332b3200",
+    "./about2/3d/gpu.js": "./about2/3d/gpu.js?v=calm-1",
     "./about2/3d/plan.js": "./about2/3d/plan.js?v=mid-1",
     "./about2/3d/post.js": "./about2/3d/post.js?v=9b30b33d2",
     "./about2/3d/stations.js": "./about2/3d/stations.js?v=f86c53944",
@@ -42,7 +42,7 @@ w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)retu
     "./about2/3d/twins.js": "./about2/3d/twins.js?v=2bad879ea",
     "./about2/3d/valley/feed.js": "./about2/3d/valley/feed.js?v=e4191064a",
     "./about2/3d/valley/flight.js": "./about2/3d/valley/flight.js?v=40551c4c1",
-    "./about2/3d/valley/grass.js": "./about2/3d/valley/grass.js?v=see-1",
+    "./about2/3d/valley/grass.js": "./about2/3d/valley/grass.js?v=calm-1",
     "./about2/3d/valley/gulls.js": "./about2/3d/valley/gulls.js?v=b5bbb35e6",
     "./about2/3d/valley/light.js": "./about2/3d/valley/light.js?v=e8017425f",
     "./about2/3d/valley/look.js": "./about2/3d/valley/look.js?v=8da258f0a",
@@ -56,7 +56,7 @@ w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)retu
     "./about2/3d/valley/water.js": "./about2/3d/valley/water.js?v=7ae92f8fe",
     "./about2/3d/valley/world.js": "./about2/3d/valley/world.js?v=see-1",
     "./about2/deep.js": "./about2/deep.js?v=menu-1",
-    "./about2/page.js": "./about2/page.js?v=seam-1",
+    "./about2/page.js": "./about2/page.js?v=calm-1",
     "./about2/ride.js": "./about2/ride.js?v=f83ea56eb",
     "./about2/sound.js": "./about2/sound.js?v=78cacf74a"
   }
@@ -71,7 +71,7 @@ function g(p,l,pic){l.split(" ").forEach(function(f){if(!f)return;var u=new URL(
 setTimeout(function(){if(V.hands===0)try{V.hands=new Worker("about2/3d/valley/compress.js?v=98facfac7");V.hands.postMessage({warm:"auto",lite:lite})}catch(e){V.hands=null}},0);V.hands=0;setTimeout(function(){if(V.hands){V.hands.terminate();V.hands=null}},2e4);
 var at=q.has("u")||location.hash.length>1;g("index-v4/world/","world.json");if(!at)g("index-v4/world/",(lite?"c1-2048.avif s1-512.webp":"c1-4096.avif s1-1024.webp")+" c0-1024.webp s0-256.webp c2-1024.webp s2-256.webp"+[3,4,5,6,7].map(function(i){return" c"+i+"-1024.webp s"+i+"-256.webp"}).join(""),1);
 g("index3/","shore-1228.bin");g("index-v4/water/","river-info.json river-mesh.bin river-map.webp river-tile.webp sea-far.webp sea-cirrus.webp");g("index-v4/life/","grass.json grass.bin");g("about2/valley/","drop-env.webp weather.webp detail.webp sea-weather.webp")})(window,document)</script>
-<link rel="modulepreload" href="about2/page.js?v=seam-1"><link rel="modulepreload" href="about2/3d/engine.js?v=seam-1"><link rel="modulepreload" href="about2/3d/ball.js?v=edge-1"><link rel="modulepreload" href="about2/3d/beads.js?v=630633ec9"><link rel="modulepreload" href="about2/3d/glass.glsl.js?v=188945f8a"><link rel="modulepreload" href="about2/3d/gpu.js?v=c332b3200"><link rel="modulepreload" href="about2/3d/plan.js?v=mid-1"><link rel="modulepreload" href="about2/3d/post.js?v=9b30b33d2"><link rel="modulepreload" href="about2/3d/stations.js?v=f86c53944"><link rel="modulepreload" href="about2/3d/track.js?v=63da071d6"><link rel="modulepreload" href="about2/3d/twins.js?v=2bad879ea"><link rel="modulepreload" href="about2/3d/valley/feed.js?v=e4191064a"><link rel="modulepreload" href="about2/3d/valley/flight.js?v=40551c4c1"><link rel="modulepreload" href="about2/3d/valley/grass.js?v=see-1"><link rel="modulepreload" href="about2/3d/valley/gulls.js?v=b5bbb35e6"><link rel="modulepreload" href="about2/3d/valley/light.js?v=e8017425f"><link rel="modulepreload" href="about2/3d/valley/look.js?v=8da258f0a"><link rel="modulepreload" href="about2/3d/valley/mirror.js?v=see-1"><link rel="modulepreload" href="about2/3d/valley/pack.js?v=f72150ee1"><link rel="modulepreload" href="about2/3d/valley/path.js?v=63f423ea8"><link rel="modulepreload" href="about2/3d/valley/river.js?v=see-1"><link rel="modulepreload" href="about2/3d/valley/sea.js?v=b0abd5cc4"><link rel="modulepreload" href="about2/3d/valley/sky.js?v=0b8d9df1a"><link rel="modulepreload" href="about2/3d/valley/valley.js?v=see-1"><link rel="modulepreload" href="about2/3d/valley/water.js?v=7ae92f8fe"><link rel="modulepreload" href="about2/3d/valley/world.js?v=see-1">
+<link rel="modulepreload" href="about2/page.js?v=calm-1"><link rel="modulepreload" href="about2/3d/engine.js?v=seam-1"><link rel="modulepreload" href="about2/3d/ball.js?v=edge-1"><link rel="modulepreload" href="about2/3d/beads.js?v=630633ec9"><link rel="modulepreload" href="about2/3d/glass.glsl.js?v=188945f8a"><link rel="modulepreload" href="about2/3d/gpu.js?v=calm-1"><link rel="modulepreload" href="about2/3d/plan.js?v=mid-1"><link rel="modulepreload" href="about2/3d/post.js?v=9b30b33d2"><link rel="modulepreload" href="about2/3d/stations.js?v=f86c53944"><link rel="modulepreload" href="about2/3d/track.js?v=63da071d6"><link rel="modulepreload" href="about2/3d/twins.js?v=2bad879ea"><link rel="modulepreload" href="about2/3d/valley/feed.js?v=e4191064a"><link rel="modulepreload" href="about2/3d/valley/flight.js?v=40551c4c1"><link rel="modulepreload" href="about2/3d/valley/grass.js?v=calm-1"><link rel="modulepreload" href="about2/3d/valley/gulls.js?v=b5bbb35e6"><link rel="modulepreload" href="about2/3d/valley/light.js?v=e8017425f"><link rel="modulepreload" href="about2/3d/valley/look.js?v=8da258f0a"><link rel="modulepreload" href="about2/3d/valley/mirror.js?v=see-1"><link rel="modulepreload" href="about2/3d/valley/pack.js?v=f72150ee1"><link rel="modulepreload" href="about2/3d/valley/path.js?v=63f423ea8"><link rel="modulepreload" href="about2/3d/valley/river.js?v=see-1"><link rel="modulepreload" href="about2/3d/valley/sea.js?v=b0abd5cc4"><link rel="modulepreload" href="about2/3d/valley/sky.js?v=0b8d9df1a"><link rel="modulepreload" href="about2/3d/valley/valley.js?v=see-1"><link rel="modulepreload" href="about2/3d/valley/water.js?v=7ae92f8fe"><link rel="modulepreload" href="about2/3d/valley/world.js?v=see-1">
 <style>/* 無縫換頁：背景 → 標題 → 主角 → 導覽、刻度、圓盤，依序進場。介面輪到了才畫，一次一個（in-top／nav／rail／tele／foot 由 turn.js 的 parts 依序加上） */
 .is-turned:not(.is-all) :is(.iv-brand, .iv-head, .ux-line, .ux-lid, .ux-nav, .ux-rail, .ux-tele, .iv-hint, .ux-pill, .ux-sound) { transition: opacity .8s cubic-bezier(.45, 0, .55, 1) !important; }
 .is-turned:not(.is-all, .in-top) :is(.iv-brand, .iv-head, .ux-line, .ux-lid), .is-turned:not(.is-all, .in-nav) :is(.ux-nav), .is-turned:not(.is-all, .in-rail) :is(.ux-rail), .is-turned:not(.is-all, .in-tele) :is(.ux-tele), .is-turned:not(.is-all, .in-foot) :is(.iv-hint, .ux-pill, .ux-sound) { opacity: 0 !important; }
@@ -93,7 +93,7 @@ html #turn-load.is-quiet .tl-dial { --d: 150px; } #turn-load.is-quiet p { font-s
       <h3>關於我們</h3>
       <p>以知為本・恒灝創新・資本賦能・善水長流</p>
     </div>
-    <a class="iv-hint" href="#insight"><span><span class="is-wheel">向下滾動</span><span class="is-touch">向上滑動</span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></a>
+    <a class="iv-hint" href="#insight"><span><span class="is-wheel">向下滾動</span><span class="is-touch">向上滑動</span></span><i class="ux-nod"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></i></a>
   </section>
   <script>if (document.documentElement.classList.contains("is-quiet")) requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById("top").classList.add("is-on")));</script>
   <section class="iv-sec iv-stop" id="insight" data-at="right" data-picture="inner-v3-3/pictures/about-insight.webp" data-picture-tall="inner-v3-3/pictures/about-insight-m.webp" data-small="inner-v3-3/pictures/about-insight-s.webp" data-small-tall="inner-v3-3/pictures/about-insight-m-s.webp" data-map="inner-v3-3/pictures/about-insight-map.webp" data-map-tall="inner-v3-3/pictures/about-insight-m-map.webp" data-focus="50 50" data-focus-tall="50 50" data-name="INSIGHT" data-name-zh="洞察市場" style="--pic:url(../inner-v3-3/pictures/about-insight.webp)">

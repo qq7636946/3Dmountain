@@ -610,7 +610,7 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
     if (d && came && Pe > came + 34 && !byHand) ask = d;
     if (ask && came && t - came >= p.dwell) ((gs = x(gs + ask, 0, A - 1)), (came = ask = 0));
     /* 手機：慣性跑過頭就收回來，下一次手指放上去才會從這一站接著走（畫面看的是 gs，看不出來） */
-    if (byHand && Math.abs(N - gs) > 0.3 && (N - gs) * ne > 0) (scrollTo(0, on(gs)), (ae = scrollY), (N = toN(ae)));
+    if (byHand && Math.abs(N - gs) > 0.3 && (N - gs) * ne > 0) (scrollTo(0, on(gs)), (ae = y0 = scrollY), (N = toN(ae)));
   };
   const pass = (n) => ((gs = Math.round(n)), (came = ask = 0));
   let M = 0,
@@ -747,7 +747,7 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
     }
   }
   function st(t) {
-    ((N = t), pass(t), put(Vq(t)), (U = 0), (_ = t), scrollTo(0, on(t)), (ae = scrollY));
+    ((N = t), pass(t), put(Vq(t)), (U = 0), (_ = t), scrollTo(0, on(t)), (ae = y0 = scrollY));
   }
   function Se(t) {
     const e = E.cloneNode();
@@ -952,7 +952,9 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
     const e = t - an > p.idle,
       n = Math.abs(aim() - va) > 2e-4 || Math.abs(U) > 0.001 || (u && !u.full) || gather?.busy,
       r = t - et;
-    if (!n && et && r < 11) return j();
+    /* 停著而且手也沒動：一秒 30 張，和首頁、關於我們一樣（2027-01-02）；滑鼠一動就回到原本的張數 */
+    const calm_ = !n && !intro && !ghosts.length && t - an > 900;
+    if (!n && et && r < (calm_ ? 26 : 11)) return j();
     /* 一定要在上面那行後面：這一格確定會重畫，預演的畫面才不會漏出來 */
     if (ghosts.length && !u && t > ghosts.at) (ghosts.at = t + 48, ghost(ghosts.shift()));
     const a = et ? Math.min(0.034, r / 1e3) : 0.016;
@@ -1007,7 +1009,7 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
       et = 0;
       return;
     }
-    j();
+    calm_ ? (clearTimeout(napT), (napT = setTimeout(j, 26))) : j();
   }
   const ta = H === "sea" ? [0.62, 0.66] : [1, 0.95];
   function ea() {
@@ -1269,31 +1271,35 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
     ui.flow(Qv(va));
     Dt += ((u?.full || (u?.open && u.t > 0.85 && !u.rev) ? 1 : 0) - Dt) * 0.1;
   }
-  let pace = 1,
+  let napT = 0,
+    y0 = scrollY,
+    yt0 = 0,
+    pace = 1,
     slow = 0,
     Pe = 0,
     Ie = !1,
     ne = 1,
     ae = 0;
-  /* 捲到哪、往哪個方向。每一格都直接看，不等捲動事件 */
-  const seeY = () => {
-    const t = scrollY;
+  /* 捲到哪、往哪個方向。捲動的時候瀏覽器會在每一格最前面先通知（la），所以平常用記下來的那個數字；
+     每一格都去問的話，它要先把整頁的樣式和排版算完才能回答（2027-01-02）。每秒還是自己問一次，萬一漏了通知 */
+  const seeY = (now) => {
+    const t = performance.now() - yt0 > 1e3 || now ? ((yt0 = performance.now()), (y0 = scrollY)) : y0;
     (Math.abs(t - ae) > 0.5 && ((ne = Math.sign(t - ae)), (ae = t), (Pe = performance.now())), (N = toN(t)));
   };
   const la = () => {
-    ((Pe = performance.now()), seeY(), B());
+    ((Pe = performance.now()), seeY(!0), B());
   };
   function ca(t) {
-    if (u || Ie || gt || hold || ask || Y.matches || t - Pe < p.calm || Math.abs(on(Math.round(Qv(aim()))) - scrollY) < 2) return;
+    if (u || Ie || gt || hold || ask || Y.matches || t - Pe < p.calm || Math.abs(on(Math.round(Qv(aim()))) - y0) < 2) return;
     const a = Math.round(Qv(aim())),
       i = ne;
-    (scrollTo(0, on(a)), (ae = scrollY), (ne = i));
+    (scrollTo(0, on(a)), (ae = y0 = scrollY), (ne = i));
   }
   /* 去第幾站：和用捲的走同一條路、同一個速度，走到一半改主意也接得上 */
   function K(t) {
     if (((t = x(t, 0, A - 1)), $)) return ce[t].scrollIntoView();
     if (Y.matches || Math.abs(Vq(t) - va) < 0.01) return st(t);
-    ((N = t), pass(t), (hold = !1), scrollTo(0, on(t)), (ae = scrollY), (Pe = performance.now()), B());
+    ((N = t), pass(t), (hold = !1), scrollTo(0, on(t)), (ae = y0 = scrollY), (Pe = performance.now()), B());
   }
   const En = (t, e) => {
     if (u || !Vt) return null;

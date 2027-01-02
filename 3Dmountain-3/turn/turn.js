@@ -14,7 +14,7 @@
   const W = window, doc = document, html = doc.documentElement, loc = location;
   if (W.__TURN__) return;
   /* 可以調的數字（毫秒）：out 蓋滿、back 打開、still 圖化開、calm 最多等 3D 順下來多久；words＝打開到幾成字回來；hold＝水面張到幾成，底下的 3D 先停 */
-  const T = { wait: 80, out: 1120, back: 1100, words: .55, hold: .3, still: 700, calm: 1500, giveUp: 9000, load: 1050, melt: 520, stuck: 6000 },
+  const T = { wait: 80, out: 1120, back: 1100, words: .55, hold: .3, still: 700, calm: 1500, giveUp: 9000, load: 1050, melt: 520, stuck: 6000, most: 3600 },
     PUSH = { from: 1.105, rest: 1.046, ms: 1000, ease: [.25, .46, .45, .94], drift: .016, ms3: 3000, ms2: 3600, ease2: [.35, .12, .4, 1], out: 1.1 }, /* 按下去從 from 推到 rest（ms、ease），下一頁 rest → 剛好（ms2、ease2）；drift、ms3＝網路慢、還沒換過去時慢慢漂；out＝水邊離開畫面多遠就換網址。和首頁 index3/turn.js 同一組 */
     PIC = "turn/news.webp?v=1", PICM = "images/news/article-sea-tall.webp"; /* 回上一頁時兩頁都用的海面：橫的、直的（網站根目錄）*/
   const ON = !/[?&]turn=0(&|$)/.test(loc.search) && html.hasAttribute("data-page-turn"), KEY = "fi-turn",
@@ -121,8 +121,8 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
   const stop = e => { if (!busy || !e.isTrusted) return; e.stopImmediatePropagation(); if (e.cancelable && e.type !== "keydown") e.preventDefault(); };
   const lock = v => { if (v === busy) return; busy = v; for (const k of ["wheel", "touchstart", "touchmove", "touchend", "pointerdown", "mousedown", "keydown", "click"]) W[v ? "addEventListener" : "removeEventListener"](k, stop, { capture: true, passive: false }); };
   const play = (ms, fn) => new Promise(done => { /* 有一格慢了就停一下再走，不會跳過去 */
-    let t = 0, was = 0, over = false; const end = () => { if (!over) { over = true; clearTimeout(late); fn(1); done(); } }, late = setTimeout(end, ms * 2 + 1500);
-    raf(function step(now) { if (over) return; if (was) t += Math.min(34, now - was) / ms; was = now; if (t >= 1) return end(); fn(t); raf(step); });
+    let t = 0, was = 0, over = false; let late; const end = () => { if (!over) { over = true; clearTimeout(late); fn(1); done(); } }; late = setTimeout(end, 500);      /* 半秒內一格都畫不出來（顯示卡正忙）：不等了，直接往下走 */
+    raf(function step(now) { if (over) return; if (!was) { clearTimeout(late); late = setTimeout(end, ms * 2 + 1500); } if (was) t += Math.min(34, now - was) / ms; was = now; if (t >= 1) return end(); fn(t); raf(step); });
   });
 
   const stills = () => ["turn-still", "fi-still"].map($).filter(Boolean);
@@ -132,7 +132,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
   /* ---------- 退場 ---------- */
   async function cover(x, y, u, back, soon) {
     state = "covering"; since = 0; tell("going"); words(true); sound(true); const t0 = performance.now();
-    const a = back ? SEA : await Promise.race([artOf(u), sleep(700)]) || SEA; if (art !== a || !ready()) { await warming; art = a; if (!ready()) await Promise.race([warm(null, a), sleep(a.own ? 900 : 500)]); }
+    const a = back ? SEA : await Promise.race([artOf(u), sleep(700)]) || SEA; if (art !== a || !ready()) { if (warming) await Promise.race([warming, sleep(600)]); art = a; if (!ready()) await Promise.race([warm(null, a), sleep(a.own ? 900 : 500)]); }
     if (less.matches || !ready()) { const i = layer(a.src); i.style.opacity = 0; await i.decode().catch(() => { }); await fade(i, 0, 1, 260); hold(true); }
     else {
       size(); at = [x / box.width, y / box.height]; early(a); await sleep(T.wait + t0 - performance.now()); open(0, 0); host.style.visibility = "visible"; let i = layer(a.src), seen = i.decode().catch(() => { }); i.style.opacity = 0;
@@ -158,7 +158,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
   async function go(to, { x = innerWidth / 2, y = innerHeight / 2 } = {}) {
     const url = new URL(to, loc.href), back = before(url.href) || !!SH?.isPrev(url.href); if (busy) return; if (!ON) { (HOST ? top.location : loc).href = url.href; return; }
     lock(true); if (!back && await same(url, x, y)) return; let left = false; const off = () => { if (left) return; left = true; note(art || SEA); stuck = setTimeout(uncover, T.stuck); back ? SH?.isPrev(url.href) ? SH.back() : history.back() : (HOST ? top.location : loc).href = url.href; };
-    try { await cover(x, y, url, back, seen => seen.then(() => { state = "covered"; tell("covered"); off(); })); } catch (e) { warn(e); } off();
+    try { await Promise.race([cover(x, y, url, back, seen => seen.then(() => { state = "covered"; tell("covered"); off(); })), sleep(T.most)]); } catch (e) { warn(e); } off();      /* T.most：蓋住畫面不管卡在哪一步，最多等這麼久就換頁 */
   }
 
   /* ---------- 進場：第一張圖一直慢慢推近，字先進來；3D 在圖的後面準備，連續幾格都順了才把圖化開 ---------- */
@@ -203,7 +203,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
   const open1 = () => !!doc.querySelector('[aria-controls="cm-menu"][aria-expanded="true"]'); let dwell = 0;
   const ahead2 = (u, now) => { if (!SH?.can || busy || SH.isPrev(u.href)) return; clearTimeout(dwell); const f = () => artOf(u).then(a => { if (!a.soft || busy) return; W.__WATER__.layer.pic(a); load(a).catch(() => { }).then(() => { if (!busy) SH.prepare(a, HERE); }); }); now ? f() : dwell = setTimeout(() => open1() && f(), 140); };
   async function same(url, x, y) { /* 換得過去回 true */
-    if (!SH?.can || SH.isPrev(url.href)) return false; clearTimeout(dwell); tell("going"); words(true); sound(true); const a = await Promise.race([artOf(url), sleep(700)]); if (!a?.soft) return false; state = "covering"; since = 0; at = [x / innerWidth, y / innerHeight];
+    if (!SH?.can || SH.isPrev(url.href)) return false; clearTimeout(dwell); tell("going"); words(true); sound(true); const a = await Promise.race([artOf(url), sleep(1100)]); if (!a?.soft) return false; state = "covering"; since = 0; at = [x / innerWidth, y / innerHeight];
     return SH.go(a, { water: W.__WATER__.layer, x, y, from: HERE, loaded: load(a), ms: T.out, wait: T.wait, holdAt: T.hold, hold: () => hold(true), words: () => { }, done: () => { state = "covered"; tell("covered"); hold(true); shut(); } });
   }
   const mine = a => { /* 同一個資料夾裡的頁面 */

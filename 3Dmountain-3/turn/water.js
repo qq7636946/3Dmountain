@@ -46,7 +46,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
 
   /* ==================== 一、畫水的人（平常在 Worker 裡）==================== */
   function brain(post, raf) {
-    var gl, cv, prog, U = null, pics = new Map(), cur = null, run = null, on = false, was = 0, dim = { w: 1, h: 1, a: 1 }, T0 = Date.now() - performance.now(), K = ["sea", "mv", "aspect", "ap", "o", "clock", "rev", "born", "hole", "art", "zm", "fl", "pd"];
+    var gl, cv, prog, U = null, pics = new Map(), known = new Map(), cur = null, run = null, on = false, was = 0, dim = { w: 1, h: 1, a: 1 }, T0 = Date.now() - performance.now(), K = ["sea", "mv", "aspect", "ap", "o", "clock", "rev", "born", "hole", "art", "zm", "fl", "pd"];
     var epoch = function () { return T0 + performance.now(); };
     function bez(e) { var a = e[0], b = e[1], c = e[2], d = e[3]; return function (t) { if (t <= 0 || t >= 1) return Math.min(1, Math.max(0, t)); var p = t, q, x; for (var i = 0; i < 8; i++) { q = 1 - p; x = 3 * q * q * p * a + 3 * q * p * p * c + p * p * p - t; p -= x / (3 * q * q * a + 6 * q * p * (c - a) + 3 * p * p * (1 - c)); } q = 1 - p; return 3 * q * q * p * b + 3 * q * p * p * d + p * p * p; }; }
     function make(c) {
@@ -61,13 +61,13 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
     function tex(im, mip, unit) { var D = gl.TEXTURE_2D, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(D, t); gl.texImage2D(D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.texParameteri(D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); if (mip) gl.generateMipmap(D); im.close(); return t; }
     function free(p) { if (p && gl) { gl.deleteTexture(p.t); if (p.m) gl.deleteTexture(p.m); } }
     async function pic(m) {
-      if (pics.has(m.src)) return post({ t: "pic", src: m.src });
+      known.set(m.src, { src: m.src, move: m.move, own: m.own, fl: m.fl }); var tell = function () { post({ t: "pic", src: m.src, all: Array.from(pics.keys()) }); }; if (pics.has(m.src)) return tell();      /* all：現在手上真的有的圖，頁面那邊照這個記 */
       /* 圖一到就能用；流向圖晚到沒關係，到了再慢慢動起來 */
       var mv = m.move ? bmp(m.move).catch(function () { return null; }) : Promise.resolve(null), im = await bmp(m.src, m.blob); linked();
       var p = { src: m.src, own: m.own ? 1 : 0, k: im.width / im.height, fl: [0, 0, 0, 0], m: null, at: 0 }; p.t = tex(im, true, 0);
       pics.forEach(function (q, k) { if (q !== cur) { free(q); pics.delete(k); } }); pics.set(m.src, p); bind(run && cur || p); if (!run) { cur = p; draw(1, 0, 0, 0); }
       mv.then(function (f) { if (!f) return; if (pics.get(m.src) !== p || !gl || gl.isContextLost()) return f.close(); p.m = tex(f, false, 1); p.fl = m.fl || p.fl; p.at = epoch(); bind(cur || p); });
-      await Promise.race([mv, new Promise(function (r) { setTimeout(r, 60); })]); post({ t: "pic", src: m.src });
+      await Promise.race([mv, new Promise(function (r) { setTimeout(r, 60); })]); tell();
     }
     function bind(p) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, p.t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, p.m || p.t); }
     function zoom(t) { var z = run && run.push; if (!z) return 1; var q = (t - z.c) / z.ms; return z.from + (z.to - z.from) * (z.f || (z.f = bez(z.ease)))(q); }
@@ -90,7 +90,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
         if (m.t === "init") { make(m.canvas); cv.width = cv.height = 1; }
         else if (m.t === "size") { dim = m; if (cv.width !== m.w || cv.height !== m.h) { cv.width = m.w; cv.height = m.h; } if (cur && U && !run) draw(1, 0, 0, 0); }
         else if (m.t === "pic") await pic(m);
-        else if (m.t === "run") { var p = pics.get(m.src); if (!p) throw "no picture " + m.src; cur = p; bind(p); m.q = 0; m.seen = 0; m.t0 = epoch(); m.marks = m.marks || {}; run = m; if (!on) { on = true; was = 0; raf(frame); } }
+        else if (m.t === "run") { var p = pics.get(m.src); if (!p && known.has(m.src)) { await pic(known.get(m.src)); p = pics.get(m.src); } if (!p) throw "no picture " + m.src;      /* 選單上一連滑過好幾項，這張可能已經讓給後面的了：再拿一次（瀏覽器有存，很快） */ cur = p; bind(p); m.q = 0; m.seen = 0; m.t0 = epoch(); m.marks = m.marks || {}; run = m; if (!on) { on = true; was = 0; raf(frame); } }
         else if (m.t === "off") { run = null; }
         else if (m.t === "cool") { run = null; cur = null; pics.forEach(free); pics.clear(); cv.width = cv.height = 1; }
       } catch (e) { post({ t: "fail", why: String(e && e.message || e), of: m.t, src: m.src }); }
@@ -105,7 +105,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
     var host = doc.createElement("div"), cv = doc.createElement("canvas"), box, send, runs = 0, waits = new Map(), got = new Map(), marks = new Map(), dead = false;
     host.id = "page-water"; host.setAttribute("aria-hidden", "true"); host.style.cssText = "position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;pointer-events:none;visibility:hidden;z-index:1"; cv.style.cssText = "display:block;width:100%;height:100%"; cv.width = cv.height = 1; host.append(cv); html.append(host);
     function hear(m) {
-      if (m.t === "pic") { got.set(m.src, 1); (waits.get(m.src) || []).forEach(function (f) { f(true); }); waits.delete(m.src); }
+      if (m.t === "pic") { got.clear(); m.all.forEach(function (k) { got.set(k, 1); }); (waits.get(m.src) || []).forEach(function (f) { f(true); }); waits.delete(m.src); }
       else if (m.t === "mark") { var k = m.id + m.name, f = marks.get(k); marks.set(k, 1); if (f && f !== 1) f.forEach(function (g) { g(); }); }
       else if (m.t === "fail") { warn(m.of + "：" + m.why); if (m.src) { (waits.get(m.src) || []).forEach(function (f) { f(false); }); waits.delete(m.src); } if (m.of === "init") dead = true; }
     }
@@ -162,7 +162,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
         make(); if (!r || r.bad) { moving = false; drop(r); return false; } var k = r.note; L.size(); cur.title = doc.title; n++; history.pushState({ fi: n }, "", a.page); if (a.title) doc.title = a.title;      /* 網址和分頁標題在這裡就換：瀏覽器重畫分頁列會佔住顯示卡一下，不要擠在接手那一格 */
         var b = L.box, wait = h.wait - (Date.now() - t0); if (wait > 0) await sleep(wait);
         k.c = Date.now(); var push = Object.assign({ c: k.c }, PUSH), on = L.run({ src: a.src, at: [h.x / b.width, h.y / b.height], ms: h.ms, marks: { hold: h.holdAt, out: 1.1 }, push: push }); L.show(2147483646); if (k.host.go) k.host.go(push); else k.push = push;
-        on("hold").then(h.hold); await on("out"); h.hold(); if (!await Promise.race([r.painted.p.then(function (v) { return v !== false; }), sleep(700)]) || sick(r)) { try { sessionStorage.setItem("fi-turn", JSON.stringify(Object.assign({}, k, { t: Date.now(), host: undefined }))); } catch (e) { } moving = false; /#/.test(location.href) ? location.reload() : location.replace(location.href); return true; }      /* 蓋滿以後再等 0.7 秒還沒好（這一頁自己還在下載大檔，把後面那頁擠住；真的換網址會中斷這些下載）、或 3D 沒開成：網址已經換了，帶著同一張圖照原本的方式重新開一次 */
+        on("hold").then(h.hold); var open = await Promise.race([on("out").then(function () { return true; }), sleep(h.ms * 2 + 1500)]); h.hold(); if (!open || !await Promise.race([r.painted.p.then(function (v) { return v !== false; }), sleep(700)]) || sick(r)) { try { sessionStorage.setItem("fi-turn", JSON.stringify(Object.assign({}, k, { t: Date.now(), host: undefined }))); } catch (e) { } moving = false; /#/.test(location.href) ? location.reload() : location.replace(location.href); return true; }      /* 水一直沒打開（不管什麼原因，不能停在這裡）、蓋滿以後再等 0.7 秒還沒好（這一頁自己還在下載大檔，把後面那頁擠住；真的換網址會中斷這些下載）、或 3D 沒開成：網址已經換了，帶著同一張圖照原本的方式重新開一次 */
         /* 接手：兩邊這一格畫的是同一張、同一個時刻 */
         r.f.style.opacity = "1"; r.f.style.pointerEvents = ""; r.f.removeAttribute("aria-hidden"); r.f.removeAttribute("tabindex"); await next(); await next(); r.gate.ok(); nxt = null; try { r.win = r.f.contentWindow; r.win.focus(); var name = r.win.document.title; if (name && name !== doc.title) doc.title = name; } catch (e) { warn(e); }
         var old = cur, gone = prev; prev = old; cur = r; moving = false; setTimeout(function () { L.hide(); hush(old, true); }, 200);

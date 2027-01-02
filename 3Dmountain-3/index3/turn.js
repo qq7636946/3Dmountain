@@ -18,7 +18,7 @@
   const W = window, doc = document, html = doc.documentElement, loc = location;
   if (W.__TURN__) return;
   /* 可以調的數字：時間是毫秒；words＝回首頁時水面打開到幾成文字回來；hold＝水面張到幾成，底下的 3D 先停住 */
-  const T = { wait: 80, out: 1120, back: 1100, words: .55, hold: .3, still: 700, calm: 1500, page: 1200, giveUp: 15000, stuck: 5000, load: 1050 },
+  const T = { wait: 80, out: 1120, back: 1100, words: .55, hold: .3, still: 700, calm: 1500, page: 1200, giveUp: 15000, stuck: 5000, load: 1050, most: 3600 },
     PUSH = { from: 1.105, rest: 1.046, ms: 1000, ease: [.25, .46, .45, .94], drift: .016, ms3: 3000, ms2: 3600, ease2: [.35, .12, .4, 1], out: 1.1 }, /* 按下去從 from 推到 rest（ms、ease），下一頁 rest → 剛好（ms2、ease2）；drift、ms3＝網路慢、還沒換過去時慢慢漂；out＝水邊離開畫面多遠就換網址 */
     PIC = "images/news/sea.webp"; /* 水面照片（網站根目錄）*/
   const MODE = /[?&]turn=0(&|$)/.test(loc.search) ? null : html.getAttribute("data-page-turn"), ON = MODE !== null, HOME = MODE === "home", KEY = "fi-turn",
@@ -142,8 +142,8 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
 
   /* ---------- the two halves on this page ---------- */
   const play = (ms, fn) => new Promise(done => { /* a slow frame holds the move for a moment, it never jumps */
-    let t = 0, was = 0, over = false; const end = () => { if (!over) { over = true; clearTimeout(late); fn(1); done(); } }, late = setTimeout(end, ms * 2 + 1500);
-    raf(function step(now) { if (over) return; if (was) t += Math.min(34, now - was) / ms; was = now; if (t >= 1) return end(); fn(t); raf(step); });
+    let t = 0, was = 0, over = false; let late; const end = () => { if (!over) { over = true; clearTimeout(late); fn(1); done(); } }; late = setTimeout(end, 500);      /* 半秒內一格都畫不出來（顯示卡正忙）：不等了，直接往下走 */
+    raf(function step(now) { if (over) return; if (!was) { clearTimeout(late); late = setTimeout(end, ms * 2 + 1500); } if (was) t += Math.min(34, now - was) / ms; was = now; if (t >= 1) return end(); fn(t); raf(step); });
   });
   /* 從下一頁回來的時候，那一頁最後是一片深水：這裡的第一格也是，再從它打開 */
   const NAVY = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
@@ -184,7 +184,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
   const open1 = () => !!doc.querySelector('[aria-controls="cm-menu"][aria-expanded="true"]'); let dwell = 0;
   const ahead2 = (u, now) => { if (!SH?.can || busy || SH.isPrev(u.href)) return; clearTimeout(dwell); const f = () => artOf(u).then(a => { if (!a.soft || busy) return; W.__WATER__.layer.pic(a); load(a).catch(() => { }).then(() => { if (!busy) SH.prepare(a, HERE); }); }); now ? f() : dwell = setTimeout(() => open1() && f(), 140); };
   async function same(url, x, y) {
-    if (!SH?.can || SH.isPrev(url.href)) return false; clearTimeout(dwell); words(true); sound(true); const a = await Promise.race([artOf(url), sleep(700)]); if (!a?.soft) return false; state = "covering"; since = 0; at = [x / innerWidth, y / innerHeight];
+    if (!SH?.can || SH.isPrev(url.href)) return false; clearTimeout(dwell); words(true); sound(true); const a = await Promise.race([artOf(url), sleep(1100)]); if (!a?.soft) return false; state = "covering"; since = 0; at = [x / innerWidth, y / innerHeight];
     return SH.go(a, { water: W.__WATER__.layer, x, y, from: HERE, loaded: load(a), ms: T.out, wait: T.wait, holdAt: T.hold, hold: () => hold(true), words: () => { }, done: () => { state = "covered"; hold(true); } });
   }
   async function go(to, { x = innerWidth / 2, y = innerHeight / 2, back } = {}) {
@@ -194,7 +194,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
       state = "left"; s = ""; try { await Promise.race([page().leave?.({ to: name(path(url)) }), sleep(T.page)]); s = page().still?.(); } catch (e) { warn(e); }
     }
     let left = false; const off = () => { if (left) return; left = true; if (art?.own && art !== SEA) hand2(art); else if (art?.own) { } else hand(s || came?.s || ""); stuck = setTimeout(() => state === "left" ? again() : uncover(), T.stuck); leave(url, back); };
-    if (state !== "left") { await cover(x, y, new URL(url), seen => seen.then(() => { state = "covered"; off(); }), back && before(url)); s = still; }
+    if (state !== "left") { await Promise.race([cover(x, y, new URL(url), seen => seen.then(() => { state = "covered"; off(); }), back && before(url)), sleep(T.most)]); s = still; }
     off();
   }
 

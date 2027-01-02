@@ -1,38 +1,32 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-go="contact" data-sky data-home="index.html" data-page-turn data-load-at=".5 .5 1.7778" data-load-at-m=".5 .46 .4621" data-turn-pic="join-contact/contact.webp?v=2" data-turn-pic-m="join-contact/contact-m.webp?v=2">
+<html lang="zh-Hant" data-go="contact" data-sky data-home="index.html" data-page-turn>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>聯繫提案 · FINNOVATION 恒灝創新</title>
-<meta name="description" content="聯繫恒灝創新：聯繫表單、商務合作與地理位置。">
-<!-- 聯繫提案（2027-01-02 第三版）：天空光學與水文座標。飛在雲海上（滑鼠微移帶出多層雲海 3D 深度視差與景深微水珠），一顆水滴變成四顆天際弧列，合起來往下穿過雲，懸浮落定於新竹並浮現水文波紋。
-     雲是大氣模擬加光線追蹤算出來的照片，前後幾排各一張、都帶深度；新竹是公開的地形高程資料。
-     文字直接改 HTML；雲、地點和水滴在 join-contact/above.js、drop-sky.js，表單在 contact.js，滾動在 glide.js，排版在 page.css。改了哪個檔，這一頁的 ?v= 要加 1 -->
+<meta name="description" content="聯繫恒灝創新：把想法交給我們，一起看得更遠。">
+<!-- 聯絡我們（2027-01-02 第四版，只有兩段）：在雲海上空一直線往前飛；中間一顆大水滴散成很多小水滴，飄在天上，中間是表單。
+     滑鼠劃過去會推開水滴，碰到會併成一顆，點一下會散開；換主題吹過一陣風；送出時全部收成一顆，往雲海深處飛去。
+     雲是大氣模擬加光線追蹤算出來的照片，前後幾排各一張、都帶深度。
+     文字直接改 HTML；鏡頭和雲在 join-contact/sky-fly.js，水滴在 dew.js，表單在 ask.js，滾動在 glide.js，排版在 page.css、contact.css。改了哪個檔，這一頁的 ?v= 要加 1 -->
 <script>document.documentElement.classList.add("js")</script>
 <link rel="icon" href="images/logo.svg" type="image/svg+xml">
-<link rel="preload" as="image" href="join-contact/contact.webp?v=2" media="(min-aspect-ratio: 3001/4000)" fetchpriority="high">
-<link rel="preload" as="image" href="join-contact/contact-m.webp?v=2" media="(max-aspect-ratio: 3/4)" fetchpriority="high">
+<link rel="preload" as="image" href="join-contact/fly/first.webp?v=1" media="(min-aspect-ratio: 3001/4000)" fetchpriority="high">
+<link rel="preload" as="image" href="join-contact/fly/first-m.webp?v=1" media="(max-aspect-ratio: 3/4)" fetchpriority="high">
 <script>(function(w,d){if(!w.WebGL2RenderingContext)return;/* 場景要的圖現在就去拿，不等程式載完；拿不到的，用的人自己會再拿一次 */
-var c=navigator.connection,E=w.__EARLY__={};if(c&&c.saveData)return;var m=innerWidth/innerHeight<.75?"-m":"";("join-contact/above/"+(m?"p":"c")+"0-01.webp?v=1 join-contact/above/"+(m?"p":"c")+"0-12.webp?v=1 join-contact/above/"+(m?"p":"c")+"0-23.webp?v=1 join-contact/above/"+(m?"p":"c")+"0-35.webp?v=1 join-contact/above/"+(m?"h1":"h0")+"-00.webp?v=1 join-contact/above/depth"+m+".webp?v=1 join-contact/land/wave.webp?v=1 join-contact/land/far"+m+".webp?v=1 join-contact/land/cloud.webp?v=1 join-contact/above/"+(m?"p":"c")+"1-02.webp?v=1 join-contact/above/"+(m?"p":"c")+"1-23.webp?v=1 join-contact/above/"+(m?"p":"c")+"1-35.webp?v=1 join-contact/above/"+(m?"p":"c")+"2-02.webp?v=1 join-contact/above/"+(m?"p":"c")+"2-23.webp?v=1 join-contact/above/"+(m?"p":"c")+"2-35.webp?v=1 join-contact/above/"+(m?"p":"c")+"3-02.webp?v=1 join-contact/above/"+(m?"p":"c")+"3-23.webp?v=1 join-contact/above/"+(m?"p":"c")+"3-34.webp?v=1 join-contact/above/"+(m?"p":"c")+"3-45.webp?v=1 join-contact/above/"+(m?"p":"c")+"4-03.webp?v=1 join-contact/above/"+(m?"p":"c")+"4-34.webp?v=1 join-contact/above/"+(m?"p":"c")+"4-45.webp?v=1").split(" ").forEach(function(f){var u=new URL(f,d.baseURI).href;E[u]=fetch(u,{priority:"low"}).then(function(r){return r.ok?r:null}).catch(function(){return null})})})(window,document)</script>
+var c=navigator.connection,E=w.__EARLY__={};if(c&&c.saveData)return;var m=innerWidth/innerHeight<.75?"-m":"";("join-contact/fly/"+(m?"g":"f")+"0-01.webp?v=1 join-contact/fly/"+(m?"g":"f")+"0-12.webp?v=1 join-contact/fly/"+(m?"g":"f")+"0-23.webp?v=1 join-contact/fly/"+(m?"g":"f")+"0-35.webp?v=1 join-contact/fly/depth"+m+".webp?v=1 join-contact/land/wave.webp?v=1 join-contact/fly/"+(m?"g":"f")+"1-02.webp?v=1 join-contact/fly/"+(m?"g":"f")+"1-23.webp?v=1 join-contact/fly/"+(m?"g":"f")+"1-35.webp?v=1 join-contact/fly/"+(m?"g":"f")+"2-02.webp?v=1 join-contact/fly/"+(m?"g":"f")+"2-23.webp?v=1 join-contact/fly/"+(m?"g":"f")+"2-35.webp?v=1 join-contact/fly/"+(m?"g":"f")+"3-02.webp?v=1 join-contact/fly/"+(m?"g":"f")+"3-23.webp?v=1 join-contact/fly/"+(m?"g":"f")+"3-34.webp?v=1 join-contact/fly/"+(m?"g":"f")+"3-45.webp?v=1 join-contact/fly/"+(m?"g":"f")+"4-03.webp?v=1 join-contact/fly/"+(m?"g":"f")+"4-34.webp?v=1 join-contact/fly/"+(m?"g":"f")+"4-45.webp?v=1").split(" ").forEach(function(f){var u=new URL(f,d.baseURI).href;E[u]=fetch(u,{priority:"low"}).then(function(r){return r.ok?r:null}).catch(function(){return null})})})(window,document)</script>
 <link rel="stylesheet" href="type/type.css?v=e6a309f09">
 <link rel="stylesheet" href="play-invest-2/ui.css?v=see-1"><link rel="stylesheet" href="turn/menu.css?v=1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="join-contact/page.css?v=2">
+<link rel="stylesheet" href="join-contact/contact.css?v=1">
 <link rel="modulepreload" href="join-contact/glide.js?v=1">
-<link rel="modulepreload" href="join-contact/above.js?v=2">
-<link rel="modulepreload" href="join-contact/contact.js?v=3">
-<link rel="modulepreload" href="join-contact/drop-sky.js?v=2">
-<link rel="modulepreload" href="join-contact/mist.js?v=1">
-<link rel="modulepreload" href="join-contact/above/map.js?v=1">
+<link rel="modulepreload" href="join-contact/sky-fly.js?v=1">
+<link rel="modulepreload" href="join-contact/dew.js?v=1">
+<link rel="modulepreload" href="join-contact/ask.js?v=1">
+<link rel="modulepreload" href="join-contact/fly/map.js?v=1">
 <link rel="modulepreload" href="join-contact/kit.js?v=1">
-<script>/* 換頁的進場（turn/turn.js，2027-01-01）：上一頁水裡那張圖，就是這一頁的第一個畫面，照同一個時鐘接著推近。一定要在 <head> 裡、turn.js 的前面 */
-(function(d,w){var h=d.documentElement,S,k,i,n;try{S=sessionStorage;k=JSON.parse(S.getItem("fi-turn"));["","-p","-x"].forEach(function(e){S.removeItem("fi-turn"+e)})}catch(e){}n=(performance.getEntriesByType("navigation")[0]||{}).type;
-if(!k||!k.u||!h.hasAttribute("data-page-turn")||/[?&]turn=0(&|$)/.test(location.search)||Date.now()-k.t>15e3||n&&n!=="navigate")return;
-w.__TURN_IN__=k;h.classList.add("is-turned","turn-first");n=d.createElement("style");n.textContent="html.turn-first body{visibility:hidden}";h.appendChild(n);n=w.requestAnimationFrame.bind(w);n(function(){n(function(){h.classList.remove("turn-first")})});i=d.createElement("img");i.id="turn-still";i.alt="";i.decoding="sync";i.src=k.u;
-i.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;max-width:none;margin:0;object-fit:cover;background:#0b2033;z-index:2147483645;pointer-events:none";h.appendChild(i);
-w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)return;a=e.animate(a[0],a[1]);a.startTime=performance.now()-(Date.now()-k.c);a.onfinish=function(){a.cancel()}})};w.__TURN_PUSH__(i)})(document,window)</script>
-<script src="turn/load.js?v=flow-1"></script>
-<script defer src="turn/turn.js?v=flow-2"></script>
-<style>:root { --n: 4; } .js.gl-on .veil { display: none; } @media (max-height: 520px) and (max-width: 760px) and (min-aspect-ratio: 1/1) { .js .mid:first-child .way { top: 67vh; } .js #location:not(.mid) .way { top: 52vh; } }</style>
+<script src="turn/pass.js?v=go-1"></script><!-- 換頁（2027-01-02 第三版）：退場 → 載入圓環 → 水面打開。說明寫在檔案最上面；不要加 defer -->
+<style>:root { --n: 2; } .js.gl-on .veil { display: none; } @media (max-height: 520px) and (max-width: 760px) and (min-aspect-ratio: 1/1) { .js .mid:first-child .way { top: 67vh; } }</style>
 </head>
 <body>
 <!-- 介面和其他內頁同一套（play-invest-2/ui.css、ui.js），膠囊、刻度尺、圓盤照下面的站自己長出來。回首頁的連結多一個 data-home -->
@@ -58,14 +52,14 @@ w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)retu
 <main id="page">
   <!-- 套程式 1：開場 -->
   <section class="st mid" id="top" data-name="聯繫提案" data-en="CONTACT" aria-label="聯繫提案"><i class="veil" aria-hidden="true"></i>
-    <picture><source media="(max-aspect-ratio: 3/4)" srcset="join-contact/contact-m.webp?v=2"><img class="plate" src="join-contact/contact.webp?v=2" alt="" fetchpriority="high" decoding="sync"></picture>
+    <picture><source media="(max-aspect-ratio: 3/4)" srcset="join-contact/fly/first-m.webp?v=1"><img class="plate" src="join-contact/fly/first.webp?v=1" alt="" fetchpriority="high" decoding="sync"></picture>
     <div class="way">
       <h1><span class="en big" lang="en" data-turn-title><span class="l"><span>CONTACT</span></span></span><span class="zh" data-turn-title><span class="l"><span>聯繫／提案</span></span></span></h1>
       <p class="say"><span class="l"><span><span class="w">把想法交給我們，</span><span class="w">一起看得更遠</span></span></span></p>
     </div>
   </section>
 
-  <!-- 套程式 2：聯繫表單。欄位直接改；還沒有接後台，見 join-contact/contact.js 的 send() -->
+  <!-- 套程式 2：聯繫表單。欄位直接改；還沒有接後台，見 join-contact/ask.js 的 send() -->
   <section class="st has-kit" id="form" data-side="r" data-name="聯繫表單" data-en="GET IN TOUCH" aria-label="聯繫表單"><i class="veil" aria-hidden="true"></i>
     <div class="way">
       <h2><span class="en" lang="en"><span class="l"><span>GET IN</span></span> <span class="l"><span><em>TOUCH</em></span></span></span><span class="zh"><span class="l"><span><span class="w">聯繫表單</span></span></span></span></h2>
@@ -74,8 +68,9 @@ w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)retu
     </div>
     <div class="kit"><form class="sheet form" id="ask" novalidate>
       <button type="button" class="ico shut" aria-label="關閉表單"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
-      <div class="form-head all"><span class="fh-k"><i aria-hidden="true"></i><span lang="en">INQUIRY BRIEF</span><b>提案與聯繫</b></span><span class="fh-v" data-topic-tag>投資提案</span></div>
-      <fieldset class="chips all" data-cell><legend>想聊什麼</legend><label><input type="radio" name="topic" value="投資提案" checked><span>投資提案</span></label><label><input type="radio" name="topic" value="策略合作"><span>策略合作</span></label><label><input type="radio" name="topic" value="產業與學術"><span>產業與學術</span></label><label><input type="radio" name="topic" value="媒體聯繫"><span>媒體聯繫</span></label><label><input type="radio" name="topic" value="加入我們"><span>加入我們</span></label></fieldset>
+      <div class="form-head all"><span class="fh-k"><i aria-hidden="true"></i><span lang="en">INQUIRY BRIEF</span><b>提案與聯繫</b></span></div>
+      <div class="pick all" data-cell data-pick><span class="pick-k" id="pick-k">想聊什麼</span><button type="button" class="pick-b" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="pick-l" aria-labelledby="pick-k pick-v"><span id="pick-v" data-pick-v>投資提案</span><i aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 6.2l4 4 4-4"/></svg></i></button>
+        <ul class="pick-l" id="pick-l" role="listbox" aria-labelledby="pick-k"><li class="pick-dew" role="presentation" aria-hidden="true"></li><li role="option" aria-selected="true" data-tip="簡述團隊領域、發展階段與核心構想…">投資提案</li><li role="option" aria-selected="false" data-tip="分享您設想的合作方向與切入契機…">策略合作</li><li role="option" aria-selected="false" data-tip="分享研究主題、技術轉譯或產學交流構想…">產業與學術</li><li role="option" aria-selected="false" data-tip="請留下媒體名稱、採訪主題與預計時程…">媒體聯繫</li><li role="option" aria-selected="false" data-tip="分享感興趣的領域（量化研究／工程／投資）與背景簡介…">加入我們</li></ul><input type="hidden" name="topic" value="投資提案"></div>
       <div data-cell><label class="f"><span>姓名<i>*</i></span><input name="name" type="text" required autocomplete="name" placeholder="您的稱呼"><b>請填寫這一欄</b></label></div><div data-cell><label class="f"><span>公司 / 單位</span><input name="company" type="text" autocomplete="organization" placeholder="所屬機構或團隊（選填）"></label></div>
       <div data-cell><label class="f"><span>電子郵件<i>*</i></span><input name="email" type="email" required autocomplete="email" placeholder="name@company.com"><b>請填寫正確的電子郵件</b></label></div><div data-cell><label class="f"><span>聯絡電話</span><input name="tel" type="tel" autocomplete="tel" placeholder="+886 ...（選填）"></label></div>
       <div class="all" data-cell><label class="f"><span>想說的話<i>*</i></span><textarea name="message" required placeholder="簡述團隊領域、發展階段與核心構想…"></textarea><b>請寫下想說的話</b></label></div>
@@ -90,34 +85,10 @@ w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)retu
     </form></div>
   </section>
 
-  <!-- 套程式 3：商務合作。四顆水滴呈天際微弧在場景裡，滑過水滴或標籤會聯動光圈；--x、--y ＝ 電腦位置，--mx、--my ＝ 手機 -->
-  <section class="st mid has-kit" id="partner" data-name="商務合作" data-en="PARTNERSHIP" aria-label="商務合作"><i class="veil" aria-hidden="true"></i>
-    <div class="way">
-      <h2><span class="en" lang="en"><span class="l"><span><em class="w">PARTNER</em> <span class="w">WITH US</span></span></span></span><span class="zh"><span class="l"><span><span class="w">選一個方向，</span><span class="w">我們從那裡開始談</span></span></span></span></h2>
-    </div>
-    <nav class="kit four" aria-label="合作方向">
-      <a href="#form" data-topic="投資提案" data-cell style="--x:20%;--y:26.2%;--mx:28%;--my:13.5%"><span class="four-cap"><strong>投資提案</strong><small>把好的想法帶來</small></span></a>
-      <a href="#form" data-topic="策略合作" data-cell style="--x:40%;--y:21.6%;--mx:72%;--my:13.5%"><span class="four-cap"><strong>策略合作</strong><small>一起走得更遠</small></span></a>
-      <a href="#form" data-topic="產業與學術" data-cell style="--x:60%;--y:21.6%;--mx:28%;--my:34.5%"><span class="four-cap"><strong>產業與學術</strong><small>讓研究走進市場</small></span></a>
-      <a href="#form" data-topic="媒體聯繫" data-cell style="--x:80%;--y:26.2%;--mx:72%;--my:34.5%"><span class="four-cap"><strong>媒體聯繫</strong><small>採訪與新聞資料</small></span></a>
-    </nav>
-  </section>
-
-  <!-- 套程式 4：地理位置（新竹）。地點、電話、地圖連結都是暫放的，換成正式的就好 -->
-  <section class="st" id="location" data-side="r" data-name="地理位置" data-en="LOCATION" aria-label="地理位置"><i class="veil" aria-hidden="true"></i>
-    <div class="way">
-      <h2><span class="en" lang="en"><span class="l"><span><em>LOCATION</em></span></span></span><span class="zh"><span class="l"><span><span class="w">地理位置</span></span></span></span></h2>
-      <p class="say"><span class="l"><span><span class="w">歡迎先與我們約好時間</span></span></span></p>
-      <dl class="place"><div class="l"><div class="row"><dt>地點</dt><dd lang="en">Hsinchu, Taiwan</dd></div></div><div class="l"><div class="row"><dt>電話</dt><dd><a href="tel:+886300000000">+886 3 000 0000</a></dd></div></div></dl>
-      <p class="go"><a class="btn is-next" href="https://www.google.com/maps/search/?api=1&amp;query=Hsinchu%2C%20Taiwan" target="_blank" rel="noopener"><span>在地圖上查看</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></p>
-    </div>
-    <p class="pin" aria-hidden="true"><i class="pin-line"></i><span class="pin-box"><span class="pin-head"><strong lang="en">HSINCHU</strong><small>新竹</small></span><em class="pin-geo" lang="en">24°48′N · 120°58′E</em></span></p>
-  </section>
 </main>
 <script src="type/type.js?v=1717467ff"></script>
 <script src="play-invest-2/ui.js?v=menu-1"></script>
-<script type="module">import { run } from "./join-contact/glide.js?v=1"; import { above } from "./join-contact/above.js?v=2"; import { contact } from "./join-contact/contact.js?v=3";
-const ui = contact(() => window.__PAGE__);
-run(async (gl, o) => { const s = await above(gl, o), draw = s.draw; s.draw = (m, T) => { draw(m, T); const k = innerWidth / gl.drawingBufferWidth, p = s.pin(); ui.label(m, p[0] * k, p[1] * k, p[2] * k); }; return s; }, { aa: false });</script>
+<script type="module">import { run } from "./join-contact/glide.js?v=1"; import { sky } from "./join-contact/sky-fly.js?v=1"; import { ask } from "./join-contact/ask.js?v=1";
+ask(() => window.__PAGE__); run(sky, { aa: false });</script>
 </body>
 </html>

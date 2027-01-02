@@ -1,9 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-page-turn data-turn-seamless data-turn-move="turn/move/news.webp?v=flow-1" data-turn-move-m="turn/move/sea-m.webp?v=flow-1" data-turn-flow="1,.26,1.3,0,1.7" data-turn-pic="turn/news.webp?v=1" data-turn-pic-m="images/news/article-sea-tall.webp" data-turn-glow="all" data-home="index.html">
+<html lang="zh-Hant" data-page-turn data-home="index.html">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- 無縫換頁（2027-01-02）：換頁過來時不出現圓環，背景 → 標題 → 主角 → 介面依序進場。開關是 html 標籤上的 data-turn-seamless -->
 <!-- 這一頁的 3D 檔案：上一頁先抓好（電腦 / 手機）。檔名或 ?v= 改了，這裡要跟著改 -->
 <meta name="turn-files" content="index3/sea/isles.json?v=1229h index3/sea/isles.bin?v=1229h index3/sea/isles.webp?v=1229h index3/sea/shore.webp?v=1229h index3/sea/swell.webp index3/sea/foam.webp index-v4/end/clouds-v4.webp images/news/01.webp images/news/02.webp images/news/03.webp images/news/04.webp images/news/05.webp">
 <meta name="turn-files-m" content="images/news/01.webp images/news/02.webp">
@@ -31,17 +30,8 @@ g("index3/sea/","isles"+m+".json"+v+" isles"+m+".bin"+v+" isles"+m+".webp"+v+" s
 <link rel="stylesheet" href="type/type.css?v=e6a309f09">
 <link rel="stylesheet" href="news-ui/ui.css?v=calm-1"><link rel="stylesheet" href="turn/menu.css?v=1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="news-ui/flat.css?v=f3458c3c1" media="(max-width: 760px), (max-height: 480px)">
-<script>/* 換頁的進場（turn/turn.js，2027-01-01）：上一頁水裡那張圖，就是這一頁的第一個畫面，照同一個時鐘接著推近。一定要在 <head> 裡、turn.js 的前面 */
-(function(d,w){var h=d.documentElement,S,k,i,n,H=null;try{H=w.parent!==w&&w.parent.__FI_SHELL__&&w.parent.__FI_SHELL__.note(w)}catch(e){}if(H){var q=[],g=function(e){if(e&&e.animate)H.z.forEach(function(a){a=e.animate(a[0],a[1]);a.startTime=performance.now()-(Date.now()-H.c);a.onfinish=function(){a.cancel()}})};w.__TURN_IN__=H;w.__TURN_GATE__=H.host.gate;h.classList.add("is-turned","turn-wait");h.setAttribute("data-from","change");h.style.overscrollBehavior="none";i=d.createElement("base");i.target="_top";d.head.appendChild(i);w.__FI_PUSH__=w.__TURN_PUSH__=function(e){H.c?g(e):q.push(e)};H.host.go=function(p){H.push=p;q.splice(0).forEach(g);H.host.run&&H.host.run(p)};H.host.gate.then(function(){h.classList.remove("turn-wait")});if(H.push)H.host.go(H.push);return}
-try{S=sessionStorage;k=JSON.parse(S.getItem("fi-turn"));["","-p","-x"].forEach(function(e){S.removeItem("fi-turn"+e)})}catch(e){}n=(performance.getEntriesByType("navigation")[0]||{}).type;
-if(!k||!k.u||!h.hasAttribute("data-page-turn")||/[?&]turn=0(&|$)/.test(location.search)||Date.now()-k.t>15e3||n&&n!=="navigate")return;
-w.__TURN_IN__=k;h.classList.add("is-turned","turn-first");n=d.createElement("style");n.textContent="html.turn-first body{visibility:hidden}";h.appendChild(n);n=w.requestAnimationFrame.bind(w);n(function(){n(function(){h.classList.remove("turn-first")})});i=d.createElement("img");i.id="turn-still";i.alt="";i.decoding="sync";i.src=k.u;
-i.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;max-width:none;margin:0;object-fit:cover;background:#0b2033;z-index:1;pointer-events:none";h.appendChild(i);
-w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)return;a=e.animate(a[0],a[1]);a.startTime=performance.now()-(Date.now()-k.c);a.onfinish=function(){a.cancel()}})};w.__TURN_PUSH__(i)})(document,window)</script>
-<script src="turn/water.js?v=flow-2"></script>
-<script src="turn/load.js?v=flow-1"></script>
+<script src="turn/pass.js?v=go-1"></script><!-- 換頁（2027-01-02 第三版）：退場 → 載入圓環 → 水面打開。說明寫在檔案最上面；不要加 defer -->
 <script>document.documentElement.classList.add("js")</script>
-<script defer src="turn/turn.js?v=flow-2"></script>
 <script type="importmap">{ "imports": { "three": "./versions/rise-smooth-20261215/vendor/three@0.170.0/build/three.module.min.js" } }</script>
 <link rel="modulepreload" media="(min-width: 761px) and (min-height: 481px)" href="./versions/rise-smooth-20261215/vendor/three@0.170.0/build/three.module.min.js">
 <link rel="modulepreload" media="(min-width: 761px) and (min-height: 481px)" href="news-ui/stage.js?v=flow-1">
@@ -51,14 +41,6 @@ w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)retu
 <link rel="modulepreload" media="(min-width: 761px) and (min-height: 481px)" href="news-ui/plan.js">
 <link rel="modulepreload" media="(min-width: 761px) and (min-height: 481px)" href="news-ui/clouds.js">
 <link rel="modulepreload" media="(min-width: 761px) and (min-height: 481px)" href="index-v4/end/water-edge.js">
-<style>/* 無縫換頁：背景 → 標題 → 主角 → 導覽、刻度、圓盤，依序進場。介面輪到了才畫，一次一個（in-top／nav／rail／tele／foot 由 turn.js 的 parts 依序加上） */
-.is-turned:not(.is-all) :is(.cm-brand, .cm-headline, .cm-links, .cm-burger, .cm-lid, .v5-top-nav, .v5-rail, .v5-rail-in, .v5-tele, .acts, .cm-sound, .dots) { transition: opacity .8s cubic-bezier(.45, 0, .55, 1) !important; }
-.is-turned:not(.is-all, .in-top) :is(.cm-brand, .cm-headline, .cm-links, .cm-burger, .cm-lid), .is-turned:not(.is-all, .in-nav) :is(.v5-top-nav), .is-turned:not(.is-all, .in-rail) :is(.v5-rail, .v5-rail-in), .is-turned:not(.is-all, .in-tele) :is(.v5-tele), .is-turned:not(.is-all, .in-foot) :is(.acts, .cm-sound, .dots) { opacity: 0 !important; }
-/* 標題：一換頁就進來，不等字型和 3D */
-.is-turned .head .l > span { transition-duration: 1.15s, .8s; }
-/* 手機：卡片在標題後面浮上來 */
-.is-turned.is-flat:not(.is-all) #focus { transition: opacity .9s linear .18s, translate 1.3s cubic-bezier(.16, .84, .24, 1) .18s; } .is-turned.is-flat:not(.is-all, .in-pic) #focus { opacity: 0; translate: 0 46px; }
-.is-turned.is-flat:not(.is-all) #all { transition: opacity .9s linear; } .is-turned.is-flat:not(.is-all, .in-nav) #all { opacity: 0; }</style>
 </head>
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>

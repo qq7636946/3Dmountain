@@ -1,0 +1,41 @@
+/* 聯絡我們第四版（2027-01-02）：只有兩段。共用的版面在 page.css，這裡只寫這一頁自己的：往前推的字、下拉選單。 */
+.js[data-sky] .st { perspective: 1050px; perspective-origin: 50% 46%; }
+[data-sky] .mid > .veil { background: radial-gradient(54% 32% at 50% 79%, rgb(7 24 39 / .48), rgb(7 24 39 / .26) 50%, rgb(7 24 39 / 0)); }
+
+/* 第二段只有表單，放在正中間；標題留給報讀軟體和搜尋引擎，畫面上不出現 */
+[data-sky] #form .way :is(h2, .say) { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.js[data-sky] #form > .veil { display: none; }
+.js[data-sky] #form .kit { left: 0; right: 0; margin-inline: auto; top: 50vh; top: 50svh; bottom: auto; width: min(56vw, 800px); translate: 0 -50%; }
+@media (max-aspect-ratio: 1/1) { .js[data-sky] #form .kit { width: min(84vw, 800px); } }
+/* 直的手機：直接看到表單，不用再按一次 */
+@media (max-width: 760px) and (min-height: 520px) {
+  [data-sky] #form .ask, .js[data-sky] #form .shut { display: none !important; }
+  .js[data-sky] #form .kit { position: absolute; width: auto; left: 14px; right: 14px; height: auto; z-index: auto; visibility: inherit; pointer-events: none; } .js[data-sky] #form.is-live .kit { pointer-events: auto; }
+  .js[data-sky] #form .kit .sheet { position: relative; left: 0; right: 0; bottom: auto; max-height: none; overflow: visible; --sheet: rgb(10 36 58 / .64); opacity: 0 !important; translate: 0 26px; transition: opacity .5s linear, translate .8s cubic-bezier(.16, 1, .3, 1); } .js[data-sky] #form.is-live .kit .sheet { opacity: 1 !important; translate: 0 0; }
+  .js[data-sky] #form .form { grid-template-columns: 1fr 1fr; gap: clamp(12px, 1.9svh, 18px) 16px; padding: clamp(16px, 2.3svh, 22px) 18px clamp(14px, 2.1svh, 20px); } [data-sky] #form .form-head { padding-right: 0; }
+  [data-sky] .f input { min-width: 0; text-overflow: ellipsis; } [data-sky] .f input::placeholder { text-overflow: ellipsis; }
+  [data-sky] #form .send { flex-direction: row; align-items: center; gap: 14px; } [data-sky] #form .send p { font-size: 12px; line-height: 1.55; text-wrap: balance; } [data-sky] #form .f { position: relative; } [data-sky] #form .f b { position: absolute; left: 0; top: 100%; margin: 2px 0 0; font-size: 11px; line-height: 1; white-space: nowrap; } [data-sky] #form .send .btn { flex: none; }
+}
+@media (max-width: 760px) and (min-height: 520px) and (max-height: 640px) { [data-sky] #form .form-head, [data-sky] #form .send p { display: none; } [data-sky] #form .send { justify-content: flex-end; } [data-sky] .f textarea { height: 52px; min-height: 0; } .pick-b { height: 44px; } .pick-k { margin-bottom: 6px; } .pick-l [role=option] { height: 40px; } }
+/* 橫放的手機：中間一顆按鈕，按了表單才升起 */
+@media (max-height: 519.98px) { .js[data-sky] #form .way { left: 0; right: 0; top: 54svh; width: auto; max-width: none; display: grid; justify-items: center; } }
+@media (max-height: 519.98px) and (max-width: 760px), (max-height: 519.98px) and (min-aspect-ratio: 1/1) { .js[data-sky] #form .kit { width: auto; margin: 0; top: 0; bottom: 0; translate: none; } }
+
+/* 主題：一顆長的毛玻璃膠囊，打開是一張清單；清單裡只有一顆水珠，滑到指著的那一項 */
+.pick { position: relative; z-index: 3; } .pick-k { display: block; font-size: 13px; font-weight: 500; letter-spacing: .08em; color: var(--ink-3); margin-bottom: 10px; }
+.pick-b { position: relative; display: flex; align-items: center; justify-content: space-between; width: 100%; height: 50px; padding: 0 8px 0 22px; border-radius: 99px; text-align: left; font: 400 16px/1 var(--title); letter-spacing: .05em; color: #fff; background: linear-gradient(168deg, rgb(255 255 255 / .11), rgb(226 244 255 / .035) 52%, rgb(206 236 252 / .07)); box-shadow: inset 0 0 0 1px rgb(226 241 250 / .30), inset 0 1px .5px rgb(255 255 255 / .30); transition: box-shadow .35s, background-color .35s; }
+.pick-b > span { display: block; line-height: 1.5; } .pick-b > i { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgb(226 241 250 / .30); transition: box-shadow .35s, background-color .35s; } .pick-b svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: rotate .45s cubic-bezier(.16, 1, .3, 1); }
+.pick.is-open .pick-b { box-shadow: inset 0 0 0 1px rgb(226 246 255 / .62), inset 0 1px .5px rgb(255 255 255 / .4); } .pick.is-open svg { rotate: 180deg; } .pick-b:focus-visible { outline-offset: 3px; border-radius: 99px; }
+@media (hover: hover) { .pick-b:hover { box-shadow: inset 0 0 0 1px rgb(226 246 255 / .56), inset 0 1px .5px rgb(255 255 255 / .4); } .pick-b:hover > i { background: rgb(255 255 255 / .10); } }
+.pick-l { position: absolute; left: 0; right: 0; top: calc(100% + 8px); padding: 8px; border-radius: 26px; background: linear-gradient(168deg, rgb(214 238 252 / .16), rgb(150 206 236 / .07)), rgb(13 44 69 / .80); -webkit-backdrop-filter: blur(16px) saturate(1.15); backdrop-filter: blur(16px) saturate(1.15); box-shadow: inset 0 0 0 1px rgb(226 241 250 / .30), inset 0 1px .5px rgb(255 255 255 / .34), 0 22px 50px -14px rgb(3 14 28 / .55); opacity: 0; visibility: hidden; transform: translateY(-8px) scale(.985); transform-origin: 50% 0; transition: opacity .2s linear, transform .38s cubic-bezier(.16, 1, .3, 1), visibility 0s .22s; }
+.pick.is-open .pick-l { opacity: 1; visibility: visible; transform: none; transition: opacity .18s linear, transform .42s cubic-bezier(.16, 1, .3, 1), visibility 0s; }
+.pick-l [role=option] { display: flex; align-items: center; height: 44px; padding: 0 18px 0 44px; border-radius: 20px; font-size: 15px; letter-spacing: .05em; color: rgb(226 240 248 / .82); cursor: pointer; transition: color .25s, background-color .25s, padding-left .42s cubic-bezier(.16, 1, .3, 1); } .pick-l .is-at { color: #fff; background: rgb(255 255 255 / .085); padding-left: 49px; } .pick-l [aria-selected=true]::after { content: ""; margin-left: auto; width: 11px; height: 6px; border: solid rgb(198 236 250 / .95); border-width: 0 0 1.5px 1.5px; rotate: -45deg; translate: 0 -2px; }
+/* 水珠：上暗下亮，和天上的水滴同一個樣子 */
+.pick-dew { position: absolute; left: 26px; top: -6.5px; width: 13px; height: 13px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 31% 26%, #fff 0 9%, rgb(255 255 255 / 0) 20%), radial-gradient(circle at 62% 82%, rgb(206 240 255 / .95), rgb(150 208 236 / .35) 42%, rgb(70 128 168 / .30) 74%); box-shadow: inset 0 0 0 1px rgb(236 249 255 / .86), 0 2px 6px rgb(4 18 34 / .35); transition: translate .46s cubic-bezier(.3, 1.35, .45, 1); }
+[data-sky] .form-head { justify-content: flex-start; }
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) { .pick-b { height: 42px; } .pick-l [role=option] { height: 36px; } }
+/* 矮的筆電螢幕：表單收緊一點、往下讓開頂列 */
+@media (min-width: 761px) and (min-height: 521px) and (max-height: 720px) and (min-aspect-ratio: 1/1) { .js[data-sky] #form .kit { top: calc(50svh + 30px); } .js[data-sky] #form .form { padding-top: 20px; padding-bottom: 20px; gap: 11px 24px; } .pick-b { height: 44px; } .pick-k { margin-bottom: 7px; } .pick-l [role=option] { height: 38px; } .pick-dew { top: -6.5px; } }
+html:not(.js) .pick:not(.is-live) .pick-l { position: static; opacity: 1; visibility: visible; transform: none; margin-top: 8px; }
+@media (prefers-reduced-transparency: reduce) { .pick-l { background: #1a4661; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.sent [tabindex="-1"]:focus { outline: none; }   /* 送出後程式把焦點移到這裡，給報讀軟體用，不用畫框 */

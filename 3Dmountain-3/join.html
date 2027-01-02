@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-go="join" data-home="index.html" data-page-turn data-load-at=".5 .5 1.7778" data-load-at-m=".5 .46 .4621" data-turn-pic="join-contact/join.webp?v=3" data-turn-pic-m="join-contact/join-m.webp?v=3">
+<html lang="zh-Hant" data-go="join" data-home="index.html" data-page-turn>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -21,14 +21,7 @@ var c=navigator.connection,E=w.__EARLY__={};if(c&&c.saveData)return;var m=innerW
 <link rel="modulepreload" href="join-contact/land.js?v=2">
 <link rel="modulepreload" href="join-contact/mist.js?v=1">
 <link rel="modulepreload" href="join-contact/flock.js?v=1">
-<script>/* 換頁的進場（turn/turn.js，2027-01-01）：上一頁水裡那張圖，就是這一頁的第一個畫面，照同一個時鐘接著推近。一定要在 <head> 裡、turn.js 的前面 */
-(function(d,w){var h=d.documentElement,S,k,i,n;try{S=sessionStorage;k=JSON.parse(S.getItem("fi-turn"));["","-p","-x"].forEach(function(e){S.removeItem("fi-turn"+e)})}catch(e){}n=(performance.getEntriesByType("navigation")[0]||{}).type;
-if(!k||!k.u||!h.hasAttribute("data-page-turn")||/[?&]turn=0(&|$)/.test(location.search)||Date.now()-k.t>15e3||n&&n!=="navigate")return;
-w.__TURN_IN__=k;h.classList.add("is-turned","turn-first");n=d.createElement("style");n.textContent="html.turn-first body{visibility:hidden}";h.appendChild(n);n=w.requestAnimationFrame.bind(w);n(function(){n(function(){h.classList.remove("turn-first")})});i=d.createElement("img");i.id="turn-still";i.alt="";i.decoding="sync";i.src=k.u;
-i.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;max-width:none;margin:0;object-fit:cover;background:#0b2033;z-index:2147483645;pointer-events:none";h.appendChild(i);
-w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)return;a=e.animate(a[0],a[1]);a.startTime=performance.now()-(Date.now()-k.c);a.onfinish=function(){a.cancel()}})};w.__TURN_PUSH__(i)})(document,window)</script>
-<script src="turn/load.js?v=flow-1"></script>
-<script defer src="turn/turn.js?v=flow-2"></script>
+<script src="turn/pass.js?v=go-1"></script><!-- 換頁（2027-01-02 第三版）：退場 → 載入圓環 → 水面打開。說明寫在檔案最上面；不要加 defer -->
 <style>:root { --n: 5; } @media (min-aspect-ratio: 1/1) { .js #apply.mid .way { top: 81vh; top: 81svh; } #apply.mid > .veil { background: radial-gradient(50% 30% at 50% 86%, rgb(7 24 39 / .50), rgb(7 24 39 / .28) 50%, rgb(7 24 39 / 0)); } } @media (max-height: 520px) and (min-aspect-ratio: 1/1) { .js #apply.mid .way { top: 46vh; left: 7vw; right: auto; text-align: left; } #apply .go { justify-content: flex-start; } #apply .go > * { flex: none; padding-left: 16px; padding-right: 16px; } #apply.mid > .veil { display: none; } .js #benefits.has-kit:not(.mid) .way { top: 50vh; left: 7vw; right: auto; } .js #benefits .kit { left: auto; right: 24px; width: 52vw; top: 50%; bottom: auto; translate: 0 -50%; } .js #together:not(.mid) .way { top: 50vh; } } @media (max-height: 520px) and (max-width: 760px) and (min-aspect-ratio: 1/1) { .js .mid:first-child .way { top: 67vh; } }</style>
 </head>
 <body>

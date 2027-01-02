@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-page-turn data-turn-seamless data-turn-move="turn/move/about.webp?v=flow-1" data-turn-move-m="turn/move/about-m.webp?v=flow-1" data-turn-flow="1,.11,1.3,.0046,.9" data-load-at=".5 .5 2.4" data-load-at-m=".5 .46 .75" data-turn-pic="about2/posters/river-A.webp?v=mid-1" data-turn-pic-bare="about2/posters/river-A-bare.webp?v=1" data-turn-pic-bare-m="about2/posters/river-A-bare-m.webp?v=1" data-turn-glow="river" data-turn-pic-m="about2/posters/river-A-tall.webp?v=mid-1">
+<html lang="zh-Hant" data-page-turn>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<!-- 無縫換頁（2027-01-02）：換頁過來時不出現圓環，背景 → 標題 → 主角 → 介面依序進場。開關是 html 標籤上的 data-turn-seamless -->
 <!-- 這一頁的 3D 檔案：上一頁先抓好（電腦 / 手機）。檔名或 ?v= 改了，這裡要跟著改 -->
 <meta name="turn-files" content="index-v4/world/world.json index-v4/world/c1-4096.avif index-v4/world/s1-1024.webp index-v4/world/c0-1024.webp index-v4/world/s0-256.webp index-v4/world/c2-1024.webp index-v4/world/s2-256.webp index-v4/world/c3-1024.webp index-v4/world/s3-256.webp index-v4/world/c4-1024.webp index-v4/world/s4-256.webp index-v4/world/c5-1024.webp index-v4/world/s5-256.webp index-v4/world/c6-1024.webp index-v4/world/s6-256.webp index-v4/world/c7-1024.webp index-v4/world/s7-256.webp index3/shore-1228.bin index-v4/water/river-info.json index-v4/water/river-mesh.bin index-v4/water/river-map.webp index-v4/water/river-tile.webp index-v4/water/sea-far.webp index-v4/water/sea-cirrus.webp index-v4/life/grass.json index-v4/life/grass.bin about2/valley/drop-env.webp about2/valley/weather.webp about2/valley/detail.webp about2/valley/sea-weather.webp">
 <meta name="turn-files-m" content="index-v4/world/world.json index-v4/world/c1-2048.avif index-v4/world/s1-512.webp index-v4/world/c0-1024.webp index-v4/world/s0-256.webp index-v4/world/c2-1024.webp index-v4/world/s2-256.webp index-v4/world/c3-1024.webp index-v4/world/s3-256.webp index-v4/world/c4-1024.webp index-v4/world/s4-256.webp index-v4/world/c5-1024.webp index-v4/world/s5-256.webp index-v4/world/c6-1024.webp index-v4/world/s6-256.webp index-v4/world/c7-1024.webp index-v4/world/s7-256.webp index3/shore-1228.bin index-v4/water/river-info.json index-v4/water/river-mesh.bin index-v4/water/river-map.webp index-v4/water/river-tile.webp index-v4/water/sea-far.webp index-v4/water/sea-cirrus.webp index-v4/life/grass.json index-v4/life/grass.bin about2/valley/drop-env.webp about2/valley/weather.webp about2/valley/detail.webp about2/valley/sea-weather.webp">
@@ -16,17 +15,8 @@
 <link rel="stylesheet" href="type/type.css?v=e6a309f09">
 
 <link rel="stylesheet" href="about2/page.css?v=calm-1"><link rel="stylesheet" href="about2/ui.css?v=calm-1"><link rel="stylesheet" href="turn/menu.css?v=1" media="print" onload="this.media='all'">
-<script>/* 換頁的進場（turn/turn.js，2027-01-01）：上一頁水裡那張圖，就是這一頁的第一個畫面，照同一個時鐘接著推近。一定要在 <head> 裡、turn.js 的前面 */
-(function(d,w){var h=d.documentElement,S,k,i,n,H=null;try{H=w.parent!==w&&w.parent.__FI_SHELL__&&w.parent.__FI_SHELL__.note(w)}catch(e){}if(H){var q=[],g=function(e){if(e&&e.animate)H.z.forEach(function(a){a=e.animate(a[0],a[1]);a.startTime=performance.now()-(Date.now()-H.c);a.onfinish=function(){a.cancel()}})};w.__TURN_IN__=H;w.__TURN_GATE__=H.host.gate;h.classList.add("is-turned","turn-wait");h.setAttribute("data-from","change");h.style.overscrollBehavior="none";i=d.createElement("base");i.target="_top";d.head.appendChild(i);w.__FI_PUSH__=w.__TURN_PUSH__=function(e){H.c?g(e):q.push(e)};H.host.go=function(p){H.push=p;q.splice(0).forEach(g);H.host.run&&H.host.run(p)};H.host.gate.then(function(){h.classList.remove("turn-wait")});if(H.push)H.host.go(H.push);return}
-try{S=sessionStorage;k=JSON.parse(S.getItem("fi-turn"));["","-p","-x"].forEach(function(e){S.removeItem("fi-turn"+e)})}catch(e){}n=(performance.getEntriesByType("navigation")[0]||{}).type;
-if(!k||!k.u||!h.hasAttribute("data-page-turn")||/[?&]turn=0(&|$)/.test(location.search)||Date.now()-k.t>15e3||n&&n!=="navigate")return;
-w.__TURN_IN__=k;h.classList.add("is-turned","turn-first");n=d.createElement("style");n.textContent="html.turn-first body{visibility:hidden}";h.appendChild(n);n=w.requestAnimationFrame.bind(w);n(function(){n(function(){h.classList.remove("turn-first")})});i=d.createElement("img");i.id="turn-still";i.alt="";i.decoding="sync";i.src=k.u;
-i.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;max-width:none;margin:0;object-fit:cover;background:#0b2033;z-index:var(--fi-z,1);pointer-events:none";h.appendChild(i);
-w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)return;a=e.animate(a[0],a[1]);a.startTime=performance.now()-(Date.now()-k.c);a.onfinish=function(){a.cancel()}})};w.__TURN_PUSH__(i);h.setAttribute("data-from","change");w.__FI_PUSH__=w.__TURN_PUSH__})(document,window)</script>
-<script src="turn/water.js?v=flow-2"></script>
-<script src="turn/load.js?v=flow-1"></script>
+<script src="turn/pass.js?v=go-1"></script><!-- 換頁（2027-01-02 第三版）：退場 → 載入圓環 → 水面打開。說明寫在檔案最上面；不要加 defer -->
 <script>document.documentElement.dataset.iv = "load";</script>
-<script defer src="turn/turn.js?v=flow-2"></script>
 <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="about2/posters/river-A.webp?v=mid-1" media="(orientation: landscape)"><link rel="preload" as="image" type="image/webp" fetchpriority="high" href="about2/posters/river-A-tall.webp?v=mid-1" media="(orientation: portrait)">
 <script type="importmap">
 {
@@ -74,13 +64,6 @@ setTimeout(function(){if(V.hands===0)try{V.hands=new Worker("about2/3d/valley/co
 var at=q.has("u")||location.hash.length>1;g("index-v4/world/","world.json");if(!at)g("index-v4/world/",(lite?"c1-2048.avif s1-512.webp":"c1-4096.avif s1-1024.webp")+" c0-1024.webp s0-256.webp c2-1024.webp s2-256.webp"+[3,4,5,6,7].map(function(i){return" c"+i+"-1024.webp s"+i+"-256.webp"}).join(""),1);
 g("index3/","shore-1228.bin");g("index-v4/water/","river-info.json river-mesh.bin river-map.webp river-tile.webp sea-far.webp sea-cirrus.webp");g("index-v4/life/","grass.json grass.bin");g("about2/valley/","drop-env.webp weather.webp detail.webp sea-weather.webp")})(window,document)</script>
 <link rel="modulepreload" href="about2/page.js?v=calm-1"><link rel="modulepreload" href="about2/3d/engine.js?v=flow-1"><link rel="modulepreload" href="about2/3d/ball.js?v=edge-1"><link rel="modulepreload" href="about2/3d/beads.js?v=630633ec9"><link rel="modulepreload" href="about2/3d/glass.glsl.js?v=188945f8a"><link rel="modulepreload" href="about2/3d/gpu.js?v=calm-1"><link rel="modulepreload" href="about2/3d/plan.js?v=mid-1"><link rel="modulepreload" href="about2/3d/post.js?v=9b30b33d2"><link rel="modulepreload" href="about2/3d/stations.js?v=f86c53944"><link rel="modulepreload" href="about2/3d/track.js?v=63da071d6"><link rel="modulepreload" href="about2/3d/twins.js?v=2bad879ea"><link rel="modulepreload" href="about2/3d/valley/feed.js?v=e4191064a"><link rel="modulepreload" href="about2/3d/valley/flight.js?v=40551c4c1"><link rel="modulepreload" href="about2/3d/valley/grass.js?v=calm-1"><link rel="modulepreload" href="about2/3d/valley/gulls.js?v=b5bbb35e6"><link rel="modulepreload" href="about2/3d/valley/light.js?v=e8017425f"><link rel="modulepreload" href="about2/3d/valley/look.js?v=8da258f0a"><link rel="modulepreload" href="about2/3d/valley/mirror.js?v=see-1"><link rel="modulepreload" href="about2/3d/valley/pack.js?v=f72150ee1"><link rel="modulepreload" href="about2/3d/valley/path.js?v=63f423ea8"><link rel="modulepreload" href="about2/3d/valley/river.js?v=see-1"><link rel="modulepreload" href="about2/3d/valley/sea.js?v=b0abd5cc4"><link rel="modulepreload" href="about2/3d/valley/sky.js?v=0b8d9df1a"><link rel="modulepreload" href="about2/3d/valley/valley.js?v=see-1"><link rel="modulepreload" href="about2/3d/valley/water.js?v=7ae92f8fe"><link rel="modulepreload" href="about2/3d/valley/world.js?v=see-1">
-<style>/* 無縫換頁：背景 → 標題 → 主角 → 導覽、刻度、圓盤，依序進場。介面輪到了才畫，一次一個（in-top／nav／rail／tele／foot 由 turn.js 的 parts 依序加上） */
-.is-turned:not(.is-all) :is(.iv-brand, .iv-head, .ux-line, .ux-lid, .ux-nav, .ux-rail, .ux-tele, .iv-hint, .ux-pill, .ux-sound) { transition: opacity .8s cubic-bezier(.45, 0, .55, 1) !important; }
-.is-turned:not(.is-all, .in-top) :is(.iv-brand, .iv-head, .ux-line, .ux-lid), .is-turned:not(.is-all, .in-nav) :is(.ux-nav), .is-turned:not(.is-all, .in-rail) :is(.ux-rail), .is-turned:not(.is-all, .in-tele) :is(.ux-tele), .is-turned:not(.is-all, .in-foot) :is(.iv-hint, .ux-pill, .ux-sound) { opacity: 0 !important; }
-/* 左右兩邊的暗影：上一頁那張圖沒有，慢慢浮出來，不要一格就變暗 */
-.is-turned .iv-veil { animation: veil-in 1s linear backwards; } @keyframes veil-in { from { opacity: 0; } }
-/* 網路慢的時候圓環才會出來：標題已經在上面了，圓環小一圈，套住水滴、不壓到字 */
-html #turn-load.is-quiet .tl-dial { --d: 150px; } #turn-load.is-quiet p { font-size: 24px; } #turn-load.is-quiet p small { font-size: 11px; bottom: 3px; }</style>
 </head>
 <body>
 <picture id="fi-first" class="iv-first" aria-hidden="true"><source media="(orientation: portrait)" srcset="about2/posters/river-A-tall.webp?v=mid-1"><img src="about2/posters/river-A.webp?v=mid-1" alt="" fetchpriority="high" decoding="sync"></picture>
@@ -97,7 +80,6 @@ html #turn-load.is-quiet .tl-dial { --d: 150px; } #turn-load.is-quiet p { font-s
     </div>
     <a class="iv-hint" href="#insight"><span><span class="is-wheel">向下滾動</span><span class="is-touch">向上滑動</span></span><i class="ux-nod"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></i></a>
   </section>
-  <script>if (document.documentElement.classList.contains("is-quiet")) Promise.resolve(window.__TURN_GATE__).then(() => requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById("top").classList.add("is-on"))));</script>
   <section class="iv-sec iv-stop" id="insight" data-at="right" data-picture="inner-v3-3/pictures/about-insight.webp" data-picture-tall="inner-v3-3/pictures/about-insight-m.webp" data-small="inner-v3-3/pictures/about-insight-s.webp" data-small-tall="inner-v3-3/pictures/about-insight-m-s.webp" data-map="inner-v3-3/pictures/about-insight-map.webp" data-map-tall="inner-v3-3/pictures/about-insight-m-map.webp" data-focus="50 50" data-focus-tall="50 50" data-name="INSIGHT" data-name-zh="洞察市場" style="--pic:url(../inner-v3-3/pictures/about-insight.webp)">
     <div class="iv-say">
       <h2 lang="en"><b>INSIGHT</b> WITH DISCIPLINE</h2>

@@ -21,7 +21,7 @@
        4. <nav class="pair">：上一則（較新）、下一則（較舊），沒有就整個 <a> 拿掉
      最新消息頁的每一則，<a href="…"> 填這一頁的網址就會用水面轉場過來。 -->
 <link rel="stylesheet" href="type/type.css?v=e6a309f09">
-<link rel="stylesheet" href="news-ui/ui.css?v=menu-1"><link rel="stylesheet" href="turn/menu.css?v=1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="news-ui/ui.css?v=seam-2"><link rel="stylesheet" href="turn/menu.css?v=1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="news-ui/article.css?v=turn-1">
 <script>/* 換頁的進場（turn/turn.js，2027-01-01）：上一頁水裡那張圖，就是這一頁的第一個畫面，照同一個時鐘接著推近。一定要在 <head> 裡、turn.js 的前面 */
 (function(d,w){var h=d.documentElement,S,k,i,n;try{S=sessionStorage;k=JSON.parse(S.getItem("fi-turn"));["","-p","-x"].forEach(function(e){S.removeItem("fi-turn"+e)})}catch(e){}n=(performance.getEntriesByType("navigation")[0]||{}).type;
@@ -29,13 +29,15 @@ if(!k||!k.u||!h.hasAttribute("data-page-turn")||/[?&]turn=0(&|$)/.test(location.
 w.__TURN_IN__=k;h.classList.add("is-turned","turn-first");n=d.createElement("style");n.textContent="html.turn-first body{visibility:hidden}";h.appendChild(n);n=w.requestAnimationFrame.bind(w);n(function(){n(function(){h.classList.remove("turn-first")})});i=d.createElement("img");i.id="turn-still";i.alt="";i.decoding="sync";i.src=k.u;
 i.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;max-width:none;margin:0;object-fit:cover;background:#0b2033;z-index:1;pointer-events:none";h.appendChild(i);
 w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)return;a=e.animate(a[0],a[1]);a.startTime=performance.now()-(Date.now()-k.c);a.onfinish=function(){a.cancel()}})};w.__TURN_PUSH__(i)})(document,window)</script>
-<script src="turn/load.js?v=seam-1"></script>
+<script src="turn/load.js?v=seam-2"></script>
 <script>document.documentElement.classList.add("js")</script>
-<script defer src="turn/turn.js?v=seam-1"></script>
+<script defer src="turn/turn.js?v=seam-2"></script>
 <script type="importmap">{ "imports": { "three": "./versions/rise-smooth-20261215/vendor/three@0.170.0/build/three.module.min.js" } }</script>
 <style>/* 無縫換頁：背景 → 標題 → 主角 → 導覽、刻度、圓盤，依序進場。介面輪到了才畫，一次一個（in-top／nav／rail／tele／foot 由 turn.js 的 parts 依序加上） */
-.is-turned:not(.is-all) :is(.cm-brand, .cm-headline, .cm-links, .cm-burger, .cm-lid, .v5-top-nav, .v5-rail, .v5-rail-in, .v5-tele, .hint, .cm-sound) { transition: opacity .7s linear; }
+.is-turned:not(.is-all) :is(.cm-brand, .cm-headline, .cm-links, .cm-burger, .cm-lid, .v5-top-nav, .v5-rail, .v5-rail-in, .v5-tele, .hint, .cm-sound) { transition: opacity .8s cubic-bezier(.45, 0, .55, 1) !important; }
 .is-turned:not(.is-all, .in-top) :is(.cm-brand, .cm-headline, .cm-links, .cm-burger, .cm-lid), .is-turned:not(.is-all, .in-nav) :is(.v5-top-nav), .is-turned:not(.is-all, .in-rail) :is(.v5-rail, .v5-rail-in), .is-turned:not(.is-all, .in-tele) :is(.v5-tele), .is-turned:not(.is-all, .in-foot) :is(.hint, .cm-sound) { opacity: 0 !important; }
+/* 文字底下的暗影：上一頁那張海面沒有，跟著標題慢慢浮出來，不要一格就蓋上去 */
+.is-turned .shade { animation: shade-in 1.1s cubic-bezier(.45, 0, .55, 1) backwards; } @keyframes shade-in { from { opacity: 0; } }
 /* 照片那片玻璃：等照片解好，在標題後面浮上來 */
 .is-turned.js .post-pic > .slab { opacity: 0; translate: 0 60px; scale: .965; } .is-turned.js.in-pic .post-pic > .slab { opacity: 1; translate: 0 0; scale: 1; transition: opacity .9s linear .42s, translate 1.6s var(--out) .42s, scale 1.6s var(--out) .42s; }
 .is-turned .is-in .post-words > * { transition-duration: .7s, 1.2s; }</style>

@@ -30,8 +30,8 @@ if(!k||!k.u||!h.hasAttribute("data-page-turn")||/[?&]turn=0(&|$)/.test(location.
 w.__TURN_IN__=k;h.classList.add("is-turned","turn-first");n=d.createElement("style");n.textContent="html.turn-first body{visibility:hidden}";h.appendChild(n);n=w.requestAnimationFrame.bind(w);n(function(){n(function(){h.classList.remove("turn-first")})});i=d.createElement("img");i.id="turn-still";i.alt="";i.decoding="sync";i.src=k.u;
 i.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;max-width:none;margin:0;object-fit:cover;background:#0b2033;z-index:2147483645;pointer-events:none";h.appendChild(i);
 w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)return;a=e.animate(a[0],a[1]);a.startTime=performance.now()-(Date.now()-k.c);a.onfinish=function(){a.cancel()}})};w.__TURN_PUSH__(i)})(document,window)</script>
-<script src="turn/load.js?v=seam-1"></script>
-<script defer src="turn/turn.js?v=seam-1"></script>
+<script src="turn/load.js?v=seam-2"></script>
+<script defer src="turn/turn.js?v=seam-2"></script>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
@@ -122,7 +122,7 @@ html:not(.js) .st { position: relative; padding: 12vh 8vw; } html:not(.js) .plat
 .is-quiet #top { visibility: visible !important; } .is-turned #top .l > * { animation: line-in 1.15s cubic-bezier(.16, .84, .24, 1) .03s backwards; } .is-turned #top .zh .l > * { animation-delay: .11s; } .is-turned #top .say .l > * { animation-delay: .19s; }
 @keyframes line-in { from { transform: translate3d(0, 112%, 0); opacity: 0; } 60% { opacity: 1; } }
 /* 介面：輪到了才畫，一次一個。第一次來的瀏覽器畫每一種都要準備幾十毫秒，分開就看不出來 */
-.is-turned:not(.is-all) :is(.ux-brand, .ux-head, .ux-line, .ux-lid, .ux-nav, .ux-rail, .ux-tele, .ux-hint, .ux-pill, .ux-sound) { transition: opacity .7s linear; }
+.is-turned:not(.is-all) :is(.ux-brand, .ux-head, .ux-line, .ux-lid, .ux-nav, .ux-rail, .ux-tele, .ux-hint, .ux-pill, .ux-sound) { transition: opacity .8s cubic-bezier(.45, 0, .55, 1) !important; }
 .is-turned:not(.is-all, .in-top) :is(.ux-brand, .ux-head, .ux-line, .ux-lid), .is-turned:not(.is-all, .in-nav) .ux-nav, .is-turned:not(.is-all, .in-rail) .ux-rail, .is-turned:not(.is-all, .in-tele) .ux-tele, .is-turned:not(.is-all, .in-foot) :is(.ux-hint, .ux-pill, .ux-sound) { opacity: 0 !important; }</style>
 </head>
 <body>

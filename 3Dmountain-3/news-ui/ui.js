@@ -110,7 +110,6 @@ function glide(y, ms = 1150) {
   const f = t => { const k = Math.min(1, (t - t0) / ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; scrollTo(0, a + (y - a) * e); ride = k < 1 ? requestAnimationFrame(f) : 0; }; ride = requestAnimationFrame(f);
 }
 F.glide = glide; const halt = () => { cancelAnimationFrame(ride); ride = 0; };
-$('toAll').addEventListener('click', e => { e.preventDefault(); glide(listTop()); });
 for (const k of ['touchstart', 'pointerdown', 'keydown']) addEventListener(k, halt, { passive: true });
 
 /* 捲動：上面那條往下讀時讓開、往回捲再出來；兩側在列表收起來 */

@@ -33,6 +33,8 @@
   img = d.getElementById("turn-still");
   if (!img) { img = new Image; img.alt = ""; img.decoding = "async"; img.className = "is-wait"; var p = (w.innerWidth < w.innerHeight * .8 && h.getAttribute("data-turn-pic-m")) || h.getAttribute("data-turn-pic"); if (p) { img.src = p; img.decode().then(function () { img.className = ""; }, function () { }); } } else if (quiet) { img.style.zIndex = 1; img.style.opacity = .997; }      /* 無縫：圖留在字的底下、3D 的上面。.997：全不透明的話瀏覽器會略過底下的 3D，化開那一格才第一次畫，會頓 0.1 秒 */ else img.id = "";
   if (!quiet) L.insertBefore(img, ring); h.appendChild(L);
+  /* 推近從這一頁真的畫出第一格才開始算：瀏覽器換頁停多久都不會往前跳（2027-01-02）。r ＝ 上一頁也是這一套（暫存裡的舊程式沒有寫，照舊） */
+  if (came && came.r && came.z) raf(function () { came.c = Date.now(); [img, glow].forEach(function (e) { if (e) e.getAnimations().forEach(function (a) { a.startTime = now(); }); }); });
   if (quiet) setTimeout(function () { if (over || A.asked || A.rested) return; late = true; L.classList.add("is-late"); }, T.patience);
   /* 圖裡有水滴的頁面：圓環套在那顆水滴上（<html data-load-at="橫 直 圖的寬高比">，手機的圖 data-load-at-m），水面也就從水滴打開 */
   function place() {

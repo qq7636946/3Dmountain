@@ -15,7 +15,7 @@
   if (W.__TURN__) return;
   /* 可以調的數字（毫秒）：out 蓋滿、back 打開、still 圖化開、calm 最多等 3D 順下來多久；words＝打開到幾成字回來；hold＝水面張到幾成，底下的 3D 先停 */
   const T = { wait: 80, out: 1120, back: 1100, words: .55, hold: .3, still: 700, calm: 1500, giveUp: 9000, load: 1050, melt: 520, stuck: 6000 },
-    PUSH = { from: 1.12, ms: 4200, ease: [.25, .46, .45, .94], out: 1.1 }, /* 從多大推到剛好、多久、快慢；out＝水邊離開畫面多遠就換網址。和首頁 index3/turn.js 同一組 */
+    PUSH = { from: 1.105, rest: 1.046, ms: 1000, ease: [.25, .46, .45, .94], drift: .016, ms3: 3000, ms2: 3600, ease2: [.35, .12, .4, 1], out: 1.1 }, /* 按下去從 from 推到 rest（ms、ease），下一頁 rest → 剛好（ms2、ease2）；drift、ms3＝網路慢、還沒換過去時慢慢漂；out＝水邊離開畫面多遠就換網址。和首頁 index3/turn.js 同一組 */
     PIC = "turn/news.webp?v=1", PICM = "images/news/article-sea-tall.webp"; /* 回上一頁時兩頁都用的海面：橫的、直的（網站根目錄）*/
   const ON = !/[?&]turn=0(&|$)/.test(loc.search) && html.hasAttribute("data-page-turn"), KEY = "fi-turn",
     DIR = loc.pathname.replace(/[^/]*$/, ""), ROOT = DIR, HERE = (loc.pathname.slice(DIR.length) || "index.html") + loc.search, less = matchMedia("(prefers-reduced-motion: reduce)"),
@@ -39,13 +39,13 @@ return mix(c0,mix(c,vec3(.010,.040,.075),.42*smoothstep(1.15,0.,length(q))+.30*s
 void main(){
 if(o>=1.){C=rev>.5?vec4(0.):vec4(deep(pic(v)),1.);return;}
 vec2 asp=vec2(aspect,1.),q=(v-.5)*asp,qc=q-hole,cu=.5+hole/asp,wn=vec2(0.);
-float r=length(qc),live=1.-smoothstep(.88,1.,o),fw=mix(.03,.06,o),ang=atan(qc.y,qc.x),cr=.5,grit=.5,L=0.;
+float r=length(qc),live=1.-(rev>.5?smoothstep(.88,1.,o):smoothstep(.80,.92,o)),fw=mix(.03,.06,o),ang=atan(qc.y,qc.x),cr=.5,grit=.5,L=0.;
 float n=.5*sin(ang*2.+clock*.31)+.3*sin(ang*3.-clock*.23+1.3)+.2*sin(ang*5.+clock*.41+2.1),ring=sin(r*80.-clock*2.6);
 float d=(ap-r*(1.+.07*n)-.006*ring*live)/fw,band=exp(-abs(d)/1.6)*live*born;bool near=abs(d)<9.;
 if(near){cr=vnoise(q*vec2(22.,14.)+vec2(clock*.2,-clock*.3))*.6+vnoise(q*vec2(55.,34.)-vec2(clock*.45,clock*.15))*.4;
 wn=vec2(vnoise(q*28.+vec2(clock*.35,0.)),vnoise(q*28.+vec2(4.7,clock*.3)))-.5;
 grit=vnoise(q*38.+vec2(0.,clock*.5))*.65+vnoise(q*120.-vec2(clock*.4,0.))*.35;}
-vec2 fe=abs(v-.5);float bulge=mix(.22,0.,o)*smoothstep(0.,.15,.5-max(fe.x,fe.y)),z=sqrt(max(.06,1.-r*r/max(.0004,ap*ap)));
+vec2 fe=abs(v-.5);float bulge=mix(.22,0.,rev>.5?o:min(1.,o/.92))*smoothstep(0.,.15,.5-max(fe.x,fe.y)),z=sqrt(max(.06,1.-r*r/max(.0004,ap*ap)));
 vec2 u=rev>.5?v+(qc/max(r,.001))*ring*.006*band/asp+wn*.016*band/asp:cu+(v-cu)*(1.+bulge*(2./(1.+z)-1.))+wn*.012*band/asp;
 vec3 raw=pic(1.-abs(1.-abs(u)));float glint=smoothstep(.42,.9,dot(raw,vec3(.24,.57,.19)));
 float inner=smoothstep(0.,1.,d+(grit-.5)*1.1+(hash(floor(q*260.))-.5)*.12+glint*(rev>.5?-.6:.6)+(cr-.5)*.5),side=rev>.5?1.-inner:inner,land=1.-side;
@@ -79,9 +79,12 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   }
   /* 推近：畫布和圖片（CSS）用同一條曲線、同一個起點，換手的時候看不出來 */
-  let since = 0, clock0 = 0, rim = 0; const bez = ([a, b, c, d]) => t => { if (t <= 0 || t >= 1) return Math.min(1, Math.max(0, t)); let p = t; for (let i = 0; i < 8; i++) { const q = 1 - p, x = 3 * q * q * p * a + 3 * q * p * p * c + p * p * p - t; p -= x / (3 * q * q * a + 6 * q * p * (c - a) + 3 * p * p * (1 - c)); } const q = 1 - p; return 3 * q * q * p * b + 3 * q * p * p * d + p * p * p; }, curve = bez(PUSH.ease),
-    zoom = () => since ? PUSH.from + (1 - PUSH.from) * curve((performance.now() - since) / PUSH.ms) : 1,
-    KEYS = [[[{ transform: `scale(${PUSH.from})` }, { transform: "scale(1)" }], { duration: PUSH.ms, fill: "both", easing: `cubic-bezier(${PUSH.ease})` }]];
+  let since = 0, leg, rim = 0; const bez = ([a, b, c, d]) => t => { if (t <= 0 || t >= 1) return Math.min(1, Math.max(0, t)); let p = t; for (let i = 0; i < 8; i++) { const q = 1 - p, x = 3 * q * q * p * a + 3 * q * p * p * c + p * p * p - t; p -= x / (3 * q * q * a + 6 * q * p * (c - a) + 3 * p * p * (1 - c)); } const q = 1 - p; return 3 * q * q * p * b + 3 * q * p * p * d + p * p * p; }, c1 = bez(PUSH.ease), c2 = bez(PUSH.ease2), mix = (a, b, k) => a + (b - a) * k,
+    /* 兩段：這一頁 from → rest，一換網址剛好慢到幾乎停住（之後只剩 drift 慢慢漂）；下一頁從那個大小接著慢慢起步。換網址那 0.1～0.3 秒畫面會停，兩邊都慢，就不會跳（2027-01-02） */
+    out = t => t < PUSH.ms ? mix(PUSH.from, PUSH.rest, c1(t / PUSH.ms)) : Math.max(PUSH.rest - PUSH.drift, PUSH.rest - PUSH.drift * (t - PUSH.ms) / PUSH.ms3), go2 = a => t => mix(a, 1, c2(t / PUSH.ms2)),
+    zoom = () => since ? leg(performance.now() - since) : 1,
+    KEYS = [[[{ transform: `scale(${PUSH.from})`, easing: `cubic-bezier(${PUSH.ease})` }, { transform: `scale(${PUSH.rest})`, offset: PUSH.ms / (PUSH.ms + PUSH.ms3) }, { transform: `scale(${PUSH.rest - PUSH.drift})` }], { duration: PUSH.ms + PUSH.ms3, fill: "both" }]],
+    KEYS2 = () => [[[{ transform: `scale(${zoom()})` }, { transform: "scale(1)" }], { duration: PUSH.ms2, fill: "both", easing: `cubic-bezier(${PUSH.ease2})` }]], from2 = z => +/scale\(([\d.]+)/.exec(z?.[0]?.[0]?.[0]?.transform)?.[1] || 1;
   function paint(o, rev, ap = 0, born = 0) {
     const a = box.width / box.height, u = { aspect: [a], o: [o], rev: [rev], ap: [ap], born: [born], clock: [20 + performance.now() / 1e3 % 600], hole: [(at[0] - .5) * a, .5 - at[1]], art: [+art.own, art.own ? art.k : 16 / 9, art.own ? 0 : 1], zm: [zoom()] };
     gl.viewport(0, 0, cv.width, cv.height); for (const k in u) gl[`uniform${u[k].length}f`](U[k], ...u[k]); gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -133,7 +136,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
     if (less.matches || !ready()) { const i = layer(a.src); i.style.opacity = 0; await i.decode().catch(() => { }); await fade(i, 0, 1, 260); hold(true); }
     else {
       size(); at = [x / box.width, y / box.height]; early(a); await sleep(T.wait + t0 - performance.now()); open(0, 0); host.style.visibility = "visible"; let i = layer(a.src), seen = i.decode().catch(() => { }); i.style.opacity = 0;
-      if (a !== SEA) { since = performance.now(); clock0 = Date.now(); i.animate(...KEYS[0]).startTime = since; }   /* 圖先在背後解好，還是透明的；水蓋滿才放出來 */
+      if (a !== SEA) { since = performance.now(); leg = out; i.animate(...KEYS[0]).startTime = since; }   /* 圖先在背後解好，還是透明的；水蓋滿才放出來 */
       await play(T.out, t => { const far = open(t, 0); if (far > T.hold) hold(true); if (far > PUSH.out && i.style.opacity) { i.style.opacity = ""; soon?.(seen); } });
       await seen; await next(); await next(); host.style.visibility = "";
     }
@@ -149,7 +152,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
   }
 
   /* ---------- 換網址 ---------- */
-  const note = a => { try { for (const k of ["-p", "-x"]) sessionStorage.removeItem(KEY + k); sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), from: HERE, c: since ? clock0 : Date.now() - 1e5, dir: a === SEA ? "back" : "fwd", less: 1, ...a !== SEA && { u: a.src }, ...a !== SEA && since && { z: KEYS } })); } catch (e) { warn(e); } };
+  const note = a => { try { for (const k of ["-p", "-x"]) sessionStorage.removeItem(KEY + k); sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), from: HERE, c: since ? Date.now() : Date.now() - 1e5, dir: a === SEA ? "back" : "fwd", less: 1, ...a !== SEA && { u: a.src }, ...a !== SEA && since && { r: 1, z: KEYS2() } })); } catch (e) { warn(e); } };
   const take = () => { try { const k = JSON.parse(sessionStorage.getItem(KEY)); sessionStorage.removeItem(KEY); return k; } catch { return null; } };
   const plain = u => { const x = new URL(u, loc.href); return x.pathname.replace(/index\.html$/, "") + x.search; }, before = url => { const n = W.navigation, i = n?.currentEntry?.index; return i > 0 && plain(n.entries()[i - 1].url) === plain(url); };   /* 上一頁就是要去的那一頁：回去，它還停在剛才的地方 */
   async function go(to, { x = innerWidth / 2, y = innerHeight / 2 } = {}) {
@@ -166,7 +169,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
     await Promise.all([LOAD.full(), calm()]); let went = false; const enter = () => { if (went) return; went = true; LOAD.free(); try { page()?.enter?.({ from: came?.from || "" }); } catch (e) { warn(e); } };
     if (ON && !less.matches && warming) await Promise.race([warming, sleep(600)]); const L = LOAD.el, D = LOAD.dial;
     if (FIRST && ON && !less.matches && !busy && !state && ready() && art === FIRST) {
-      since = came?.z && came.c ? performance.now() - (Date.now() - came.c) : 0; at = [.5, .5]; size(); { const r = D.getBoundingClientRect(); at = [(r.x + r.width / 2) / box.width, (r.y + r.height / 2) / box.height]; } const R = D.offsetWidth * .47; let k = 1;
+      leg = go2(from2(came?.z)); since = came?.z && came.c ? performance.now() - (Date.now() - came.c) : 0; at = [.5, .5]; size(); { const r = D.getBoundingClientRect(); at = [(r.x + r.width / 2) / box.width, (r.y + r.height / 2) / box.height]; } const R = D.offsetWidth * .47; let k = 1;
       open(0, 1); host.style.zIndex = 2147483644; host.style.visibility = "visible"; await next(); await next(); LOAD.img.remove(); L.classList.add("is-open");
       await play(T.load, t => { if (!went && t > .04) LOAD.free(); const far = open(t, 1), r = rim * box.height, o = 1 - Math.min(1, Math.max(0, (r - R * .55) / (R * 1.1))); if (o !== k) { k = o; D.style.transform = `scale(${Math.max(1, (r + 14) / R).toFixed(3)})`; D.style.opacity = o.toFixed(3); } if (far > .2) enter(); });
       enter(); host.style.visibility = ""; host.style.zIndex = ""; LOAD.gone(); since = 0; setTimeout(cool, 1500);

@@ -12,7 +12,7 @@
   --out: cubic-bezier(.16, 1, .3, 1); --soft: cubic-bezier(.22, .61, .36, 1);
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { background: #14304a; scrollbar-width: thin; scrollbar-color: rgb(210 230 240 / .34) transparent; }
+html { background: #14304a; scrollbar-width: none; } /* 和首頁、關於我們、投資項目一樣不露捲軸：換頁過來右邊才不會突然多一條 */
 html.is-locked { overflow: hidden; }
 body { min-height: 100%; color: var(--ink); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }
 i, b, em, small { font-style: normal; font-weight: inherit; } ol, ul { list-style: none; }
@@ -1063,7 +1063,7 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.3; strok
 
 /* 按鈕：第一排 ‹ 閱讀全文 ›，第二排 全部消息 */
 .acts { position: absolute; left: 50%; bottom: clamp(18px, 2.8vh, 34px); transform: translateX(-50%); display: grid; grid-template-columns: auto auto auto; align-items: center; gap: 10px; pointer-events: none; }
-#prev { grid-area: 1 / 1; } #open { grid-area: 1 / 2; } #next { grid-area: 1 / 3; } #toAll { grid-area: 2 / 2; }
+#prev { grid-area: 1 / 1; } #open { grid-area: 1 / 2; } #next { grid-area: 1 / 3; }
 .acts > * { pointer-events: auto; opacity: 0; transition: opacity .9s var(--soft) .35s, background .35s var(--soft), box-shadow .35s var(--soft); } .is-in .acts > * { opacity: 1; }
 .pill, .orb { position: relative; flex: none; height: var(--ctl); border-radius: 999px; color: #fff; background: var(--ios-fill-deep); box-shadow: var(--ios-shadow); -webkit-backdrop-filter: var(--ios-fx); backdrop-filter: var(--ios-fx); }
 .pill { display: inline-flex; align-items: center; justify-content: center; gap: 12px; padding: 0 22px 0 24px; font: 500 var(--fs-btn)/1 var(--sans); letter-spacing: var(--ls-btn); white-space: nowrap; text-shadow: 0 1px 8px rgb(4 18 36 / .28); }
@@ -1119,7 +1119,7 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.3; strok
 
 /* 不能跑 3D：焦點改成一般圖片排開 */
 .no-gl body { background: linear-gradient(rgb(12 44 72 / .55), rgb(12 44 72 / .7)), url(../images/news/sea.webp) center / cover fixed; }
-.no-gl :is(#stage, #words, .acts > :not(#toAll), .v5-top-nav, .v5-rail, .v5-tele) { display: none !important; }
+.no-gl :is(#stage, #words, .acts, .v5-top-nav, .v5-rail, .v5-tele) { display: none !important; }
 .no-gl #focus { position: absolute; left: 0; right: 0; top: 22%; display: flex; gap: 18px; padding: 0 var(--edge); overflow-x: auto; pointer-events: auto; scrollbar-width: none; } .no-gl #focus li { flex: 0 0 min(420px, 78vw); } .no-gl #focus img { width: 100%; height: auto; border-radius: 18px; display: block; } .no-gl #focus :is(.t, time, .c) { display: inline-block; margin: 10px 10px 0 0; font-size: var(--fs-body); font-weight: 500; } .no-gl #focus :is(.s, .b) { display: none; }
 
 /* ==================== 5. 打開一則：玻璃飛到左邊就是照片，字在右邊那一片裡 ==================== */
@@ -1167,7 +1167,7 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.3; strok
 }
 @media (max-height: 480px) and (min-width: 481px) {   /* 橫拿的手機：標題在左上，按鈕一排，其餘留給玻璃 */
   .sheet { --pane-min: 0px; --pane-max: calc(100dvh - 78px - 24px); } .sheet-pic { left: 5vw; width: 42vw; } .sheet-pane { left: 50vw; right: 20px; } .sheet-text { padding: 20px 24px; }
-  .head { left: 50%; right: auto; transform: translateX(-50%); top: 16px; } .head .v4-lead { display: none; } .acts { bottom: 14px; --ctl: 40px; grid-template-columns: repeat(4, auto); } #next { grid-area: 1 / 3; } #toAll { grid-area: 1 / 4; } .all { padding-top: 84px; }
+  .head { left: 50%; right: auto; transform: translateX(-50%); top: 16px; } .head .v4-lead { display: none; } .acts { bottom: 14px; --ctl: 40px; grid-template-columns: repeat(3, auto); } #next { grid-area: 1 / 3; } .all { padding-top: 84px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-property: opacity, visibility, color, background-color !important; transition-duration: .2s !important; transition-delay: 0s !important; animation: none !important; } .w, .w * { transition: none !important; } .cm-glow { display: none; } }
 @media (prefers-reduced-transparency: reduce) { .pill, .orb, .cats, .pages, .sheet-pane { background: rgb(22 58 88 / .96); -webkit-backdrop-filter: none; backdrop-filter: none; } .cm-fog { background: rgb(16 44 70 / .99); -webkit-backdrop-filter: none; backdrop-filter: none; } }

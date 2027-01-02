@@ -1,0 +1,273 @@
+/* 加入我們、聯繫提案（2027-01-02）：排版。字級在 type/type.css，顏色和毛玻璃在 play-invest-2/ui.css，這裡只放版面、卡片和表單。 */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --step: 120vh; --mid: 74vh; --midm: 70vh; --n: 5; --left: 13vw; --right: 8vw; --hair: rgb(226 241 250 / .22); --sheet: rgb(11 38 60 / .50); --frost: blur(18px) saturate(1.15); --r: 28px; }
+html { background: #0c2338; -webkit-text-size-adjust: 100%; scrollbar-width: none; } html::-webkit-scrollbar { display: none; } body { color: var(--ink); font-family: var(--title); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; } button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; } ul, ol { list-style: none; } em { font-style: normal; color: var(--acc); }
+:focus-visible { outline: 1.5px solid var(--acc); outline-offset: 4px; border-radius: 12px; } h1, h2, h3 { outline: none; }
+.say-it { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#stage, .was { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100lvh; display: block; } .was { pointer-events: none; } html:not(.js) #stage, html:not(.js) #route-length { display: none; }
+#route-length { height: calc((var(--n) - 1) * var(--step) + 100vh); height: calc((var(--n) - 1) * var(--step) + 100lvh); pointer-events: none; }
+.plate { display: block; object-fit: cover; } .js .plate { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 0; transition: opacity .3s linear; } .js:not(.gl-on) .plate { visibility: visible; } .js:not(.gl-on) #stage { visibility: hidden; } .js.gl-on .plate { opacity: 0; visibility: hidden; transition: opacity .3s linear, visibility 0s .3s; }
+
+/* 字：每一行從遮罩裡升起 */
+.l { display: block; overflow: hidden; } .l > * { display: block; } .w { display: inline-block; }
+h1, h2 { font-weight: 300; } h1 span, h2 span { font-weight: inherit; }
+.en { display: block; font-size: var(--fs-title); letter-spacing: var(--ls-title); line-height: 1.08; text-transform: uppercase; margin-left: -.045em; } .en .l { padding: 0 .03em; margin: 0 -.03em; } .en.big { font-size: var(--fs-hero); letter-spacing: var(--ls-hero); line-height: 1.04; }
+.zh { display: block; font-size: var(--fs-lead); font-weight: 400 !important; letter-spacing: .06em; line-height: 1.7; margin-top: .72em; } .zh * { font-weight: 400; }
+.say { font-size: var(--fs-body); letter-spacing: .035em; line-height: 1.85; max-width: 21em; margin-top: .6em; color: var(--ink-2); }
+.go { margin-top: 30px; } .go-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+.js .st { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100svh; z-index: 2; pointer-events: none; text-shadow: var(--shade-text); visibility: hidden; perspective: 1500px; } .js .st.is-on { visibility: visible; }
+.js .way { position: absolute; will-change: transform, opacity; left: var(--left); top: 50vh; top: 50svh; translate: 0 -50%; max-width: 31vw; transform-origin: 30% 50%; } .js .st[data-side="l"] .way { left: auto; right: var(--right); width: 31vw; }
+.js .mid .way { left: 24px; right: 24px; top: var(--mid); max-width: none; text-align: center; transform-origin: 50% 50%; } .mid .say { max-width: none; margin-left: auto; margin-right: auto; }
+.js .st.is-live :is(.way a, .way button, .kit) { pointer-events: auto; }
+.js .way .l > * { transition: none; } .js .way.lift .l > * { transition: transform .42s cubic-bezier(.5, 0, .75, .4), opacity .26s linear; transform: translate3d(0, -108%, 0) !important; opacity: 0 !important; } .js .way.lift .go { opacity: 0 !important; transition: opacity .26s linear; } .js .kit.lift, .js .kit.lift .sheet { opacity: 0 !important; transition: opacity .26s linear; }
+.js .way.drop .l > * { transition: transform 1.15s cubic-bezier(.16, .84, .24, 1) calc(var(--i, 0) * 70ms), opacity .7s ease calc(var(--i, 0) * 70ms); } .js .way.drop .go { transition: opacity .9s ease .35s; }
+/* 字後面壓暗的一層：風景照樣清楚，字也讀得到 */
+.veil { position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; background: radial-gradient(64% 92% at 8% 52%, rgb(7 24 39 / .74), rgb(7 24 39 / .46) 42%, rgb(7 24 39 / 0) 78%); } [data-side="l"] > .veil { background: radial-gradient(64% 92% at 92% 52%, rgb(7 24 39 / .74), rgb(7 24 39 / .46) 42%, rgb(7 24 39 / 0) 78%); }
+.mid > .veil { background: radial-gradient(58% 34% at 50% 78%, rgb(7 24 39 / .58), rgb(7 24 39 / .34) 50%, rgb(7 24 39 / 0)); } html:not(.js) .veil { display: none; }
+
+/* 卡片：一整片平的毛玻璃，用細白線分格（只模糊一次，比六張卡片各模糊一次省） */
+.kit { --gap: clamp(18px, 1.55vw, 30px); } .js .kit { position: absolute; top: 50vh; top: 50svh; translate: 0 -50%; right: var(--right); width: min(50vw, 900px); will-change: transform; }
+.sheet { position: relative; border-radius: var(--r); background: linear-gradient(180deg, rgb(226 241 250 / .10), rgb(226 241 250 / .03)), var(--sheet); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); box-shadow: inset 0 0 0 1px var(--hair), 0 24px 70px rgb(4 16 28 / .24); overflow: hidden; text-shadow: none; }
+.cells { display: grid; grid-template-columns: repeat(3, 1fr); } .cells > * { padding: calc(var(--gap) * 1.15) var(--gap) calc(var(--gap) * 1.25); min-height: clamp(150px, 21vh, 230px); display: flex; flex-direction: column; justify-content: flex-end; position: relative; } .cells > *::before { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; border: 0 solid rgb(226 241 250 / .15); border-width: 1px 0 0 1px; pointer-events: none; } .cells > :nth-child(3n + 1)::before { border-left: 0; } .cells > :nth-child(-n + 3)::before { border-top: 0; }
+.cells svg { width: 30px; height: 30px; margin-bottom: auto; fill: none; stroke: #e9f6fb; stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; opacity: .92; }
+.cells h3 { font-size: var(--fs-sub); font-weight: 500; letter-spacing: .04em; line-height: 1.5; margin-top: 18px; } .cells p { font-size: 14px; line-height: 1.7; letter-spacing: .03em; color: var(--ink-2); margin-top: 2px; }
+
+@media (max-aspect-ratio: 1/1) {
+  .js .st:not(.mid) .way { left: 8vw; right: 8vw; width: auto; max-width: none; top: 60vh; top: 60svh; translate: none; transform-origin: 40% 30%; }
+  .veil, [data-side="l"] > .veil { background: linear-gradient(180deg, rgb(7 24 39 / 0) 38%, rgb(7 24 39 / .62) 64%, rgb(7 24 39 / .78)); } .mid > .veil { background: linear-gradient(180deg, rgb(7 24 39 / 0) 46%, rgb(7 24 39 / .58) 74%, rgb(7 24 39 / .66)); }
+  .js .has-kit:not(.mid) .way { top: max(96px, 11svh); } .js .kit { left: 8vw; right: 8vw; width: auto; top: auto; bottom: 12svh; translate: none; }
+  .has-kit > .veil { background: linear-gradient(180deg, rgb(7 24 39 / .62), rgb(7 24 39 / .40) 30%, rgb(7 24 39 / .30) 60%, rgb(7 24 39 / .55)) !important; }
+}
+@media (max-width: 760px) {
+  :root { --step: 82vh; --r: 24px; } .js .st:not(.mid) .way { left: 24px; right: 24px; top: 57vh; top: 57svh; } .js .mid .way { left: 24px; right: 24px; top: var(--midm); } .zh { margin-top: .5em; } .say { margin-top: .5em; line-height: 1.75; } .go { margin-top: 18px; }
+  .go-row { gap: 8px; flex-wrap: nowrap; } .go-row .btn { flex: 1; padding: 0; letter-spacing: .06em; } .go-row svg { display: none; }
+  .js .mid:first-child .way { top: 70vh; top: min(70vh, 100svh - 178px); }
+  .js .has-kit:not(.mid) .way { top: calc(env(safe-area-inset-top) + 100px); } .js .has-kit .say { display: none; }
+  .js .kit { left: 16px; right: 16px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 76px); } .cells { grid-template-columns: 1fr 1fr; } .cells > * { padding: 16px 16px 15px; min-height: min(19svh, 148px); } .cells > :nth-child(3n + 1)::before { border-left: 1px solid rgb(226 241 250 / .15); } .cells > :nth-child(-n + 3)::before { border-top: 1px solid rgb(226 241 250 / .15); } .cells > :nth-child(2n + 1)::before { border-left: 0; } .cells > :nth-child(-n + 2)::before { border-top: 0; }
+  .cells svg { width: 25px; height: 25px; } .cells h3 { font-size: 16px; margin-top: 10px; } .cells p { font-size: 13px; line-height: 1.55; letter-spacing: .01em; }
+}
+@media (max-width: 760px) and (max-height: 700px) { .js .mid:first-child .way { top: min(70vh, 100svh - 168px); } .zh { line-height: 1.5; margin-top: .4em; } .js .has-kit:not(.mid) .way { top: 74px; } .cells > * { min-height: 0; padding: 12px 14px; } .cells svg { display: none; } .cells h3 { margin-top: 0; } }
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) { .zh { margin-top: .3em; } .say { margin-top: .35em; } .go { margin-top: 12px; } .js .mid .way { top: 69vh; } .js .way { left: 7vw; } .js .kit { right: 74px; width: 52vw; } .cells > * { min-height: 0; padding: 11px 14px; } .cells svg, .cells p { display: none; } .cells h3 { margin-top: 0; font-size: 14px; } }
+/* 沒有 WebGL 或沒有程式：一般往下捲的頁面，內容都在 */
+html:not(.js) .st { position: relative; padding: 12vh 8vw; } html:not(.js) .plate { width: 100%; height: 50vh; margin-bottom: 32px; } html:not(.js) .kit { margin-top: 28px; }
+@media (prefers-reduced-motion: reduce) { .st * { transition-duration: .01s !important; transition-delay: 0s !important; } }
+@media (prefers-reduced-transparency: reduce) { .sheet { background: #123850; backdrop-filter: none; -webkit-backdrop-filter: none; } }
+
+/* ---------- 聯繫提案 ---------- */
+/* 表單：一張平的毛玻璃，欄位只有一條細線，點進去線亮起來 */
+.form { --sheet: rgb(10 36 58 / .64); padding: clamp(24px, 2.3vw, 42px) clamp(22px, 2.5vw, 46px) clamp(22px, 2.1vw, 38px); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px, 2.1vh, 24px) clamp(18px, 2vw, 36px); } .form .all { grid-column: 1 / -1; }
+.f { display: block; position: relative; } .f > span { display: block; font-size: 13px; font-weight: 500; letter-spacing: .08em; color: var(--ink-3); } .f > span i { font-style: normal; color: var(--acc); margin-left: .3em; }
+.f :is(input, textarea) { width: 100%; font: 400 16px/1.6 var(--title); letter-spacing: .02em; color: #fff; background: none; border: 0; border-radius: 0; outline: 0; padding: 6px 0 9px; box-shadow: inset 0 -1px rgb(226 241 250 / .26); transition: box-shadow .35s; resize: none; display: block; } .f textarea { height: clamp(56px, 9vh, 104px); } .f :is(input, textarea)::placeholder { color: rgb(222 236 245 / .46); } .f :is(input, textarea):focus { box-shadow: inset 0 -1.5px var(--acc); } .f.is-bad :is(input, textarea) { box-shadow: inset 0 -1.5px #ffc9a8; } .f b { font-size: 12.5px; font-weight: 400; color: #ffd6bd; display: none; } .f.is-bad b { display: block; margin-top: 4px; }
+.f input:-webkit-autofill { -webkit-text-fill-color: #fff; transition: background-color 99999s; caret-color: #fff; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; border: 0; } .chips legend { font-size: 13px; font-weight: 500; letter-spacing: .08em; color: var(--ink-3); margin-bottom: 10px; } .chips label { position: relative; cursor: pointer; } .chips input { position: absolute; inset: 0; opacity: 0; cursor: pointer; } .chips span { display: inline-flex; align-items: center; height: 38px; padding: 0 17px; border-radius: 99px; font-size: 14px; letter-spacing: .05em; box-shadow: inset 0 0 0 1px rgb(226 241 250 / .26); color: var(--ink-2); transition: background-color .3s, color .3s, box-shadow .3s; } .chips input:checked + span { background: rgb(240 249 253 / .92); color: #11324a; box-shadow: none; } .chips input:focus-visible + span { outline: 1.5px solid var(--acc); outline-offset: 3px; }
+@media (hover: hover) { .chips label:hover input:not(:checked) + span { box-shadow: inset 0 0 0 1px rgb(226 241 250 / .6); color: #fff; } }
+.send { display: flex; align-items: center; justify-content: space-between; gap: 18px; } .send p { font-size: 13px; line-height: 1.6; color: var(--ink-3); } .form .btn { height: 46px; } .sent { display: none; grid-column: 1 / -1; min-height: 46vh; place-content: center; text-align: center; gap: 10px; } .sent strong { font-size: var(--fs-head); font-weight: 400; letter-spacing: .04em; } .sent p { font-size: var(--fs-body); color: var(--ink-2); line-height: 1.8; } .form.is-sent > :not(.sent) { display: none; } .form.is-sent .sent { display: grid; }
+.ask { display: none; }
+/* 四種合作：水滴在畫面裡，這裡只有下面的字；整塊都能點 */
+.four { position: absolute; inset: 0; height: 100vh; height: 100lvh; transform: none !important; } .js .st > .four { top: 0; left: 0; right: 0; width: auto; translate: none; } .four a { position: absolute; left: var(--x); top: var(--y, 24.5%); width: 19%; height: 32%; translate: -50% 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center; border-radius: 28px; } .four strong { font-size: var(--fs-sub); font-weight: 500; letter-spacing: .06em; } .four small { font-size: 14px; line-height: 1.7; color: var(--ink-2); margin-top: 3px; } @media (hover: hover) { .four strong { transition: color .3s; } .four a:hover strong { color: var(--acc); } }
+html:not(.js) .four { position: static; height: auto; display: grid; gap: 16px; } html:not(.js) .four a { position: static; width: auto; height: auto; translate: none; }
+#partner > .veil { background: radial-gradient(70% 40% at 50% 80%, rgb(7 24 39 / .58), rgb(7 24 39 / .32) 50%, rgb(7 24 39 / 0)), radial-gradient(80% 26% at 50% 50%, rgb(7 24 39 / .30), rgb(7 24 39 / 0)); }
+/* 地址：一張小卡片；圖釘就是場景裡那顆水滴 */
+.place { margin-top: 24px; display: grid; gap: 4px; } .place .row { display: grid; grid-template-columns: 4em 1fr; align-items: baseline; font-size: var(--fs-body); line-height: 1.7; } .place dt { font-size: 13px; letter-spacing: .08em; color: var(--ink-3); } .place dd a { color: #fff; }
+.pin { position: absolute; left: 0; top: 0; pointer-events: none; display: grid; gap: 1px; white-space: nowrap; opacity: 0; } .pin strong { font-weight: 500; font-size: 15px; letter-spacing: .1em; } .pin small { font-size: 13px; color: var(--ink-2); letter-spacing: .06em; }
+
+@media (max-aspect-ratio: 1/1) { .four a { left: var(--mx); top: var(--my); width: 42%; height: 19.4%; } }
+@media (max-width: 760px) {
+  .js #form.has-kit:not(.mid) .way { top: 57svh; } .js #form.has-kit .say { display: block; } #form > .veil { background: linear-gradient(180deg, rgb(7 24 39 / 0) 38%, rgb(7 24 39 / .62) 64%, rgb(7 24 39 / .78)) !important; }
+  .form { grid-template-columns: 1fr; padding: 22px 20px 20px; gap: 16px; } .send { flex-direction: column; align-items: stretch; }  .four small { font-size: 13px; line-height: 1.5; } .four strong { font-size: 16px; }
+  .place { margin-top: 14px; gap: 6px; }
+}
+.shut { display: none; }
+@media (max-width: 760px), (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  /* 手機：這一站只放一個按鈕，表單從下面升起、自己捲 */
+  .ask { display: inline-flex; } 
+  .js #form .kit { position: fixed; left: 0; right: 0; top: 0; bottom: 0; width: auto; height: 100dvh; z-index: 60; translate: none; transform: none !important; visibility: hidden; pointer-events: none; }
+  .js #form .kit .sheet { position: absolute; left: 8px; right: 8px; bottom: 8px; max-height: calc(100dvh - 100px); overflow-y: auto; overscroll-behavior: contain; opacity: 1 !important; translate: 0 104%; transition: translate .55s cubic-bezier(.2, .8, .2, 1); --sheet: rgb(11 38 60 / .78); } .js.is-form #form .kit { visibility: visible; pointer-events: auto; } .js.is-form #form .kit .sheet { translate: 0 0; } .js.is-form :is(.ux-pill, #form .way) { visibility: hidden; }
+  .shut { display: inline-grid !important; position: absolute; right: 12px; top: 12px; z-index: 2; }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) { .js #form .kit .sheet { left: 12vw; right: 12vw; max-height: calc(100dvh - 16px); } .js.is-form :is(.ux-head, .ux-brand) { visibility: hidden; } .js #form .way, .js #form[data-side="l"] .way { left: 7vw; right: auto; max-width: 40vw; } .form { padding: 18px 22px; gap: 12px 22px; } .f textarea { height: 52px; } .four a { top: 12%; height: 43%; } .four small { display: none; } .js #partner .way { top: 72vh; } .place { margin-top: 10px; gap: 2px; } }
+
+/* ---------- 加入我們第二版：福利是下面一條六格，中間留給水滴 ---------- */
+.js .mid.has-kit .strip { left: var(--left); right: var(--right); width: auto; top: auto; bottom: 7.5vh; translate: none; } .strip .cells { grid-template-columns: repeat(6, 1fr); } .strip .cells > * { min-height: clamp(150px, 23vh, 230px); padding: calc(var(--gap) * .95) calc(var(--gap) * .85); } .strip .cells > *::before { border-width: 0 0 0 1px; } .strip .cells > :nth-child(3n + 1)::before { border-left: 1px solid rgb(226 241 250 / .15); } .strip .cells > :first-child::before { border-left: 0; }
+.js #benefits.mid .way { top: 24.5vh; } #benefits.mid > .veil { background: radial-gradient(60% 34% at 50% 20%, rgb(7 24 39 / .50), rgb(7 24 39 / .28) 50%, rgb(7 24 39 / 0)); }
+@media (max-aspect-ratio: 1/1) { .strip .cells { grid-template-columns: repeat(3, 1fr); } .js .mid.has-kit .strip { left: 8vw; right: 8vw; bottom: 12svh; } .js #benefits.mid .way { top: 20svh; } .strip .cells > :nth-child(3n + 1)::before { border-left: 0; } .strip .cells > :nth-child(n + 4)::before { border-top-width: 1px; } }
+@media (max-width: 760px) { .strip .cells { grid-template-columns: 1fr 1fr; } .js .mid.has-kit .strip { left: 16px; right: 16px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 76px); } .js #benefits.mid .way { top: 18.5svh; } .strip .cells > * { min-height: min(13.2svh, 112px); padding: 12px 14px; } .strip .cells svg { display: none; } .strip .cells h3 { margin-top: 0; } .strip .cells > *::before { border-width: 1px 0 0 1px; } .strip .cells > :nth-child(3n + 1)::before { border-left: 1px solid rgb(226 241 250 / .15); } .strip .cells > :nth-child(2n + 1)::before { border-left: 0; } .strip .cells > :nth-child(-n + 2)::before { border-top: 0; } }
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) { .strip .cells > * { min-height: 0; } .strip .cells p { display: none; } .js .mid.has-kit .strip { bottom: 76px; } .js #benefits.mid .way { top: 22vh; } }
+
+/* ---------- 聯繫提案第二版：表單在左邊 ---------- */
+@media (min-aspect-ratio: 1/1) and (min-width: 761px) { .js [data-side="l"] > .kit:not(.four) { right: auto; left: var(--left); } .js #form[data-side="l"] .way { right: auto; left: calc(var(--left) + min(50vw, 900px) + 3.2vw); width: auto; max-width: 24vw; } }
+
+/* ---------- 聯繫提案第三版（天空光學與水晶介面升級，限定 [data-sky] 不影響其他頁） ---------- */
+@media (min-aspect-ratio: 1/1) and (min-width: 761px) and (min-height: 521px) {
+  [data-sky] #form { --form-w: min(49vw, 800px, calc(100vw - var(--left) - var(--right) - clamp(186px, 23vw, 336px))); }
+  .js[data-sky] #form .kit { width: var(--form-w); }
+  .js[data-sky] #form .way { top: 53vh; top: 53svh; max-width: calc(100vw - var(--left) - var(--right) - var(--form-w) - clamp(22px, 2.4vw, 44px)); }
+}
+
+/* 水晶毛玻璃表單：與頂部膠囊一致的 142 度高光邊線 + 游標柔光追隨 */
+[data-sky] .sheet.form {
+  background:
+    radial-gradient(circle 280px at var(--fx, 28%) var(--fy, 0px), rgb(186 234 255 / .11), transparent 72%),
+    linear-gradient(162deg, rgb(228 245 255 / .12) 0%, rgb(156 212 242 / .035) 45%, rgb(10 34 56 / .24) 100%),
+    rgb(9 31 51 / .56);
+  -webkit-backdrop-filter: blur(24px) saturate(1.26) brightness(1.02);
+  backdrop-filter: blur(24px) saturate(1.26) brightness(1.02);
+  box-shadow: 0 30px 80px -16px rgb(3 13 26 / .46), inset 0 1px .5px 0 rgb(255 255 255 / .38), inset 0 -1px 1px 0 rgb(168 226 255 / .10);
+  padding: clamp(22px, 2.1vw, 36px) clamp(22px, 2.5vw, 44px) clamp(22px, 2.1vw, 36px);
+  gap: clamp(12px, 1.9vh, 21px) clamp(18px, 2vw, 34px);
+}
+[data-sky] .sheet.form::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background:
+    radial-gradient(circle 210px at var(--fx, 24%) var(--fy, 0px), rgb(255 255 255 / .48), transparent 70%),
+    linear-gradient(142deg, rgb(255 255 255 / .46) 0%, rgb(255 255 255 / .13) 28%, rgb(255 255 255 / .05) 56%, rgb(174 230 255 / .28) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+[data-sky] .form-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding-bottom: clamp(10px, 1.3vh, 14px);
+  border-bottom: 1px solid rgb(216 240 252 / .16);
+}
+[data-sky] .fh-k { display: inline-flex; align-items: center; gap: 9px; font-size: 11px; font-weight: 500; letter-spacing: .15em; color: rgb(224 242 252 / .78); }
+[data-sky] .fh-k i { width: 5px; height: 5px; border-radius: 50%; background: #a8e8ff; box-shadow: 0 0 8px rgb(168 232 255 / .85); }
+[data-sky] .fh-k b { font-weight: 400; letter-spacing: .08em; color: rgb(214 236 248 / .62); padding-left: 8px; border-left: 1px solid rgb(226 241 250 / .22); }
+[data-sky] .fh-v {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 11px; border-radius: 99px;
+  font-size: 11.5px; font-weight: 500; letter-spacing: .06em; color: #c7eeff;
+  background: rgb(166 226 252 / .12); box-shadow: inset 0 0 0 1px rgb(186 234 255 / .24);
+}
+[data-sky] .chips span {
+  height: 36px; padding: 0 16px; background: rgb(255 255 255 / .025);
+  box-shadow: inset 0 0 0 1px rgb(226 241 250 / .24);
+  transition: background-color .32s, color .32s, box-shadow .32s, transform .32s cubic-bezier(.22, .61, .36, 1);
+}
+[data-sky] .chips input:checked + span {
+  background: linear-gradient(180deg, #f6fcff, #ddf2fb); color: #0d2b42;
+  box-shadow: 0 6px 18px -4px rgb(8 28 48 / .38), inset 0 1px .5px #fff; font-weight: 500;
+}
+@media (hover: hover) { [data-sky] .chips label:hover span { transform: translateY(-1px); } }
+
+/* 欄位流光底線：聚焦時冰青色高光線由左向右展開 */
+[data-sky] .f::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; pointer-events: none;
+  background: linear-gradient(90deg, #8edaf2, #fff 52%, #8edaf2);
+  box-shadow: 0 0 10px rgb(159 220 236 / .46);
+  transform: scaleX(0); transform-origin: 0 50%; transition: transform .46s cubic-bezier(.16, 1, .3, 1);
+}
+[data-sky] .f:focus-within::after { transform: scaleX(1); }
+[data-sky] .f.is-bad::after { transform: scaleX(0); }
+[data-sky] .f > span { transition: color .28s; }
+[data-sky] .f:focus-within > span { color: #d8f2fc; }
+[data-sky] .f.has-val :is(input, textarea):not(:focus) { box-shadow: inset 0 -1px rgb(190 234 250 / .46); }
+[data-sky] .f :is(input, textarea)::placeholder { color: rgb(212 234 246 / .28); font-size: 14.5px; transition: color .3s; }
+[data-sky] .f :is(input, textarea):focus::placeholder { color: rgb(218 238 248 / .48); }
+[data-sky] .f :is(input, textarea):focus { box-shadow: inset 0 -1px rgb(226 241 250 / .16); }
+
+/* 送出完成：同心水紋徽章與主題確認 */
+[data-sky] .sent { gap: 12px; justify-items: center; }
+[data-sky] .sent-mark { width: 56px; height: 56px; display: grid; place-items: center; margin-bottom: 4px; color: #aee8fb; }
+[data-sky] .sent-mark svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.2; }
+[data-sky] .sent-mark circle:first-child { opacity: .28; animation: sky-rip 2.8s ease-out infinite; transform-origin: 50% 50%; }
+[data-sky] .sent-mark circle:nth-child(2) { opacity: .52; }
+[data-sky] .sent-tag {
+  display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: 99px;
+  font-size: 12px; letter-spacing: .08em; color: #cbefff;
+  background: rgb(166 226 252 / .13); box-shadow: inset 0 0 0 1px rgb(186 234 255 / .26);
+}
+@keyframes sky-rip { 0% { transform: scale(.62); opacity: .65; } 100% { transform: scale(1.06); opacity: 0; } }
+
+/* 第三站商務合作：天際微弧四水滴門戶、垂直光絲與編號膠囊 */
+[data-sky] .four { counter-reset: pt; }
+[data-sky] .four a { counter-increment: pt; gap: 2px; padding-bottom: 10px; transition: opacity .35s, transform .42s cubic-bezier(.22, .61, .36, 1); }
+@media (min-aspect-ratio: 1/1) and (min-height: 521px) {
+  [data-sky] .four a { height: 33.8%; }
+  [data-sky] .four a::before {
+    content: ""; width: 1px; height: 22px; margin-bottom: 7px;
+    background: linear-gradient(180deg, rgb(186 236 255 / .75), rgb(255 255 255 / .12));
+    transition: height .38s cubic-bezier(.16, 1, .3, 1), background .35s, box-shadow .35s;
+  }
+  [data-sky] .four a:hover::before, [data-sky] .four a:focus-visible::before {
+    height: 28px; background: linear-gradient(180deg, #fff, rgb(168 232 255 / .45));
+    box-shadow: 0 0 8px rgb(174 234 255 / .75);
+  }
+}
+[data-sky] .four-cap {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  padding: 8px 18px 10px; border-radius: 20px;
+  transition: background-color .35s, box-shadow .35s, transform .38s cubic-bezier(.22, .61, .36, 1);
+}
+[data-sky] .four-cap::before {
+  content: counter(pt, decimal-leading-zero);
+  font: 600 10.5px/1 var(--ios-sans); font-variant-numeric: tabular-nums; letter-spacing: .16em;
+  color: rgb(178 230 248 / .82); margin-bottom: 5px; transition: color .3s;
+}
+@media (hover: hover) {
+  [data-sky] .four:has(a:hover) a:not(:hover) { opacity: .72; }
+  [data-sky] .four a:hover .four-cap {
+    background: linear-gradient(165deg, rgb(255 255 255 / .09), rgb(160 220 248 / .03));
+    box-shadow: inset 0 1px .5px rgb(255 255 255 / .34), inset 0 0 0 1px rgb(196 238 255 / .24), 0 12px 28px -10px rgb(4 16 32 / .36);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    transform: translateY(-2px);
+  }
+  [data-sky] .four a:hover .four-cap::before { color: #fff; }
+}
+
+/* 第四站地理位置：建築感細線資訊表 + 新竹水文光學座標標牌（自動避讓右側圓盤） */
+[data-sky] .place { margin-top: 22px; gap: 0; max-width: 310px; border-top: 1px solid rgb(226 241 250 / .16); }
+[data-sky] .place .row { padding: 10px 0; border-bottom: 1px solid rgb(226 241 250 / .14); grid-template-columns: 4.4em 1fr; }
+[data-sky] .place dd { font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+[data-sky] .place dd a { border-bottom: 1px solid rgb(226 241 250 / .25); padding-bottom: 1px; transition: color .28s, border-color .28s; }
+@media (hover: hover) { [data-sky] .place dd a:hover { color: var(--acc); border-color: var(--acc); } }
+
+[data-sky] .pin {
+  display: flex; align-items: center; gap: 9px; will-change: transform, opacity;
+  text-shadow: 0 1px 10px rgb(4 16 30 / .65);
+}
+[data-sky] .pin.is-flip { flex-direction: row-reverse; text-align: right; }
+[data-sky] .pin-line {
+  position: relative; flex: none; width: 26px; height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .88), rgba(186, 234, 255, .24));
+}
+[data-sky] .pin.is-flip .pin-line { background: linear-gradient(270deg, rgba(255, 255, 255, .88), rgba(186, 234, 255, .24)); }
+[data-sky] .pin-line::before {
+  content: ""; position: absolute; left: -2px; top: -2px; width: 5px; height: 5px; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 8px rgb(174 234 255 / .95);
+}
+[data-sky] .pin.is-flip .pin-line::before { left: auto; right: -2px; }
+[data-sky] .pin-box {
+  display: grid; gap: 3px; padding: 8px 14px 9px; border-radius: 14px;
+  background: linear-gradient(155deg, rgb(255 255 255 / .11), rgb(10 34 56 / .46));
+  -webkit-backdrop-filter: blur(10px) saturate(1.18); backdrop-filter: blur(10px) saturate(1.18);
+  box-shadow: inset 0 1px .5px rgb(255 255 255 / .36), inset 0 0 0 1px rgb(198 236 255 / .22), 0 12px 28px -8px rgb(4 16 30 / .36);
+}
+[data-sky] .pin-head { display: inline-flex; align-items: baseline; gap: 8px; }
+[data-sky] .pin.is-flip .pin-head { justify-content: flex-end; }
+[data-sky] .pin strong { font-size: 14px; font-weight: 600; letter-spacing: .13em; color: #fff; }
+[data-sky] .pin small { font-size: 12.5px; color: rgb(230 244 252 / .88); letter-spacing: .08em; }
+[data-sky] .pin-geo { font: 500 10.5px/1.2 var(--ios-sans); font-variant-numeric: tabular-nums; letter-spacing: .1em; color: #a4e3f6; }
+
+@media (max-aspect-ratio: 1/1) {
+  [data-sky] .four a { padding-bottom: 0; height: 22.2%; }
+}
+@media (max-width: 760px) {
+  [data-sky] .fh-k b { display: none; }
+  [data-sky] .four a { height: 22.4%; }
+  [data-sky] .four-cap { padding: 3px 8px 4px; }
+  [data-sky] .four-cap::before { margin-bottom: 2px; font-size: 9.5px; }
+  .js[data-sky] #location:not(.mid) .way { top: 53.5svh; }
+  [data-sky] .place { margin-top: 14px; max-width: none; }
+  [data-sky] .place .row { padding: 7.5px 0; }
+  [data-sky] #location .go { margin-top: 16px; }
+  [data-sky] .pin-line { width: 16px; }
+  [data-sky] .pin-box { padding: 6px 11px 7px; border-radius: 12px; }
+  [data-sky] .pin strong { font-size: 12.5px; }
+  [data-sky] .pin-geo { font-size: 9.5px; }
+}
+
+/* 手機的表單右上角有「×」，標題列讓開，不要疊到 */
+@media (max-width: 760px), (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  [data-sky] .form-head { padding-right: 46px; }
+}

@@ -30,7 +30,7 @@ g("index3/sea/","isles"+m+".json"+v+" isles"+m+".bin"+v+" isles"+m+".webp"+v+" s
 <!-- 字：全站同一套，字級和字型都在 type/type.css（2026-12-30）。這裡不要加字型的 preload 或 document.fonts.load：量過，第一個畫面會晚 0.3 秒 -->
 <link rel="stylesheet" href="type/type.css?v=e6a309f09">
 <link rel="stylesheet" href="news-ui/ui.css?v=menu-1"><link rel="stylesheet" href="turn/menu.css?v=1" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="news-ui/flat.css?v=5be985086" media="(max-width: 760px), (max-height: 480px)">
+<link rel="stylesheet" href="news-ui/flat.css?v=f3458c3c1" media="(max-width: 760px), (max-height: 480px)">
 <script>/* 換頁的進場（turn/turn.js，2027-01-01）：上一頁水裡那張圖，就是這一頁的第一個畫面，照同一個時鐘接著推近。一定要在 <head> 裡、turn.js 的前面 */
 (function(d,w){var h=d.documentElement,S,k,i,n;try{S=sessionStorage;k=JSON.parse(S.getItem("fi-turn"));["","-p","-x"].forEach(function(e){S.removeItem("fi-turn"+e)})}catch(e){}n=(performance.getEntriesByType("navigation")[0]||{}).type;
 if(!k||!k.u||!h.hasAttribute("data-page-turn")||/[?&]turn=0(&|$)/.test(location.search)||Date.now()-k.t>15e3||n&&n!=="navigate")return;

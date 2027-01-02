@@ -50,26 +50,21 @@ window.GO_UI = (() => {
   U.view = v => { if (open === v) return; open = v; box.inert = v || menuOn; label(); };
   burger.addEventListener("click", e => { if (open && !menuOn) W.__PAGE__?.shut(); else { menu(!menuOn); if (menuOn && !e.detail) setTimeout(() => nav.querySelector("ol a").focus(), 60); } if (e.detail) burger.blur(); });
 
-  /* ---------- 全畫面選單：後面是首頁那一片水底岩石（index-v4/ui/deep.js），滑鼠靠近右上角或碰到按鈕才去拿 ---------- */
-  let deep = null, held = 0; const G = { x: 0, y: 0, tx: 0, ty: 0, id: 0 }, main = doc.getElementById("page");
+  /* ---------- 全畫面選單：後面是首頁那一片水底岩石（index-v4/ui/deep.js），樣子在 turn/menu.css ---------- */
+  let deep = null, held = 0, K = { FAST: 720, SHUT: 600 }; const G = { x: 0, y: 0, tx: 0, ty: 0, id: 0 }, main = doc.getElementById("page");
   const drift = () => { if (G.id || still) return; const f = () => { G.x += (G.tx - G.x) * .05; G.y += (G.ty - G.y) * .05; glow.style.transform = `translate3d(${G.x.toFixed(1)}px,${G.y.toFixed(1)}px,0)`; G.id = menuOn && Math.abs(G.tx - G.x) + Math.abs(G.ty - G.y) > .6 ? requestAnimationFrame(f) : 0; }; G.id = requestAnimationFrame(f); };
   function menu(v) {
     if (v === menuOn) return; menuOn = v; const r = burger.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, had = nav.classList.contains("is-deep"); let wet = false;
-    if (v) { wet = !!deep?.open(x, y); nav.classList.toggle("is-deep", wet); if (!wet) { G.x = innerWidth * .9; G.y = 40; G.tx = innerWidth * .62; G.ty = innerHeight * .4; drift(); } nav.scrollTop = 0; } else if (had) deep?.close(x, y, 820);
+    if (v) { wet = !!deep?.open(x, y, K.FAST); nav.classList.toggle("is-deep", wet); if (!wet) { G.x = innerWidth * .9; G.y = 40; G.tx = innerWidth * .62; G.ty = innerHeight * .4; drift(); } nav.scrollTop = 0; } else if (had) deep?.close(x, y, K.SHUT);
     root.classList.toggle("is-menu", v); label(); main.inert = v; box.inert = v || open; clearTimeout(held);
-    /* 選單蓋滿以後，後面的海停著不畫；一關就接著動 */
-    if (v) held = setTimeout(() => W.dispatchEvent(new Event("ui-hold")), wet ? 1250 : 520); else W.dispatchEvent(new Event("ui-free"));
+    /* 選單一開，後面的海就停著不畫（力氣留給打開的水面）；一關就接著動 */
+    if (v) held = setTimeout(() => W.dispatchEvent(new Event("ui-hold")), wet ? 0 : 320); else W.dispatchEvent(new Event("ui-free"));
   }
   U.menu = menu; Object.defineProperty(U, "busy", { get: () => menuOn });
-  const wanted = new Promise(r => { const near = e => { if (e.pointerType === "mouse" && e.clientX > innerWidth * .66 && e.clientY < innerHeight * .34) { W.removeEventListener("pointermove", near); r(); } }; W.addEventListener("pointermove", near, { passive: true }); for (const k of ["focus", "pointerdown", "click"]) burger.addEventListener(k, r, { once: true }); });
-  if (!still && !mq("(prefers-reduced-transparency: reduce)")) (async () => {
-    await wanted; try {
-      const cv = Object.assign(doc.createElement("canvas"), { id: "ux-deep", width: 1, height: 1 }); cv.setAttribute("aria-hidden", "true"); nav.before(cv); const gl = cv.getContext("webgl2", { alpha: true, antialias: false, depth: false, stencil: false, powerPreference: "high-performance" }); if (!gl) return cv.remove(); let lent = null;
-      const edge = { canvas: cv, box: root, gl, mend() { }, lend(f, look = true) { if (lent || gl.isContextLost()) return false; lent = f; if (look) cv.style.visibility = "visible"; return true; }, back() { if (!lent) return; lent = null; cv.style.visibility = "hidden"; cv.width = cv.height = 1; } }; W.addEventListener("resize", () => lent?.());
-      const { createDeep } = await import(new URL("../index-v4/ui/deep.js", HERE)), d = createDeep(edge, { phone: Math.min(innerWidth, innerHeight) < 760, calm: async () => { do await nap(menuOn ? 30 : 120); while (doc.hidden); } });
-      if (d && await d.ready) { deep = d; d.gone = () => nav.classList.remove("is-deep"); if (menuOn) { const r = burger.getBoundingClientRect(); if (deep.open(r.left + r.width / 2, r.top + r.height / 2, 1300)) nav.classList.add("is-deep"); } } else cv.remove();
-    } catch (e) { console.warn("選單的水底：", e); }
-  })();
+  /* 岩石先準備好（turn/rock.js，2027-01-02）：頁面開好、手停著就備；來不及就先墊底圖，備好再鋪上 */
+  const begun = new Promise(r => { const f = () => { if (W.__PAGE__ && !W.__LOAD__?.up) r(); else setTimeout(f, 200); }; f(); });
+  if (!still && !mq("(prefers-reduced-transparency: reduce)")) import(new URL("../turn/rock.js?v=1", HERE)).then(async m => { K = m; const d = await m.rock({ nav, burger, on: () => menuOn, begun, z: 50, id: "ux-deep", phone: Math.min(innerWidth, innerHeight) < 760 });
+    if (d) { deep = d; d.gone = () => nav.classList.remove("is-deep"); if (menuOn) { const r = burger.getBoundingClientRect(); m.late(d, nav, r.left + r.width / 2, r.top + r.height / 2); } } }).catch(e => console.warn("選單的水底：", e));
   nav.addEventListener("pointermove", e => { if (nav.classList.contains("is-deep")) deep?.move(e.clientX, e.clientY); else if (e.pointerType === "mouse") { G.tx = e.clientX; G.ty = e.clientY; drift(); } }, { passive: true });
   nav.addEventListener("pointerdown", e => { if (nav.classList.contains("is-deep")) deep?.drop(e.clientX, e.clientY); }, { passive: true });
 

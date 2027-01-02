@@ -25,7 +25,7 @@ if(c&&c.saveData)return;var m=matchMedia("(max-width: 760px), (max-aspect-ratio:
 g("index3/sea/","isles"+m+".json"+v+" isles"+m+".bin"+v+" isles"+m+".webp"+v+" shore"+m+".webp"+v+" swell.webp foam.webp");g("index-v4/end/","clouds-v4.webp")})(window,document)</script>
 <!-- 字：全站同一套，字級和字型都在 type/type.css（2026-12-30）。這裡不要加字型的 preload 或 document.fonts.load：量過，第一個畫面會晚 0.3 秒 -->
 <link rel="stylesheet" href="type/type.css?v=e6a309f09">
-<link rel="stylesheet" href="news-ui/ui.css?v=4f9992f00">
+<link rel="stylesheet" href="news-ui/ui.css?v=menu-1"><link rel="stylesheet" href="turn/menu.css?v=1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="news-ui/flat.css?v=5be985086" media="(max-width: 760px), (max-height: 480px)">
 <script>/* 換頁的進場（turn/turn.js，2027-01-01）：上一頁水裡那張圖，就是這一頁的第一個畫面，照同一個時鐘接著推近。一定要在 <head> 裡、turn.js 的前面 */
 (function(d,w){var h=d.documentElement,S,k,i,n;try{S=sessionStorage;k=JSON.parse(S.getItem("fi-turn"));["","-p","-x"].forEach(function(e){S.removeItem("fi-turn"+e)})}catch(e){}n=(performance.getEntriesByType("navigation")[0]||{}).type;
@@ -85,7 +85,6 @@ w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)retu
     <p class="v5-tele-flow" aria-hidden="true"><i></i><span class="k" lang="en">FLOW</span><span class="v"><b class="v5-flow-num">0</b><small>%</small></span></p>
   </aside>
   <button type="button" class="cm-sound v4-ico v4-glass cm-ctl" id="sound" data-lit aria-pressed="false" aria-label="環境水聲"><span class="cm-beat" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
-  <div class="cm-fog" aria-hidden="true"></div>
   <div class="cm-menu" id="cm-menu" role="dialog" aria-modal="true" aria-label="選單"><i class="cm-glow" aria-hidden="true"></i>
     <ol>
       <li style="--i:0"><a href="about.html"><span class="zh">關於我們</span><span class="en" lang="en">About</span></a></li>
@@ -95,7 +94,7 @@ w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)retu
       <li style="--i:4"><a data-home="?part=contact" href="index.html?part=contact"><span class="zh">聯繫我們</span><span class="en" lang="en">Contact</span></a></li>
     </ol>
     <aside class="cm-side"><p class="v4-lead">以科技洞察市場<br>以紀律創造長期價值</p><a class="v4-pill v4-glass is-go" data-lit href="#hero" data-here>查看最新消息<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></aside>
-    <footer><p><a class="cm-social" role="link" aria-disabled="true">LinkedIn</a></p><button type="button" class="cm-hear" id="hear" aria-pressed="false" aria-label="環境水聲"><span>環境水聲</span><span class="cm-beat" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button></footer>
+    <footer><button type="button" class="cm-hear" id="hear" aria-pressed="false" aria-label="環境水聲"><span>環境水聲</span><span class="cm-beat" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button></footer>
   </div>
 </div>
 
@@ -199,7 +198,7 @@ w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)retu
 <div id="loader"><div class="cm-dial" role="status" aria-label="載入中"><svg class="ring" viewBox="0 0 148 148" aria-hidden="true"><circle class="bg" cx="74" cy="74" r="73" pathLength="100" vector-effect="non-scaling-stroke"/><circle class="fg" cx="74" cy="74" r="73" pathLength="100" vector-effect="non-scaling-stroke"/></svg><p class="cm-pct" aria-hidden="true"><b>0</b><small>%</small></p><p class="cm-wait" aria-hidden="true">載入中</p></div></div>
 
 <script src="type/type.js?v=1717467ff"></script>
-<script type="module" src="news-ui/ui.js?v=load-1"></script>
+<script type="module" src="news-ui/ui.js?v=menu-1"></script>
 <script type="module">import(document.documentElement.classList.contains("is-flat")?"./news-ui/flat.js?v=load-1":"./news-ui/stage.js?v=load-1")</script>
 </body>
 </html>

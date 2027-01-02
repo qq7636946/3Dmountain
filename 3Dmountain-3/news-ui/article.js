@@ -52,14 +52,14 @@ addEventListener('click', e => {
 }, true);
 for (const b of qa('[data-turn]')) b.disabled = !q(+b.dataset.turn < 0 ? '.near.is-prev' : '.near.is-next', doc);
 
-/* ---------- 選單：和首頁同一個水底（index-v4/ui/deep.js），滑鼠靠近選單鈕才去拿 ---------- */
-const burger = $('burger'), nav = $('cm-menu'), glow = q('.cm-glow'), G = { x: 0, y: 0, tx: 0, ty: 0 }; let deep = null, isVeil = false, edge = null;
+/* ---------- 選單：和首頁同一個水底（index-v4/ui/deep.js），樣子在 turn/menu.css ---------- */
+const burger = $('burger'), nav = $('cm-menu'), glow = q('.cm-glow'), G = { x: 0, y: 0, tx: 0, ty: 0 }; let deep = null, isVeil = false;
 const jobs = new Set; let raf = 0, was = 0; const spin = t => { const dt = clamp(t - was, 0, 50); was = t; raf = 0; for (const j of jobs) if (!j(dt)) jobs.delete(j); if (jobs.size) raf = requestAnimationFrame(spin); }, run = j => { jobs.add(j); if (!raf) { was = performance.now(); raf = requestAnimationFrame(spin); } };
 const drift = dt => { const k = near(dt, 3); G.x += (G.tx - G.x) * k; G.y += (G.ty - G.y) * k; glow.style.transform = `translate3d(${G.x.toFixed(1)}px,${G.y.toFixed(1)}px,0)`; return A.menu && Math.abs(G.tx - G.x) + Math.abs(G.ty - G.y) > .6; }, spot = () => { const r = burger.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 function menu(v) {
   if (v === A.menu) return; A.menu = v;
-  if (v) { ui.classList.remove('is-veil', 'is-away'); ui.$isaway = undefined; isVeil = !!deep?.open(...spot()); nav.classList.toggle('is-deep', isVeil); ui.classList.toggle('is-clear', isVeil); if (!isVeil) { G.x = innerWidth * .9; G.y = 40; G.tx = innerWidth * .62; G.ty = innerHeight * .4; run(drift); } }
-  else if (isVeil) { isVeil = false; ui.classList.remove('is-veil'); deep.close(...spot(), 820, () => { }); }
+  if (v) { ui.classList.remove('is-veil', 'is-away'); ui.$isaway = undefined; isVeil = !!deep?.open(...spot(), 720); nav.classList.toggle('is-deep', isVeil); if (!isVeil) { G.x = innerWidth * .9; G.y = 40; G.tx = innerWidth * .62; G.ty = innerHeight * .4; run(drift); } }
+  else if (isVeil) { isVeil = false; ui.classList.remove('is-veil'); deep.close(...spot(), 600, () => { }); }
   ui.classList.toggle('is-menu', v); burger.setAttribute('aria-expanded', v); burger.setAttribute('aria-label', v ? '關閉選單' : '選單'); $('page').inert = v; A.wake?.();
 }
 nav.addEventListener('click', e => { if (!e.target.closest('a,button')) menu(false); });
@@ -69,11 +69,8 @@ addEventListener('keydown', e => {
   if (!A.menu || e.ctrlKey || e.metaKey || e.altKey) return; const done = () => { e.preventDefault(); e.stopImmediatePropagation(); }; if (e.key === 'Escape') { menu(false); burger.focus(); return done(); }
   const d = e.key === 'Tab' ? e.shiftKey ? -1 : 1 : { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { const L = [burger, ...nav.querySelectorAll('button,a[href]')].filter(n => n.getClientRects().length), i = L.indexOf(doc.activeElement); L[i < 0 ? d > 0 ? 1 : L.length - 1 : (i + d + L.length) % L.length].focus(); return done(); } if (e.key !== 'Enter' && e.key !== ' ') e.stopImmediatePropagation();
 }, true);
-if (!reduced && !mq('(prefers-reduced-transparency: reduce)')) (async () => {
-  try { await new Promise(r => { const f = e => { if (e.pointerType === 'mouse' && e.clientX > innerWidth * .66 && e.clientY < innerHeight * .34) { removeEventListener('pointermove', f); r(); } }; if (fine) addEventListener('pointermove', f, { passive: true }); for (const k of ['focus', 'pointerdown', 'click']) burger.addEventListener(k, r, { once: true }); });
-    const [m, d] = await Promise.all([import('../index-v4/end/water-edge.js'), import('../index-v4/ui/deep.js')]); edge = m.createWaterEdge({ host: body, exitPicture: 'images/news/sea.webp', zIndex: 15 }); await edge.ready;
-    const calm = async () => { do await nap(A.menu ? 30 : 120); while (doc.hidden); }, k = d.createDeep(edge, { phone: innerWidth <= 760, calm, later: nap(200) }); if (k && await k.ready) { deep = k; k.gone = () => { isVeil = false; ui.classList.remove('is-veil', 'is-clear'); nav.classList.remove('is-deep'); }; if (A.menu && !isVeil) { isVeil = deep.open(...spot(), 1300); if (isVeil) { nav.classList.add('is-deep'); setTimeout(() => { if (isVeil && A.menu) ui.classList.add('is-clear'); }, 640); } } }
-  } catch (e) { console.warn('選單的水底：', e?.message || e); } })();
+/* 岩石先準備好（turn/rock.js，2027-01-02）：頁面開好、手停著就備 */
+if (!reduced && !mq('(prefers-reduced-transparency: reduce)')) import('../turn/rock.js?v=1').then(async m => { const begun = new Promise(r => { const f = () => window.__LOAD__?.up ? setTimeout(f, 200) : r(); f(); }), d = await m.rock({ nav, burger, on: () => A.menu, begun }); if (!d) return; deep = d; d.gone = () => { isVeil = false; ui.classList.remove('is-veil'); nav.classList.remove('is-deep'); }; if (A.menu && !isVeil) isVeil = m.late(d, nav, ...spot()); }).catch(e => console.warn('選單的水底：', e?.message || e));
 
 /* ---------- 環境水聲（按了才拿、才開）---------- */
 { const both = [$('sound'), $('hear')].filter(Boolean); let on = false, S = null; const press = async () => { on = !on; for (const b of both) b.setAttribute('aria-pressed', on); try { S ??= await import('../index3/music/music.js?v=3'); S.where('news'); await S.sound(on); } catch (e) { console.warn('水聲：', e?.message || e); } }; for (const b of both) b.addEventListener('click', e => { press(); if (e.detail) b.blur(); }); }

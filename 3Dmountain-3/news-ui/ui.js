@@ -128,19 +128,17 @@ addEventListener('click', e => {
 }, true);
 
 /* ---------- 選單：和首頁同一個水底（index-v4/ui/deep.js），借用開場那張畫布 ---------- */
-const burger = $('burger'), nav = $('cm-menu'), fog = q('.cm-fog'), glow = q('.cm-glow'), G = { x: 0, y: 0, tx: 0, ty: 0 }; let deep = null, veil = false, veilT = 0;
+const burger = $('burger'), nav = $('cm-menu'), glow = q('.cm-glow'), G = { x: 0, y: 0, tx: 0, ty: 0 }; let deep = null, veil = false, veilT = 0;
 const jobs = new Set; let raf = 0, was = 0; const near = (dt, rate) => 1 - Math.exp(-dt * rate / 1000);
 const spin = t => { const dt = clamp(t - was, 0, 50); was = t; raf = 0; for (const j of jobs) if (!j(dt)) jobs.delete(j); if (jobs.size) raf = requestAnimationFrame(spin); }, run = j => { jobs.add(j); if (!raf) { was = performance.now(); raf = requestAnimationFrame(spin); } };
 const drift = dt => { const k = near(dt, 3); G.x += (G.tx - G.x) * k; G.y += (G.ty - G.y) * k; glow.style.transform = `translate3d(${G.x.toFixed(1)}px,${G.y.toFixed(1)}px,0)`; return F.state.menu && Math.abs(G.tx - G.x) + Math.abs(G.ty - G.y) > .6; };
 const at = () => { const r = burger.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
-const lift = () => new Promise(r => { clearTimeout(veilT); if (!veil) return r(); veil = false; ui.classList.remove('is-veil'); deep.close(...at(), 820, r); });
+const lift = () => new Promise(r => { clearTimeout(veilT); if (!veil) return r(); veil = false; ui.classList.remove('is-veil'); deep.close(...at(), 600, r); });
 function menu(v) {
   if (v === F.state.menu) return; F.state.menu = v;
-  if (v) { ui.classList.remove('is-veil', 'is-away'); veil = !!deep?.open(...at()); nav.classList.toggle('is-deep', veil); ui.classList.toggle('is-clear', veil); if (!veil) { G.x = innerWidth * .9; G.y = 40; G.tx = innerWidth * .62; G.ty = innerHeight * .4; run(drift); } } else if (veil) lift();
+  if (v) { ui.classList.remove('is-veil', 'is-away'); veil = !!deep?.open(...at(), 720); nav.classList.toggle('is-deep', veil); if (!veil) { G.x = innerWidth * .9; G.y = 40; G.tx = innerWidth * .62; G.ty = innerHeight * .4; run(drift); } } else if (veil) lift();
   ui.classList.toggle('is-menu', v); burger.setAttribute('aria-expanded', v); burger.setAttribute('aria-label', v ? '關閉選單' : '選單'); $('page').inert = v || isOpen(); sheet.inert = v; F.drive?.wake?.();
 }
-/* 選單先開了，岩石才到：在霧後面打開，再把霧散掉 */
-const late = () => { veil = deep.open(...at(), 1300); if (!veil) return; nav.classList.add('is-deep'); setTimeout(() => { if (veil && F.state.menu) ui.classList.add('is-clear'); }, 640); };
 F.menu = menu; burger.addEventListener('click', e => { menu(!F.state.menu); if (F.state.menu && !e.detail) nav.querySelector('ol a').focus(); if (e.detail) burger.blur(); });
 nav.addEventListener('click', e => { if (!e.target.closest('a,button')) menu(false); });
 nav.addEventListener('pointermove', e => { if (veil) deep.move(e.clientX, e.clientY); else if (fine) { G.tx = e.clientX; G.ty = e.clientY; run(drift); } }, { passive: true });
@@ -156,14 +154,14 @@ addEventListener('keydown', e => {
 /* 開場那張畫布（和首頁同一支 water-edge.js）：先開好，3D 的畫布在它後面 */
 F.edge = null;
 const edgeLoad = () => import('../index-v4/end/water-edge.js').then(async m => { F.edge = m.createWaterEdge({ host: body, exitPicture: 'images/news/sea.webp', zIndex: 15 }); await F.edge.ready; return F.edge; }).catch(e => { console.warn('水面開口：', e?.message || e); return null; });
-F.edgeReady = reduced ? Promise.resolve(null) : F.flat ? nap(0).then(() => wanted).then(edgeLoad) : edgeLoad();   /* 手機沒有開場，選單要用到才拿 */
+F.edgeReady = reduced ? Promise.resolve(null) : F.flat ? Promise.resolve(null) : edgeLoad();   /* 手機沒有開場，不用這張 */
 const begun = new Promise(r => { F.begin = r; });
 /* 開場後趁空檔，把每一則文章的字先排一次：第一次打開才不會頓 */
 begun.then(async () => { for (const n of [...NEWS.slice(1), ...NEWS.slice(0, 1)]) { await calm(); await nap(260); if (isOpen() || F.gaveUp || F.flat) return; fill(n); void text.scrollHeight; } });
 const calm = async () => { do await nap(F.state.menu ? 30 : 120); while (doc.hidden || F.drive?.moving?.()); };
 /* 選單的岩石（和首頁同一份圖，0.26 MB）：要用到才拿。滑鼠往右上角走、手指碰到選單鈕、鍵盤走到，就開始 */
-const wanted = new Promise(r => { const near = e => { if (e.pointerType === 'mouse' && e.clientX > innerWidth * .66 && e.clientY < innerHeight * .34) { removeEventListener('pointermove', near); r(); } }; if (fine) addEventListener('pointermove', near, { passive: true }); for (const k of ['focus', 'pointerdown', 'click']) burger.addEventListener(k, r, { once: true }); });
-if (!reduced && !mq('(prefers-reduced-transparency: reduce)')) (async () => { try { await wanted; if (!await F.edgeReady) return; const { createDeep } = await import('../index-v4/ui/deep.js'), d = createDeep(F.edge, { phone: innerWidth <= 760, calm, later: begun.then(() => nap(200)) }); if (d && await d.ready) { deep = d; if (F.state.menu && !veil) late(); d.gone = () => { veil = false; ui.classList.remove('is-veil', 'is-clear'); nav.classList.remove('is-deep'); }; } } catch (e) { console.warn('選單的水底：', e?.message || e); } })();
+/* 選單的岩石先準備好（turn/rock.js，2027-01-02）：頁面開好、手停著就備 */
+if (!reduced && !mq('(prefers-reduced-transparency: reduce)')) import('../turn/rock.js?v=1').then(async m => { const d = await m.rock({ nav, burger, on: () => F.state.menu, begun, busy: () => F.drive?.moving?.(), edge: F.flat ? null : F.edgeReady }); if (!d) return; deep = d; d.gone = () => { veil = false; ui.classList.remove('is-veil'); nav.classList.remove('is-deep'); }; if (F.state.menu && !veil) veil = m.late(d, nav, ...at()); }).catch(e => console.warn('選單的水底：', e?.message || e));
 
 /* ---------- 配樂和水聲（和首頁同一支 index3/music/music.js，按了才拿、才開） ---------- */
 { const both = [$('sound'), $('hear')].filter(Boolean); let on = false, S = null; const press = async () => { on = !on; for (const b of both) b.setAttribute('aria-pressed', on); try { S ??= await import('../index3/music/music.js?v=3'); S.where('news'); await S.sound(on); } catch (e) { console.warn('水聲：', e?.message || e); } };
@@ -217,11 +215,11 @@ const walk = async () => { F.resize();
   if (TURNED) await wiped;
   if (TURNED) {   /* 從首頁轉場過來：底下看得到，不能真的捲下去。列表用一份幾乎看不見的副本先畫一次 */
     const twin = $('all').cloneNode(true); twin.removeAttribute('id'); twin.inert = true; twin.setAttribute('aria-hidden', 'true'); for (const e of twin.querySelectorAll('[id]')) e.removeAttribute('id'); for (const e of twin.querySelectorAll('.row')) e.classList.add('is-seen'); twin.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;min-height:0;padding-top:16px;overflow:hidden;z-index:9;pointer-events:none;opacity:.004'; body.append(twin); await wait(4); twin.remove();
-    for (const g of [[$('words')], [pane], [nav, fog]]) await faint(g); return; }
+    for (const g of [[$('words')], [pane], [nav]]) await faint(g); return; }
   const y0 = scrollY, down = F.listTop(), box = body.querySelector('.cm-cursor'); loader.style.opacity = .997; html.classList.add('is-try'); ui.classList.remove('is-wait'); body.classList.add('is-in'); await wait(3);
   html.classList.add('is-half'); await wait(3); html.classList.remove('is-half'); box?.classList.add('is-on'); await wait(2); box?.classList.remove('is-on'); 
   for (const k of [.1, .3, .5, .66, .8, 1]) { scrollTo(0, down * k); await wait(2); if (k === .66 || k === 1) { html.classList.add('is-half'); await wait(2); html.classList.remove('is-half'); } }
-  scrollTo(0, y0); await tick(); onScroll(); sheet.classList.add('is-open', 'is-slab'); for (const n of [nav, fog]) n?.classList.add('is-warm'); await wait(2); html.classList.add('is-half'); await wait(2); html.classList.remove('is-half'); sheet.classList.remove('is-open', 'is-slab'); for (const n of [nav, fog]) n?.classList.remove('is-warm'); await wiped;
+  scrollTo(0, y0); await tick(); onScroll(); sheet.classList.add('is-open', 'is-slab'); nav.classList.add('is-warm'); await wait(2); html.classList.add('is-half'); await wait(2); html.classList.remove('is-half'); sheet.classList.remove('is-open', 'is-slab'); nav.classList.remove('is-warm'); await wiped;
   ui.classList.add('is-wait'); body.classList.remove('is-in'); await tick(); html.classList.remove('is-try'); loader.style.opacity = ''; await tick();
 };
 /* 走一遍：直接打開這一頁時，檔案還在下載就先走（步驟一樣，只是提早）；從首頁轉場過來，照舊等 3D 排好 */

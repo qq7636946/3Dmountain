@@ -17,7 +17,7 @@
        4. <nav class="pair">：上一則（較新）、下一則（較舊），沒有就整個 <a> 拿掉
      最新消息頁的每一則，<a href="…"> 填這一頁的網址就會用水面轉場過來。 -->
 <link rel="stylesheet" href="type/type.css?v=e6a309f09">
-<link rel="stylesheet" href="news-ui/ui.css?v=4f9992f00">
+<link rel="stylesheet" href="news-ui/ui.css?v=menu-1"><link rel="stylesheet" href="turn/menu.css?v=1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="news-ui/article.css?v=turn-1">
 <script>/* 換頁的進場（turn/turn.js，2027-01-01）：上一頁水裡那張圖，就是這一頁的第一個畫面，照同一個時鐘接著推近。一定要在 <head> 裡、turn.js 的前面 */
 (function(d,w){var h=d.documentElement,S,k,i,n;try{S=sessionStorage;k=JSON.parse(S.getItem("fi-turn"));["","-p","-x"].forEach(function(e){S.removeItem("fi-turn"+e)})}catch(e){}n=(performance.getEntriesByType("navigation")[0]||{}).type;
@@ -71,7 +71,6 @@ w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)retu
     <p class="v5-tele-flow" aria-hidden="true"><i></i><span class="k" lang="en">FLOW</span><span class="v"><b class="v5-flow-num">0</b><small>%</small></span></p>
   </aside>
   <button type="button" class="cm-sound v4-ico v4-glass cm-ctl" id="sound" data-lit aria-pressed="false" aria-label="環境水聲"><span class="cm-beat" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
-  <div class="cm-fog" aria-hidden="true"></div>
   <div class="cm-menu" id="cm-menu" role="dialog" aria-modal="true" aria-label="選單"><i class="cm-glow" aria-hidden="true"></i>
     <ol>
       <li style="--i:0"><a href="about.html"><span class="zh">關於我們</span><span class="en" lang="en">About</span></a></li>
@@ -81,7 +80,7 @@ w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)retu
       <li style="--i:4"><a data-home="?part=contact" href="index.html?part=contact"><span class="zh">聯繫我們</span><span class="en" lang="en">Contact</span></a></li>
     </ol>
     <aside class="cm-side"><p class="v4-lead">以科技洞察市場<br>以紀律創造長期價值</p><a class="v4-pill v4-glass is-go" data-lit href="news.html">查看最新消息<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></aside>
-    <footer><p><a class="cm-social" role="link" aria-disabled="true">LinkedIn</a></p><button type="button" class="cm-hear" id="hear" aria-pressed="false" aria-label="環境水聲"><span>環境水聲</span><span class="cm-beat" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button></footer>
+    <footer><button type="button" class="cm-hear" id="hear" aria-pressed="false" aria-label="環境水聲"><span>環境水聲</span><span class="cm-beat" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button></footer>
   </div>
 </div>
 
@@ -135,6 +134,6 @@ p.dataset.cat=r.cat;d.title=r.t+" · 最新消息 · FINNOVATION 恒灝創新";q
 [["prev",n-1],["next",n+1]].forEach(function(k){var a=d.querySelector(".near.is-"+k[0]),x=L[k[1]];if(!x)return a.remove();a.href="news-article.html?n="+(k[1]+1);q("img",a).src=x.img;q("b",a).textContent=x.t})})(document,[{"cat":"company","img":"images/news/01.webp","d":"2026-12-14","date":"2026.12.14","c":"公司消息","t":"公司消息標題","s":"恒灝的最新動態與重要資訊，將在此持續更新。"},{"cat":"insight","img":"images/news/02.webp","d":"2026-12-08","date":"2026.12.08","c":"產業觀點","t":"產業觀點標題","s":"持續觀察科技、產業與金融市場，分享值得關注的思考。"},{"cat":"event","img":"images/news/03.webp","d":"2026-11-28","date":"2026.11.28","c":"活動紀事","t":"活動紀事標題","s":"交流、對話與合作的最新紀錄，即將於此呈現。"},{"cat":"press","img":"images/news/04.webp","d":"2026-11-20","date":"2026.11.20","c":"媒體報導","t":"媒體報導標題","s":"外部媒體的報導與專訪，即將於此呈現。"},{"cat":"company","img":"images/news/05.webp","d":"2026-11-12","date":"2026.11.12","c":"公司消息","t":"這裡放比較長的消息標題，太長時會自動分成兩行","s":"摘要放這裡。"},{"cat":"insight","img":"images/news/06.webp","d":"2026-11-05","date":"2026.11.05","c":"產業觀點","t":"消息標題放這裡","s":"摘要放這裡。"},{"cat":"event","img":"images/news/07.webp","d":"2026-10-27","date":"2026.10.27","c":"活動紀事","t":"消息標題放這裡","s":"摘要放這裡。"},{"cat":"press","img":"images/news/08.webp","d":"2026-10-20","date":"2026.10.20","c":"媒體報導","t":"消息標題放這裡","s":"摘要放這裡。"},{"cat":"company","img":"images/news/09.webp","d":"2026-10-13","date":"2026.10.13","c":"公司消息","t":"消息標題放這裡","s":"摘要放這裡。"},{"cat":"insight","img":"images/news/10.webp","d":"2026-10-02","date":"2026.10.02","c":"產業觀點","t":"消息標題放這裡","s":"摘要放這裡。"},{"cat":"event","img":"images/news/03.webp","d":"2026-09-24","date":"2026.09.24","c":"活動紀事","t":"消息標題放這裡","s":"摘要放這裡。"},{"cat":"press","img":"images/news/07.webp","d":"2026-09-15","date":"2026.09.15","c":"媒體報導","t":"消息標題放這裡","s":"摘要放這裡。"}])</script>
 
 <script src="type/type.js?v=1717467ff"></script>
-<script type="module" src="news-ui/article.js?v=load-1"></script>
+<script type="module" src="news-ui/article.js?v=menu-1"></script>
 </body>
 </html>

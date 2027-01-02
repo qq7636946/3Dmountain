@@ -30,19 +30,24 @@
   L.innerHTML = '<div class="tl-dial" role="status" aria-label="載入中"><svg viewBox="0 0 300 300" aria-hidden="true"><mask id="tlGo" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="300">' + C("go", 141, 100) + "</mask>" + C("in", 112) + C("tr", 131) + C("tk", 142, 120) + C("tq", 144, 4) + '<g mask="url(#tlGo)">' + C("tk on", 142, 120) + C("tq on", 144, 4) + '</g></svg><i class="arc"></i><i class="head"></i><i class="dot"></i><i class="dot is-b"></i><p aria-hidden="true"><b>0</b><small>%</small></p></div>';
   ring = L.firstChild; num = L.querySelector("b");
   /* 第一張圖：換頁過來的就是手上那一張；直接打開的照 <html> 上寫的去拿，解開了才浮出來 */
-  img = d.getElementById("turn-still");
-  if (!img) { img = new Image; img.alt = ""; img.decoding = "async"; img.className = "is-wait"; var p = (w.innerWidth < w.innerHeight * .8 && h.getAttribute("data-turn-pic-m")) || h.getAttribute("data-turn-pic"); if (p) { img.src = p; img.decode().then(function () { img.className = ""; }, function () { }); } } else if (quiet) { img.style.zIndex = 1; img.style.opacity = .997; }      /* 無縫：圖留在字的底下、3D 的上面。.997：全不透明的話瀏覽器會略過底下的 3D，化開那一格才第一次畫，會頓 0.1 秒 */ else img.id = "";
+  img = d.getElementById("turn-still"); var H = came && came.host, WA = quiet && w.__WATER__ || null, pic1 = came && { src: came.u, move: came.move, own: 1, fl: came.fl };
+  if (H && !WA) WA = w.__WATER__;
+  if (H) { var LA = WA.layer, go1 = new Promise(function (r) { came.push ? r(came.push) : H.run = r; }); img = LA.host; Promise.all([LA.pic(pic1), go1]).then(function (v) { LA.size(); var on = LA.run({ src: pic1.src, push: v[1] }); LA.show(1); img.style.opacity = .997; on("seen").then(H.painted); }); }
+  else   if (!img) { img = new Image; img.alt = ""; img.decoding = "async"; img.className = "is-wait"; var p = (w.innerWidth < w.innerHeight * .8 && h.getAttribute("data-turn-pic-m")) || h.getAttribute("data-turn-pic"); if (p) { img.src = p; img.decode().then(function () { img.className = ""; }, function () { }); } } else if (quiet) { img.style.zIndex = 1; img.style.opacity = .997; }      /* 無縫：圖留在字的底下、3D 的上面。.997：全不透明的話瀏覽器會略過底下的 3D，化開那一格才第一次畫，會頓 0.1 秒 */ else img.id = "";
   if (!quiet) L.insertBefore(img, ring); h.appendChild(L);
   /* 推近從這一頁真的畫出第一格才開始算：瀏覽器換頁停多久都不會往前跳（2027-01-02）。r ＝ 上一頁也是這一套（暫存裡的舊程式沒有寫，照舊） */
-  if (came && came.r && came.z) raf(function () { came.c = Date.now(); [img, glow].forEach(function (e) { if (e) e.getAnimations().forEach(function (a) { a.startTime = now(); }); }); });
-  if (quiet) setTimeout(function () { if (over || A.asked || A.rested) return; late = true; L.classList.add("is-late"); }, T.patience);
+  if (came && came.r && came.z && !H) raf(function () { came.c = Date.now(); [img, glow].forEach(function (e) { if (e) e.getAnimations().forEach(function (a) { a.startTime = now(); }); }); });
+  if (quiet) Promise.resolve(H && H.gate).then(function () { setTimeout(function () { if (over || A.asked || A.rested) return; late = true; L.classList.add("is-late"); }, T.patience); });
   /* 圖裡有水滴的頁面：圓環套在那顆水滴上（<html data-load-at="橫 直 圖的寬高比">，手機的圖 data-load-at-m），水面也就從水滴打開 */
   function place() {
     var W = L.clientWidth, H = L.clientHeight, a = ((W < H * .8 && h.getAttribute("data-load-at-m")) || h.getAttribute("data-load-at") || "").split(" ").map(Number); if (a.length < 3) return;
     var t = Math.max(W, H * a[2]), r = ring.offsetWidth / 2 + 12, x = W / 2 + (a[0] - .5) * t, y = H / 2 + (a[1] - .5) * t / a[2]; ring.style.left = Math.min(W - r, Math.max(r, x)) + "px"; ring.style.top = Math.min(H - r, Math.max(r, y)) + "px";
   }
   /* 無縫：3D 還沒好之前，水面的光先在圖上晃（<html data-turn-glow="水面到畫面的幾成"；river ＝ 山谷左下的河、all ＝ 整片都是海>，沒寫就沒有） */
-  var glow = null; if (quiet && h.hasAttribute("data-turn-glow") && !w.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  var glow = null; if (quiet && !H && WA && WA.apart && came.move && !w.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var LB = WA.layer, sc = /scale\(([\d.]+)/.exec(came.z && came.z[0][0][0].transform || ""), ez = came.z && /cubic-bezier\(([^)]*)/.exec(came.z[0][1].easing || ""); img.after(LB.host);
+    LB.pic(pic1).then(function (ok) { if (!ok || over) return; LB.size(); var on = LB.run({ src: pic1.src, ramp: 420, push: sc && ez ? { c: came.c, from: +sc[1], to: 1, ms: came.z[0][1].duration, ease: ez[1].split(",").map(Number) } : null }); on("seen").then(function () { if (over) return; LB.show(1); LB.host.style.opacity = .997; A.flow = LB.host; raf(function () { raf(function () { img.style.visibility = "hidden"; }); }); }); });
+  } else if (quiet && !H && h.hasAttribute("data-turn-glow") && !w.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     var kind = h.getAttribute("data-turn-glow"), deep = +kind * 100, mask = kind === "river" ? "radial-gradient(46% 24% at 22% 88%,#000 30%,transparent)" : kind === "all" ? "none" : "linear-gradient(#000 " + deep * .55 + "%,transparent " + deep + "%)", g = d.createElement("div"); glow = d.createElement("div");
     glow.style.cssText = "position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:1;overflow:hidden;pointer-events:none"; g.style.cssText = "position:absolute;inset:0;background:url(\"" + img.src + "\") center/cover;-webkit-mask:" + mask + ";mask:" + mask;
     glow.appendChild(g); img.after(glow); if (w.__TURN_PUSH__) w.__TURN_PUSH__(glow);
@@ -57,7 +62,7 @@
   var stop = function (e) { if (freed || !e.isTrusted) return; if (e.type === "keydown" && (e.metaKey || e.ctrlKey || e.altKey || /^F\d+$/.test(e.key))) return; e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); }, KINDS = ["wheel", "touchstart", "touchmove", "touchend", "pointerdown", "mousedown", "keydown", "click"];
   KINDS.forEach(function (k) { w.addEventListener(k, stop, { capture: true, passive: false }); });
   var A = w.__LOAD__ = {
-    up: true, quiet: quiet, get late() { return late; }, el: L, img: img, glow: glow, dial: ring, asked: false, tune: T,
+    up: true, quiet: quiet, hosted: !!H, flow: null, get late() { return late; }, el: L, img: img, glow: glow, dial: ring, asked: false, tune: T,
     step: function (k) { if (k > to) { to = k; at = now(); } },
     /* 無縫：字和按鈕已經可以用了，圖留著（背景的海還在後面準備）。圓環不再出現，輸入放開 */
     rested: false, rest: function () { A.rested = true; A.free(); },

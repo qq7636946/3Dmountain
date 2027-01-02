@@ -230,6 +230,7 @@ async function quiet() {
   await Promise.race([Promise.all([renderer.compileAsync(ring, camera), renderer.compileAsync(glass.halos, camera)]).catch(e => console.warn(e)), nap(4000)]);
   if (N) { T.ghosts = [{ at: 0 }, { at: .5, time: 1 }, ...Array.from({ length: N - 1 }, (_, i) => ({ at: i + 1 + .5 })), { open: .5 }, { down: .5 }]; while (T.ghosts.length) await tick(); }
   if (asked) { for (let i = 0; i < 20 && !gl.getQueryParameter(asked, gl.QUERY_RESULT_AVAILABLE); i++) await tick(); if (gl.getQueryParameter(asked, gl.QUERY_RESULT_AVAILABLE) && !gl.getParameter(timer.GPU_DISJOINT_EXT)) { const ms = F.cost = +(gl.getQueryParameter(asked, gl.QUERY_RESULT) / 1e6).toFixed(2); if (ms > 12.4) { ease *= Math.max(.66, Math.sqrt(10.5 / ms)); resize(true); await spare(2); } } gl.deleteQuery(asked); }
+  if (window.__TURN_GATE__) { await TN?.gate?.(true); await nap(240); }
   F.reveal(begin); TN?.parts ? TN.parts(ENTER.ui, ENTER.end) : H.classList.add('is-all');
   await nap(ENTER.end * 1000 + 700); F.still = async () => { while (moving() || F.state.menu || document.hidden || performance.now() - awake < 2400) await nap(250); }; await F.still(); F.warm().catch(e => console.warn('先走一遍：', e));
 }

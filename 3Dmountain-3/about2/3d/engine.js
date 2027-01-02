@@ -188,6 +188,7 @@ export async function start(page) {
   await prime();
   const needPicNow = !early || S.u > plan.from + (plan.at(0) - plan.from) * .3;
   if (needPicNow) await warmBalls;
+  if (SOFT) await window.__TURN__?.gate?.();
   if (SOFT && early && !less) intro = { t: 0, k: 0, a: 0, dew: 0 };
   show();
   const clock = gl.getExtension("EXT_disjoint_timer_query_webgl2");

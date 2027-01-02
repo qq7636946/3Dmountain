@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-go="sea" data-home="index.html" data-page-turn data-turn-seamless data-load-at=".5 .5 1.7778" data-load-at-m=".5 .46 .4621" data-turn-pic="play-invest-2/page.webp?v=mid-1" data-turn-pic-bare="play-invest-2/page-sea.webp?v=2" data-turn-pic-bare-m="play-invest-2/page-sea-m.webp?v=2" data-turn-glow=".42" data-turn-pic-m="play-invest-2/page-m.webp?v=mid-1">
+<html lang="zh-Hant" data-go="sea" data-home="index.html" data-page-turn data-turn-seamless data-turn-move="turn/move/play.webp?v=flow-1" data-turn-move-m="turn/move/play-m.webp?v=flow-1" data-turn-flow="1,.16,1.5,0,1.7" data-load-at=".5 .5 1.7778" data-load-at-m=".5 .46 .4621" data-turn-pic="play-invest-2/page.webp?v=mid-1" data-turn-pic-bare="play-invest-2/page-sea.webp?v=2" data-turn-pic-bare-m="play-invest-2/page-sea-m.webp?v=2" data-turn-glow=".42" data-turn-pic-m="play-invest-2/page-m.webp?v=mid-1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -25,13 +25,15 @@ g("images/units/go-2/sea/","sea.bin waves.webp light-rock.webp light-ground.webp
 <link rel="stylesheet" href="type/type.css?v=e6a309f09">
 <link rel="stylesheet" href="play-invest-2/ui.css?v=calm-1"><link rel="stylesheet" href="turn/menu.css?v=1" media="print" onload="this.media='all'">
 <script>/* 換頁的進場（turn/turn.js，2027-01-01）：上一頁水裡那張圖，就是這一頁的第一個畫面，照同一個時鐘接著推近。一定要在 <head> 裡、turn.js 的前面 */
-(function(d,w){var h=d.documentElement,S,k,i,n;try{S=sessionStorage;k=JSON.parse(S.getItem("fi-turn"));["","-p","-x"].forEach(function(e){S.removeItem("fi-turn"+e)})}catch(e){}n=(performance.getEntriesByType("navigation")[0]||{}).type;
+(function(d,w){var h=d.documentElement,S,k,i,n,H=null;try{H=w.parent!==w&&w.parent.__FI_SHELL__&&w.parent.__FI_SHELL__.note(w)}catch(e){}if(H){var q=[],g=function(e){if(e&&e.animate)H.z.forEach(function(a){a=e.animate(a[0],a[1]);a.startTime=performance.now()-(Date.now()-H.c);a.onfinish=function(){a.cancel()}})};w.__TURN_IN__=H;w.__TURN_GATE__=H.host.gate;h.classList.add("is-turned","turn-wait");h.setAttribute("data-from","change");h.style.overscrollBehavior="none";i=d.createElement("base");i.target="_top";d.head.appendChild(i);w.__FI_PUSH__=w.__TURN_PUSH__=function(e){H.c?g(e):q.push(e)};H.host.go=function(p){H.push=p;q.splice(0).forEach(g);H.host.run&&H.host.run(p)};H.host.gate.then(function(){h.classList.remove("turn-wait")});if(H.push)H.host.go(H.push);return}
+try{S=sessionStorage;k=JSON.parse(S.getItem("fi-turn"));["","-p","-x"].forEach(function(e){S.removeItem("fi-turn"+e)})}catch(e){}n=(performance.getEntriesByType("navigation")[0]||{}).type;
 if(!k||!k.u||!h.hasAttribute("data-page-turn")||/[?&]turn=0(&|$)/.test(location.search)||Date.now()-k.t>15e3||n&&n!=="navigate")return;
 w.__TURN_IN__=k;h.classList.add("is-turned","turn-first");n=d.createElement("style");n.textContent="html.turn-first body{visibility:hidden}";h.appendChild(n);n=w.requestAnimationFrame.bind(w);n(function(){n(function(){h.classList.remove("turn-first")})});i=d.createElement("img");i.id="turn-still";i.alt="";i.decoding="sync";i.src=k.u;
 i.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;max-width:none;margin:0;object-fit:cover;background:#0b2033;z-index:2147483645;pointer-events:none";h.appendChild(i);
 w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)return;a=e.animate(a[0],a[1]);a.startTime=performance.now()-(Date.now()-k.c);a.onfinish=function(){a.cancel()}})};w.__TURN_PUSH__(i)})(document,window)</script>
-<script src="turn/load.js?v=seam-2"></script>
-<script defer src="turn/turn.js?v=seam-2"></script>
+<script src="turn/water.js?v=flow-1"></script>
+<script src="turn/load.js?v=flow-1"></script>
+<script defer src="turn/turn.js?v=flow-1"></script>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
@@ -119,7 +121,7 @@ html:not(.js) .st { position: relative; padding: 12vh 8vw; } html:not(.js) .plat
 <style>/* 無縫換頁：海 → 標題 → 水滴 → 小水滴 → 導覽、刻度、圓盤，依序進場；水滴以後的順序和時間在 play-invest-2/page.js 的 ENTER */
 .js.is-turned .plate { visibility: hidden !important; }
 /* 標題：一換頁就進來，不等程式 */
-.is-quiet #top { visibility: visible !important; } .is-turned #top .l > * { animation: line-in 1.15s cubic-bezier(.16, .84, .24, 1) .03s backwards; } .is-turned #top .zh .l > * { animation-delay: .11s; } .is-turned #top .say .l > * { animation-delay: .19s; }
+.is-quiet #top { visibility: visible !important; } .turn-wait #top .l > * { animation-play-state: paused !important; } .is-turned #top .l > * { animation: line-in 1.15s cubic-bezier(.16, .84, .24, 1) .03s backwards; } .is-turned #top .zh .l > * { animation-delay: .11s; } .is-turned #top .say .l > * { animation-delay: .19s; }
 @keyframes line-in { from { transform: translate3d(0, 112%, 0); opacity: 0; } 60% { opacity: 1; } }
 /* 介面：輪到了才畫，一次一個。第一次來的瀏覽器畫每一種都要準備幾十毫秒，分開就看不出來 */
 .is-turned:not(.is-all) :is(.ux-brand, .ux-head, .ux-line, .ux-lid, .ux-nav, .ux-rail, .ux-tele, .ux-hint, .ux-pill, .ux-sound) { transition: opacity .8s cubic-bezier(.45, 0, .55, 1) !important; }
@@ -332,6 +334,6 @@ c+=WH*L*(1.-.35*c);C=vec4(c,1.);}
 <script src="play-invest-2/reef.js?v=1242"></script>
 <script src="play-invest-2/drops.js?v=1242"></script>
 <script src="play-invest-2/gather.js?v=1233"></script>
-<script src="play-invest-2/page.js?v=calm-1"></script>
+<script src="play-invest-2/page.js?v=flow-1"></script>
 </body>
 </html>

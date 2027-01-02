@@ -1564,11 +1564,7 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
     if (!k?.u || !k.z || Y.matches || location.hash) return;
     if (O.readyState === "loading") await new Promise((r) => O.addEventListener("DOMContentLoaded", r, { once: !0 }));
     if (!I.__TURN__) return;
-    for (const [n, o] of k.z)
-      for (const r of [E, Z(".plate")]) {
-        const a = r?.animate(n, o);
-        a && (a.startTime = performance.now() - (Date.now() - k.c), (a.onfinish = () => a.cancel()));
-      }
+    for (const r of [E, Z(".plate")]) I.__TURN_PUSH__?.(r);
     if (LOAD) return void (Me(), Jn(b[0], 0));
     (Me(), Jn(b[0], 0), await Promise.race([Z(".plate")?.decode?.().catch(() => {}), new Promise((r) => setTimeout(r, 400))]), I.__TURN__.ready({ now: !0 }));
     await new Promise((r) => {
@@ -1613,7 +1609,7 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
       (Me(), r ? st(Math.round(x(r, 0, A - 1))) : t && st(t));
       const m = g.filter((d) => Math.abs(d.i - _ - 0.5) < 1.6 || d.i === _).map(Tt);
       if (LOAD?.quiet) {
-        (await Promise.all([y.ready, ...c.map(Ye)]), (Q = !0), gn(performance.now()), (I.__READY__ = !0), await vt(), start());
+        (await Promise.all([y.ready, ...c.map(Ye)]), (Q = !0), gn(performance.now()), (I.__READY__ = !0), await vt(), await I.__TURN__?.gate?.(), start());
       } else (await Promise.all([y.ready, ...c.map(Ye), Promise.race([Promise.all(m), Ot(1200)])]),
         (Q = !0),
         gn(performance.now()),

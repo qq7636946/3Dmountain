@@ -111,7 +111,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
   /* 這個連結的水裡放哪一張圖：下一頁有寫就用它的，沒有就是海面 */
   const arts = new Map(), artOf = u => { let a = arts.get(u.pathname); if (!a) arts.set(u.pathname, a = fetch(u.pathname + u.search, { priority: "low" }).then(r => r.text()).then(t => {
     const h = t.match(/<html[^>]*>/)?.[0] || "", g = n => h.match(new RegExp(`\\b${n}="([^"]+)"`))?.[1], n = "data-turn-pic" + (g("data-turn-pic-bare") ? "-bare" : ""), p = innerWidth < innerHeight * .8 && g(n + "-m") || g(n), deep = (t.match(new RegExp(`<meta name="turn-files${Math.min(innerWidth, innerHeight) < 600 ? "-m" : ""}" content="([^"]*)"`))?.[1] || "").split(" ").filter(Boolean).map(f => new URL(f, u.href).href); if (!p) return SEA;
-    const x = { own: true, src: new URL(p, u.href).href, deep, more: [...t.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^":]+\.(?:js|css)[^"]*)"/g)].map(m => new URL(m[1], u.href).href) }; load(x).catch(warn); return x;
+    const x = ext(h, { own: true, page: u.href, src: new URL(p, u.href).href, deep, more: [...t.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^":]+\.(?:js|css)[^"]*)"/g)].map(m => new URL(m[1], u.href).href) }); load(x).catch(warn); return x;
   }).catch(e => { arts.delete(u.pathname); warn(e); return SEA; })); return a; };
   const warm = u => warming ||= (async () => {
     art = u ? await artOf(u) : art || SEA; dark = art.own ? 0 : 1;
@@ -165,7 +165,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
   }
   async function uncover() {
     clearTimeout(stuck); state = "opening"; lock(true); const i = $("turn-still"), soft = less.matches; if (!soft) { if (warming) await warming; art = SEA; if (!ready()) await Promise.race([warm(), sleep(700)]); }
-    const go = !soft && ready(); if (go) { dark = 0; since = 0; size(); open(0, 1); host.style.visibility = "visible"; await next(); await next(); i?.remove(); } /* 同一片海面接著打開（2027-01-01） */
+    const go = !soft && ready(); if (go) { dark = 0; since = 0; size(); open(0, 1); host.style.visibility = "visible"; await next(); await next(); i?.remove(); } SH?.shown?.(); /* 同一片海面接著打開（2027-01-01） */
     hold(false); sound(false); for (let n = 0; n < 4; n++) await next(); /* the scene is running again */
     if (go) await play(T.back, t => { if (open(t, 1) > T.words) words(false); }); else { words(false); if (gl) host.style.visibility = ""; if (i) await fade(i, 1, 0, soft ? 200 : 600); }
     words(false); if (gl) host.style.visibility = ""; i?.remove(); state = ""; came = take() || came; lock(false); setTimeout(cool, 1500); /* (the note of the page before can arrive a moment after pageshow) */
@@ -173,15 +173,23 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
 
   /* ---------- to another page ---------- */
   /* 投資頁那一版（page-turn2.js）讀的紙條：u ＝ 第一格要放的圖；less、c 很久以前 ＝ 圖已經停好，不用再接著縮放 */
-  const hand2 = a => { try { for (const k of ["-p", "-x"]) sessionStorage.removeItem(KEY + k); sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), from: HERE, c: Date.now() - 1e5, dir: "fwd", less: 1, u: a.src, ...since && { r: 1, c: Date.now(), z: KEYS2() } })); } catch (e) { warn(e); } };
+  const hand2 = a => { try { for (const k of ["-p", "-x"]) sessionStorage.removeItem(KEY + k); sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), from: HERE, c: Date.now() - 1e5, dir: "fwd", less: 1, u: a.src, move: a.move, fl: a.fl, ...since && { r: 1, c: Date.now(), z: KEYS2() } })); } catch (e) { warn(e); } };
   const hand = (s, b) => { for (const k of [s, ""]) try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), from: HERE, s: k, b })); return; } catch { } }; /* b: the browser's own button, this page had no time to leave */
   const take = () => { try { const k = JSON.parse(sessionStorage.getItem(KEY)); sessionStorage.removeItem(KEY); return k && k.from !== HERE && Date.now() - k.t < 15e3 ? k : null; } catch { return null; } };
   const before = url => { const n = W.navigation, i = n?.currentEntry?.index; return i >= 0 ? i > 0 && path(n.entries()[i - 1].url) === path(url) : history.length > 1 && !!doc.referrer && path(doc.referrer) === path(url); };
   const leave = (url, back) => { if (back && before(url)) history.back(); else loc.href = url; }, page = () => W.__TURN_PAGE__, enter = () => { try { page()?.enter?.({ from: came?.from || "" }); } catch (e) { warn(e); } };
   const again = () => { state = ""; lock(false); enter(); };
+  /* ---------- 在同一個視窗裡接下一頁（turn/water.js）---------- */
+  const SH = W.__FI_SHELL__, ext = (n, a) => { a.soft = /\bdata-turn-seamless\b/.test(n); const tall = innerWidth < innerHeight * .8, q = k => n.match(new RegExp(`\\b${k}="([^"]+)"`))?.[1], mv = tall && q("data-turn-move-m") || q("data-turn-move"); if (mv) a.move = new URL(mv, a.page).href; a.fl = (q("data-turn-flow") || "").split(",").map(Number); a.title = (n.match(/<title>([^<]*)/)?.[1] || "").replace(/&amp;/g, "&"); a.get = () => load(a); return a; };
+  const open1 = () => !!doc.querySelector('[aria-controls="cm-menu"][aria-expanded="true"]'); let dwell = 0;
+  const ahead2 = (u, now) => { if (!SH?.can || busy || SH.isPrev(u.href)) return; clearTimeout(dwell); const f = () => artOf(u).then(a => { if (!a.soft || busy) return; W.__WATER__.layer.pic(a); load(a).catch(() => { }).then(() => { if (!busy) SH.prepare(a, HERE); }); }); now ? f() : dwell = setTimeout(() => open1() && f(), 140); };
+  async function same(url, x, y) {
+    if (!SH?.can || SH.isPrev(url.href)) return false; clearTimeout(dwell); words(true); sound(true); const a = await Promise.race([artOf(url), sleep(700)]); if (!a?.soft) return false; state = "covering"; since = 0; at = [x / innerWidth, y / innerHeight];
+    return SH.go(a, { water: W.__WATER__.layer, x, y, from: HERE, loaded: load(a), ms: T.out, wait: T.wait, holdAt: T.hold, hold: () => hold(true), words: () => { }, done: () => { state = "covered"; hold(true); } });
+  }
   async function go(to, { x = innerWidth / 2, y = innerHeight / 2, back } = {}) {
     const url = new URL(to, loc.href).href; if (busy) return; if (!ON) return leave(url, back);
-    lock(true); let s = still;
+    lock(true); if (!(back && before(url)) && await same(new URL(url), x, y)) return; let s = still;
     if (page()?.water) {
       state = "left"; s = ""; try { await Promise.race([page().leave?.({ to: name(path(url)) }), sleep(T.page)]); s = page().still?.(); } catch (e) { warn(e); }
     }
@@ -225,7 +233,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
     return u.origin === loc.origin && /\.html$/.test(u.pathname) && u.pathname.replace(/[^/]*$/, "") === DIR && u.pathname !== loc.pathname ? u : null;
   };
   const get = f => fetch(f, { priority: "low" }), early = a => { if (navigator.connection?.saveData) return; const all = k => Promise.all((a[k]?.splice(0) || []).map(f => get(f).then(r => r.blob()).catch(() => { }))); all("more").then(() => all("deep")); }, asked = new Set, near = u => {
-    if (!u || busy) return; if (!page()?.water) warm(u).then(() => art?.own && early(art)); if (asked.has(u.pathname) || before(u.href)) return; asked.add(u.pathname);
+    if (!u || busy) return; if (SH?.can) artOf(u).then(a => a.own && load(a).catch(() => { }).then(() => early(a))); else if (!page()?.water) warm(u).then(() => art?.own && early(art)); if (asked.has(u.pathname) || before(u.href)) return; asked.add(u.pathname);
     get(u.href).then(r => r.text()).then(t => { /* 停在最新消息時先抓好下一頁，和它的焦點圖片（照那一頁寫的抓，後台換圖也對）*/
       for (const m of [...(t.match(/id="focus"[\s\S]*?<\/ul>/)?.[0] || "").matchAll(/<img[^>]*?\ssrc="([^"]+)"/g)].slice(0, 5)) get(new URL(m[1], u.href)).then(r => r.blob()).catch(() => { });
     }).catch(() => { });
@@ -235,7 +243,8 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
 #news-earth#news-earth.is-turn.is-past .ne-l>span{transform:translate3d(0,-115%,0);opacity:0;transition:transform .3s cubic-bezier(.5,0,.75,.4) calc(var(--i)*16ms),opacity .22s linear calc(var(--i)*16ms + 70ms)}
 #news-earth#news-earth.is-turn.is-past .ne-cta .ne-l>span{transform:translate3d(0,-26px,0)}`; doc.head.append(css);
     if (HOME) guard(true);
-    for (const k of ["pointerover", "focusin", "touchstart"]) doc.addEventListener(k, e => near(mine(e.target.closest?.("a[href]"))), { passive: true });
+    for (const k of ["pointerover", "focusin", "touchstart"]) doc.addEventListener(k, e => { const u = mine(e.target.closest?.("a[href]")); near(u); if (u) ahead2(u); }, { passive: true });
+    doc.addEventListener("pointerdown", e => { const u = !e.button && mine(e.target.closest?.("a[href]")); if (u) ahead2(u, true); }, { capture: true, passive: true });
     doc.addEventListener("click", e => {
       const a = e.target.closest?.("a[href]"), u = mine(a); if (!u || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.defaultPrevented) return;
       e.preventDefault(); e.stopPropagation(); const r = a.getBoundingClientRect(); go(u.href, { x: r.x + r.width / 2, y: r.y + r.height / 2, back: true });

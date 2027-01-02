@@ -21,7 +21,7 @@
     DIR = loc.pathname.replace(/[^/]*$/, ""), ROOT = DIR, HERE = (loc.pathname.slice(DIR.length) || "index.html") + loc.search, less = matchMedia("(prefers-reduced-motion: reduce)"),
     raf = W.requestAnimationFrame.bind(W), caf = W.cancelAnimationFrame.bind(W), next = () => new Promise(r => raf(r)), sleep = ms => new Promise(r => setTimeout(r, ms)),
     $ = id => doc.getElementById(id), warn = e => console.warn("turn:", e);
-  let came = W.__TURN_IN__ || W.__FI_FROM__ || null, busy = false, state = "", stuck = 0;
+  let came = W.__TURN_IN__ || W.__FI_FROM__ || null, busy = false, state = "", stuck = 0; const SH = W.__FI_SHELL__, HOST = came?.host || null, come = HOST ? HOST.gate : Promise.resolve();      /* 在同一個視窗裡接的：HOST ＝ 上面那一頁給的紙條，come ＝ 水蓋滿了 */
 
   /* ---------- 水面和水邊：和首頁同一支。rev＝1：裡面是頁面、外面是水 ---------- */
   const VS = `#version 300 es
@@ -100,7 +100,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
   const arts = new Map(), part = u => u.searchParams.get("part") || "", artKey = u => u.pathname + "#" + part(u);
   const artOf = u => { const k = artKey(u); let a = arts.get(k); if (!a) arts.set(k, a = fetch(u.pathname, { priority: "low" }).then(r => r.text()).then(t => {
     const h = t.match(/<html[^>]*>/)?.[0] || "", g = n => h.match(new RegExp(`\\b${n}="([^"]+)"`))?.[1], n = "data-turn-pic" + (part(u) ? "-" + part(u) : g("data-turn-pic-bare") ? "-bare" : "")      /* -bare：只有背景的那一張，東西到了新的一頁才依序進來 */, p = innerWidth < innerHeight * .8 && g(n + "-m") || g(n), deep = (t.match(new RegExp(`<meta name="turn-files${Math.min(innerWidth, innerHeight) < 600 ? "-m" : ""}" content="([^"]*)"`))?.[1] || "").split(" ").filter(Boolean).map(f => new URL(f, u.href).href); if (!p) return SEA;
-    const x = { own: true, src: new URL(p, u.href).href, deep, more: [...t.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^":]+\.(?:js|css)[^"]*)"/g)].map(m => new URL(m[1], u.href).href) }; load(x).catch(warn); return x;
+    const x = ext(h, { own: true, page: u.href, src: new URL(p, u.href).href, deep, more: [...t.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^":]+\.(?:js|css)[^"]*)"/g)].map(m => new URL(m[1], u.href).href) }); load(x).catch(warn); return x;
   }).catch(e => { arts.delete(k); warn(e); return SEA; })); return a; };
   const shader = async () => { if (!gl) { await idle(); makeGL(); } if (!U) await linked(); };
   const warm = (u, a) => warming ||= (async () => { art = a || (u ? await artOf(u) : art || SEA); if (!ready()) { const got = load(art); await shader(); await got; await idle(); await picture(); await idle(); } size(); paint(1, 0); })().catch(warn).finally(() => { warming = null; });
@@ -145,19 +145,19 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
   /* ---------- 瀏覽器把這一頁從記憶裡拿回來：同一片海面，從剛才按的地方打開 ---------- */
   async function uncover() {
     clearTimeout(stuck); state = "opening"; lock(true); const i = $("turn-cover"), soft = less.matches; for (const s of stills()) s.remove(); if (!soft) { art = SEA; if (!ready()) { await warming; await Promise.race([warm(null, SEA), sleep(700)]); } } const go = !soft && ready(); since = 0;
-    if (go) { host.getAnimations().forEach(a => a.cancel()); size(); open(0, 1); host.style.visibility = "visible"; await next(); await next(); i?.remove(); }
+    if (go) { host.getAnimations().forEach(a => a.cancel()); size(); open(0, 1); host.style.visibility = "visible"; await next(); await next(); i?.remove(); } SH?.shown?.();
     tell(""); hold(false); await calm(700); try { page()?.back?.(); } catch (e) { warn(e); }
     if (go) await play(T.back, t => { if (open(t, 1) > T.words) words(false); }); else if (i) { words(false); await fade(i, 1, 0, soft ? 200 : 600); }
     words(false); sound(false); if (gl) host.style.visibility = ""; i?.remove(); state = ""; lock(false); setTimeout(cool, 1500);
   }
 
   /* ---------- 換網址 ---------- */
-  const note = a => { try { for (const k of ["-p", "-x"]) sessionStorage.removeItem(KEY + k); sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), from: HERE, c: since ? Date.now() : Date.now() - 1e5, dir: a === SEA ? "back" : "fwd", less: 1, ...a !== SEA && { u: a.src }, ...a !== SEA && since && { r: 1, z: KEYS2() } })); } catch (e) { warn(e); } };
+  const note = a => { try { for (const k of ["-p", "-x"]) sessionStorage.removeItem(KEY + k); sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), from: HERE, c: since ? Date.now() : Date.now() - 1e5, dir: a === SEA ? "back" : "fwd", less: 1, ...a !== SEA && { u: a.src, move: a.move, fl: a.fl }, ...a !== SEA && since && { r: 1, z: KEYS2() } })); } catch (e) { warn(e); } };
   const take = () => { try { const k = JSON.parse(sessionStorage.getItem(KEY)); sessionStorage.removeItem(KEY); return k; } catch { return null; } };
   const plain = u => { const x = new URL(u, loc.href); return x.pathname.replace(/index\.html$/, "") + x.search; }, before = url => { const n = W.navigation, i = n?.currentEntry?.index; return i > 0 && plain(n.entries()[i - 1].url) === plain(url); };   /* 上一頁就是要去的那一頁：回去，它還停在剛才的地方 */
   async function go(to, { x = innerWidth / 2, y = innerHeight / 2 } = {}) {
-    const url = new URL(to, loc.href), back = before(url.href); if (busy) return; if (!ON) { loc.href = url.href; return; }
-    lock(true); let left = false; const off = () => { if (left) return; left = true; note(art || SEA); stuck = setTimeout(uncover, T.stuck); back ? history.back() : loc.href = url.href; };
+    const url = new URL(to, loc.href), back = before(url.href) || !!SH?.isPrev(url.href); if (busy) return; if (!ON) { (HOST ? top.location : loc).href = url.href; return; }
+    lock(true); if (!back && await same(url, x, y)) return; let left = false; const off = () => { if (left) return; left = true; note(art || SEA); stuck = setTimeout(uncover, T.stuck); back ? SH?.isPrev(url.href) ? SH.back() : history.back() : (HOST ? top.location : loc).href = url.href; };
     try { await cover(x, y, url, back, seen => seen.then(() => { state = "covered"; tell("covered"); off(); })); } catch (e) { warn(e); } off();
   }
 
@@ -179,10 +179,12 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
   /* 無縫：字在圖上先進場；3D 準備好、連續幾格都順了，圖就化開。圖和 3D 用同一條曲線推近，位置對得上 */
   let said = false; const say = () => { if (said) return; said = true; html.classList.add("is-said"); try { page()?.enter?.({ from: came?.from || "" }); } catch (e) { warn(e); } };
   async function melt() {
-    await Promise.all([LOAD.full(), calm(220)]); say(); const i = LOAD.img; html.classList.remove("is-quiet"); LOAD.el.classList.remove("is-late"); LOAD.free();
-    await Promise.all([i?.isConnected && fade(i, .997, 0, T.melt), LOAD.glow && fade(LOAD.glow, 1, 0, T.melt)]); LOAD.glow?.remove(); LOAD.gone(); i?.remove(); setTimeout(() => html.classList.add("is-all"), 4000);      /* 頁面沒有自己依序放介面出來的話 */ setTimeout(ahead, 2500);
+    await come; if (HOST) say(); await Promise.all([LOAD.full(), calm(HOST ? 120 : 220)]); say(); const i = LOAD.flow || LOAD.img; if (LOAD.flow) LOAD.img.remove(); html.classList.remove("is-quiet"); LOAD.el.classList.remove("is-late"); LOAD.free();
+    await Promise.all([i?.isConnected && fade(i, .997, 0, T.melt), LOAD.glow && fade(LOAD.glow, 1, 0, T.melt)]); LOAD.glow?.remove(); LOAD.gone(); if (HOST || LOAD.flow) { W.__WATER__.layer.hide(); if (!SH?.can) setTimeout(() => W.__WATER__.end(), 1200); } else i?.remove(); setTimeout(() => html.classList.add("is-all"), 4000);      /* 頁面沒有自己依序放介面出來的話 */ setTimeout(ahead, 2500);
   }
-  if (LOAD?.quiet) { const go = () => setTimeout(say, 60); doc.readyState === "complete" ? go() : doc.addEventListener("DOMContentLoaded", go, { once: true }); }
+  if (LOAD?.quiet && HOST) come.then(say); else if (LOAD?.quiet) { const go = () => setTimeout(say, 60); doc.readyState === "complete" ? go() : doc.addEventListener("DOMContentLoaded", go, { once: true }); }
+  /* 第一次造訪時，瀏覽器第一次畫漸層字、毛玻璃要現場準備 0.1 秒：趁還看不見，先把標題和整套介面畫過一遍，再收起來等進場 */
+  if (HOST && !less.matches) { const first = async () => { html.classList.add("is-all", "turn-dress", "turn-show"); for (let i = 0; i < 3; i++) await next(); html.classList.remove("is-all", "turn-show"); await next(); await next(); html.classList.remove("turn-dress"); HOST.dressed?.(); }; doc.readyState === "loading" ? doc.addEventListener("DOMContentLoaded", first, { once: true }) : first(); }
   /* 介面一次出來一個：at ＝ { 名字: 幾秒 }，輪到了就在 <html> 加 in-名字；第一次畫每一種都要幾十毫秒，分開就看不出來 */
   const parts = async (at, end = 2.5) => { const t0 = performance.now(); if (!less.matches) for (const k in at) { await sleep(t0 + at[k] * 1000 - performance.now()); await next(); html.classList.add("in-" + k); await next(); } await sleep(less.matches ? 0 : t0 + end * 1000 - performance.now()); html.classList.add("is-all"); };
   let told = null, late = 0;
@@ -196,6 +198,14 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
   if (ON) addEventListener("pagereveal", e => { const v = e.viewTransition; if (v && came) { v.ready.catch(() => { }); v.finished.catch(() => { }); v.skipTransition(); } });
 
   /* ---------- 哪些連結、先準備什麼 ---------- */
+  /* ---------- 在同一個視窗裡接下一頁（turn/water.js）---------- */
+  const ext = (n, a) => { a.soft = /\bdata-turn-seamless\b/.test(n); const tall = innerWidth < innerHeight * .8, q = k => n.match(new RegExp(`\\b${k}="([^"]+)"`))?.[1], mv = tall && q("data-turn-move-m") || q("data-turn-move"); if (mv) a.move = new URL(mv, a.page).href; a.fl = (q("data-turn-flow") || "").split(",").map(Number); a.title = (n.match(/<title>([^<]*)/)?.[1] || "").replace(/&amp;/g, "&"); a.get = () => load(a); return a; };
+  const open1 = () => !!doc.querySelector('[aria-controls="cm-menu"][aria-expanded="true"]'); let dwell = 0;
+  const ahead2 = (u, now) => { if (!SH?.can || busy || SH.isPrev(u.href)) return; clearTimeout(dwell); const f = () => artOf(u).then(a => { if (!a.soft || busy) return; W.__WATER__.layer.pic(a); load(a).catch(() => { }).then(() => { if (!busy) SH.prepare(a, HERE); }); }); now ? f() : dwell = setTimeout(() => open1() && f(), 140); };
+  async function same(url, x, y) { /* 換得過去回 true */
+    if (!SH?.can || SH.isPrev(url.href)) return false; clearTimeout(dwell); tell("going"); words(true); sound(true); const a = await Promise.race([artOf(url), sleep(700)]); if (!a?.soft) return false; state = "covering"; since = 0; at = [x / innerWidth, y / innerHeight];
+    return SH.go(a, { water: W.__WATER__.layer, x, y, from: HERE, loaded: load(a), ms: T.out, wait: T.wait, holdAt: T.hold, hold: () => hold(true), words: () => { }, done: () => { state = "covered"; tell("covered"); hold(true); shut(); } });
+  }
   const mine = a => { /* 同一個資料夾裡的頁面 */
     if (!a || a.hasAttribute("download") || a.target && a.target !== "_self") return null; let u; try { u = new URL(a.href); } catch { return null; }
     return u.origin === loc.origin && /(\.html|\/)$/.test(u.pathname) && u.pathname.replace(/[^/]*$/, "") === DIR && plain(u) !== plain(loc.href) ? u : null;
@@ -203,21 +213,23 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
   const asked = new Set, soon = a => { const u = ON && mine(a); if (u && !before(u.href)) artOf(u); };
   /* 下一頁的程式、3D 檔案先抓進瀏覽器的暫存，過去以後直接用。省流量模式不抓 */
   const early = a => { if (navigator.connection?.saveData) return; const get = k => Promise.all((a[k]?.splice(0) || []).map(f => fetch(f, { priority: "low" }).then(r => r.blob()).catch(() => { }))); get("more").then(() => get("deep")); };
-  const near = u => { if (!u || busy) return; const b = before(u.href); if (b) return void warm(null, SEA); warm(u).then(() => art?.own && early(art));
+  const near = u => { if (!u || busy) return; const b = before(u.href); if (b || SH?.isPrev(u.href)) return void warm(null, SEA); if (SH?.can) return void artOf(u).then(a => a.own && load(a).catch(() => { }).then(() => early(a))); warm(u).then(() => art?.own && early(art));
     if (asked.has(u.href)) return; asked.add(u.href); if (HTMLScriptElement.supports?.("speculationrules")) { const s = doc.createElement("script"); s.type = "speculationrules"; s.textContent = JSON.stringify({ prefetch: [{ source: "list", urls: [u.href], eagerness: "immediate" }] }); doc.head.append(s); } };
   /* 這一頁忙完、閒下來以後：先把水邊的畫法準備好；打開選單的時候，把選單裡每一頁的第一張圖先抓好（只有檔案） */
-  let ahead1 = 0; function ahead() { if (!ON || less.matches || ahead1++) return; (W.requestIdleCallback || (f => setTimeout(f, 300)))(() => { shader().catch(warn); load(SEA).catch(warn); }, { timeout: 3000 }); }
+  let ahead1 = 0; function ahead() { if (!ON || less.matches || ahead1++) return; (W.requestIdleCallback || (f => setTimeout(f, 300)))(() => { if (SH?.can) W.__WATER__.layer; shader().catch(warn); load(SEA).catch(warn); }, { timeout: 3000 }); }
   const menu = () => { for (const a of doc.querySelectorAll(".cm-menu a[href]")) soon(a); };
   if (ON) {
     const css = doc.createElement("style"); css.textContent = `@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.32s}
 #page-turn,#turn-cover{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;max-width:none;margin:0;object-fit:cover;z-index:2147483646}#turn-cover{background:#0b2033}#page-turn{z-index:2147483647;visibility:hidden;touch-action:none}
+.turn-dress *{animation:none!important;transition:none!important}.turn-show #top,.turn-show #top *,.turn-show main h1,.turn-show main h1 *{opacity:1!important;transform:none!important;visibility:visible!important;clip-path:none!important}
 .turn-out .iv-say{opacity:0!important;transition:opacity .24s linear!important}
 .turn-out .l>span{transform:translate3d(0,-108%,0)!important;opacity:0!important;transition:transform .36s cubic-bezier(.5,0,.75,.4) calc(var(--i,0)*16ms),opacity .24s linear calc(var(--i,0)*16ms + 50ms)!important}`; doc.head.append(css);
-    for (const k of ["pointerover", "focusin", "touchstart"]) doc.addEventListener(k, e => { const t = e.target.closest?.("a[href]"); t ? near(mine(t)) : e.target.closest?.("[aria-controls='cm-menu']") && menu(); }, { passive: true });
+    for (const k of ["pointerover", "focusin", "touchstart"]) doc.addEventListener(k, e => { const t = e.target.closest?.("a[href]"); t ? (near(mine(t)), mine(t) && ahead2(mine(t))) : e.target.closest?.("[aria-controls='cm-menu']") && menu(); }, { passive: true });
+    doc.addEventListener("pointerdown", e => { const u = !e.button && mine(e.target.closest?.("a[href]")); if (u) ahead2(u, true); }, { capture: true, passive: true });
     addEventListener("click", e => {
       const u = mine(e.target.closest?.("a[href]")); if (!u || busy || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.defaultPrevented) return;
       e.preventDefault(); e.stopImmediatePropagation(); const r = e.target.closest("a[href]").getBoundingClientRect(), k = e.detail && (e.clientX || e.clientY); go(u.href, { x: k ? e.clientX : r.x + r.width / 2, y: k ? e.clientY : r.y + r.height / 2 });
     }, true);
   }
-  W.__TURN__ = { on: ON, get loading() { return !!LOAD?.up; }, soon, calm, get arriving() { return !!came; }, get from() { return came?.from || ""; }, ready: arrived, zoom: () => 1, go, warm, parts, tune: T, get state() { return { state, busy, ready: ready() }; } };
+  W.__TURN__ = { on: ON, get loading() { return !!LOAD?.up; }, soon, calm, get arriving() { return !!came; }, get from() { return came?.from || ""; }, ready: arrived, zoom: () => 1, go, warm, parts, gate: async rest => { if (!HOST) return; let open = false; come.then(() => { open = true; }); await 0; if (open) return; if (rest) hold(true); await come; if (rest) hold(false); }, tune: T, get state() { return { state, busy, ready: ready() }; } };
 })();

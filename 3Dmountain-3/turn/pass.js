@@ -131,10 +131,10 @@
   }, true);
 
   /* ---------- 哪些連結、先抓什麼 ---------- */
-  const plain = u => u.pathname.replace(/index\.html$/, "") + u.search;
-  const mine = a => { /* 網站自己的頁面；同一頁的段落、下載、新視窗不算 */
+  const base = u => u.pathname.replace(/index\.html$/, ""), plain = u => base(u) + u.search;
+  const mine = a => { /* 網站自己的頁面；同一頁的段落、分類和頁碼（?cat=…#all）、下載、新視窗不算 */
     if (!a || a.hasAttribute("download") || a.target && a.target !== "_self") return null; let u; try { u = new URL(a.href); } catch { return null; }
-    return u.origin === location.origin && /(\.html|\/)$/.test(u.pathname) && !/\/wp-[^/]+\//.test(u.pathname) && plain(u) !== plain(location) ? u : null;
+    return u.origin === location.origin && /(\.html|\/)$/.test(u.pathname) && !/\/wp-[^/]+\//.test(u.pathname) && plain(u) !== plain(location) && !(u.hash && base(u) === base(location)) ? u : null;
   };
   const seen = new Set, soon = a => { const u = ON && mine(a); if (!u || seen.has(u.pathname + u.search)) return; seen.add(u.pathname + u.search);
     if (HTMLScriptElement.supports?.("speculationrules")) { const s = d.createElement("script"); s.type = "speculationrules"; s.textContent = JSON.stringify({ prefetch: [{ source: "list", urls: [u.href], eagerness: "immediate" }] }); d.head.append(s); } else fetch(u.href, { priority: "low" }).catch(() => { }); };

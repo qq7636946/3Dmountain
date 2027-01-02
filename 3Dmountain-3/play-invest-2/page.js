@@ -1,3 +1,4 @@
+/* 2027-01-02 無縫換頁：換頁過來時依序進場（海 → 標題 → 水滴 → 小水滴 → 導覽和刻度）；直接打開、重新整理照舊有圓環 */
 /* 投資項目：走路、玻璃球、打開的大圖、選單和鍵盤（2026-12-29）
    從 play-invest-2-backup-1229.html 裡那一份接過來，操作和文字都一樣。換掉的是：
    海 → reef.js（一條真的海底峽谷，一路往前游），最後一站 → gather.js（四顆球匯聚成 LOGO），
@@ -640,6 +641,19 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
     sn = [0.3, 0.5, 0.5, 0.5],
     _e = 0,
     Zt = 1;
+  /* 依序進場（start）：intro ＝ 走到哪裡；ghosts ＝ 還沒預演的站，bare ＝ 只畫海（拍第一張圖用） */
+  let intro = null, ghosts = [], bare = !1;
+  function enter(a) {
+    if (!g[0].s) return;
+    const e = (intro.t += a), q = x(e / ENTER.rise);
+    ((intro.k = 1 - Math.pow(1 - q, 3.2)), (intro.dew = w(ENTER.dew[0], ENTER.dew[1], e)));
+    e > ENTER.end && (intro = null);
+  }
+  /* 預演：同一格裡先畫別的站、再畫回現在這一站，螢幕上只看得到後面這張。第一次畫到才要準備的東西，就不會等到滑過去才頓 */
+  function ghost(q) {
+    const s = [N, va, M, _];
+    ((N = q), put(Vq(q)), (_ = Math.round(q)), dn(), gather && gather.step(0.016, end01(), h, f, !1, nt), ee(), ([N, va, M, _] = s));
+  }
   const j = () => {
       !Ae && Q && !O.hidden && !gt && !Ge && (Ae = requestAnimationFrame(gn));
     },
@@ -837,6 +851,7 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
         c = r.off,
         m = Math.sin(mt * 0.7 + r.i * 1.9) * 0.035,
         d = [0, 1, 2].map((v) => r.w0[v] + r.side[v] * o + c[0][v] * l[0] + (c[1][v] - c[0][v]) * l[1] + (c[2][v] - c[1][v]) * l[2] + (v === 1 ? m : 0));
+      if (intro && r.i === 1) { const v = 1 - intro.k; ((d[1] += (ENTER.from * v * f * Ht(Vt, d)[2]) / T), (d[0] += Math.sin(intro.t * 3.1) * 0.05 * v)); }
       ((r.w3 = d), (r.c = Ht(Vt, d)), mn(r), (r.dist = Math.hypot(...r.c)));
  }
     if (gather?.on) for (const r of g) follow(r, gather.ball(r.i - 1));
@@ -926,6 +941,8 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
       const y0 = Math.max(0, Math.abs(py - f / 2) - 0.2 * f);
       o *= w(4, 40, Math.hypot(Math.max(0, px - ui.left), y0) - pr) * w(4, 40, Math.hypot(Math.max(0, (ui.right || h) - px), y0) - pr);
     }
+    if (bare) return 0;
+    if (intro) o *= intro.dew;
     const G0 = gather?.on && gather.room;
     return (G0 && (o *= 1 - G0[3] * (1 - w(0, 40, Math.hypot(px - G0[0], py - G0[1]) - G0[2] - pr))), o);
   };
@@ -936,6 +953,8 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
       n = Math.abs(aim() - va) > 2e-4 || Math.abs(U) > 0.001 || (u && !u.full) || gather?.busy,
       r = t - et;
     if (!n && et && r < 11) return j();
+    /* 一定要在上面那行後面：這一格確定會重畫，預演的畫面才不會漏出來 */
+    if (ghosts.length && !u && t > ghosts.at) (ghosts.at = t + 48, ghost(ghosts.shift()));
     const a = et ? Math.min(0.034, r / 1e3) : 0.016;
     (et && n && r < 200 && wt.push(r), (et = t), !Y.matches && !Bn && ((pace += ((t - an > p.rest0 ? 0 : 1) - pace) * (1 - Math.exp(-(a > 0.033 ? Math.min(0.3, r / 1e3) : a) * 1.6))), (mt += a * pace)), !n && wt.length > 90 && na(), ca(t));
     if (!u?.full)
@@ -956,6 +975,7 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
         }
         Math.abs(c - va) < 5e-5 && Math.abs(U) < 1e-4 && (put(c), (U = 0));
       }
+    intro && enter(a);
     Math.abs(U) > 0.02 && (Zt = Math.sign(U));
     const i = x(Math.round(M), 0, A - 1);
     i !== _ && ((_ = i), Yt(Zt), u || (Gt.textContent = b[i].e.getAttribute("aria-label")));
@@ -1154,7 +1174,7 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
       s.drawArrays(s.TRIANGLES, 0, 3));
     drops?.draw("far", h, f, mt);
     gather?.draw(E, tt, mt, 0.35 + 0.35 * Math.sin(mt * 0.8378));
-    const e = g.filter((n) => n.seen && n.s).sort((n, r) => r.dist - n.dist);
+    const e = (bare ? [] : g).filter((n) => n.seen && n.s && !(intro && !intro.t && n.i === 1)).sort((n, r) => r.dist - n.dist);
     (s.enable(s.BLEND),
       s.blendFuncSeparate(s.SRC_ALPHA, s.ONE_MINUS_SRC_ALPHA, s.ONE, s.ONE_MINUS_SRC_ALPHA),
       s.useProgram(k.ball.p),
@@ -1437,6 +1457,7 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
   function Be(t) {
     if (Kt) return;
     Kt = !0;
+    if (LOAD?.quiet && LOAD.up) return void B();      /* 無縫：標題已經用樣式進來了（play-invest.html） */
     const e = b[_];
     (!Y.matches && e && Bt(e), B());
     const n = t && !Y.matches && I.__TURN__?.zoom ? I.__TURN__.zoom() : 1;
@@ -1494,10 +1515,16 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
       get px() {
         return tt;
       },
+      set bare(v) {
+        bare = v;
+      },
+      set time(v) {
+        mt = v;
+      },
     }));
   let De;
   function Tn(t) {
-    I.__LOAD__?.done();
+    (F.classList.add("is-all"), I.__LOAD__?.done());
     if (t !== "lost") {
       (console.warn("go: no WebGL, plain page.", String(t)), ($ = !0), F.classList.remove("js", "gl-on"));
       for (const e of g) {
@@ -1511,6 +1538,12 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
      3D 的畫布也跟著同一個大小，畫好了在底下換上來，看不到停住的那一下。直接打開、上一頁回來的都照舊 */
   /* 2027-01-01 載入圓環（turn/load.js）擋著的時候，把整條路先走一遍：每一站的圖、打開水滴的畫法、最後合成 LOGO 的那一段，第一次出現才不會頓 */
   const LOAD = I.__LOAD__?.up ? I.__LOAD__ : null;
+  /* 依序進場，秒數從水滴準備好開始算。rise 水滴浮上來多久、from 從中心往下幾個畫面高開始、dew 小水滴幾秒到幾秒浮出來、ui 導覽、左邊刻度、右邊圓盤、下面那些各在幾秒出來、end 全部結束 */
+  const ENTER = { rise: 1.7, from: 0.64, dew: [0.5, 1.9], ui: { top: 0, nav: 0.6, rail: 0.85, tele: 1.1, foot: 1.35 }, end: 2.3 };
+  function start() {
+    const go = () => { const l = []; for (let i = 1; i <= (A - 1) * 2; i++) l.push(i / 2); l.at = performance.now() + 260; ghosts = l; };
+    (F.classList.add("gl-on"), I.__TURN__?.parts?.(ENTER.ui, ENTER.end), (intro = { t: 0, k: 0, dew: 0 }), Y.matches && ((intro = null), F.classList.add("is-all")), B(), LOAD.done(), go(), Ye(ze("lens", !0)).catch((d) => console.warn("go:", d)));
+  }
   async function rehearse(back) {
     const most = (p, ms) => Promise.race([Promise.resolve(p).catch((e) => console.warn("go:", e)), Ot(ms)]);
     (LOAD.step(0.5), await most(Promise.all([Ye(ze("lens", !0)), ...g.map(Tt)]), 4500), LOAD.step(0.68), await most(Promise.all([ht(b[1]), ht(b[2])]), 1000), LOAD.step(0.76));
@@ -1573,7 +1606,9 @@ uniform vec4 bx;out vec2 v;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)
       const c = ["copy", "ball"].map((d) => ze(d, d === "ball"));
       (Me(), r ? st(Math.round(x(r, 0, A - 1))) : t && st(t));
       const m = g.filter((d) => Math.abs(d.i - _ - 0.5) < 1.6 || d.i === _).map(Tt);
-      (await Promise.all([y.ready, ...c.map(Ye), Promise.race([Promise.all(m), Ot(1200)])]),
+      if (LOAD?.quiet) {
+        (await Promise.all([y.ready, ...c.map(Ye)]), (Q = !0), gn(performance.now()), (I.__READY__ = !0), await vt(), start());
+      } else (await Promise.all([y.ready, ...c.map(Ye), Promise.race([Promise.all(m), Ot(1200)])]),
         (Q = !0),
         gn(performance.now()),
         (I.__READY__ = !0),

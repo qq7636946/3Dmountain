@@ -1,3 +1,4 @@
+/* 2027-01-02 無縫換頁：換頁過來時標題先進場，介面輪到了才出來；整頁先走一遍的準備排到進場以後；直接打開、重新整理照舊有圓環 */
 /* news-v2 · 頁面本身（2026-12-29）：讀消息、列表的分類和頁碼、文章視窗、上面那條、左右兩側、選單、載入圓環、回首頁。
    不需要 3D，先執行；3D 沒載到時頁面一樣能用。stage.js（3D 輪播）從 window.FI_NEWS 拿資料，並把操作放進 FI_NEWS.drive。
    每一格會叫的只有 flow()，裡面只寫 transform，不讀版面。 */
@@ -154,10 +155,10 @@ addEventListener('keydown', e => {
 /* 開場那張畫布（和首頁同一支 water-edge.js）：先開好，3D 的畫布在它後面 */
 F.edge = null;
 const edgeLoad = () => import('../index-v4/end/water-edge.js').then(async m => { F.edge = m.createWaterEdge({ host: body, exitPicture: 'images/news/sea.webp', zIndex: 15 }); await F.edge.ready; return F.edge; }).catch(e => { console.warn('水面開口：', e?.message || e); return null; });
-F.edgeReady = reduced ? Promise.resolve(null) : F.flat ? Promise.resolve(null) : edgeLoad();   /* 手機沒有開場，不用這張 */
+F.edgeReady = reduced ? Promise.resolve(null) : F.flat ? Promise.resolve(null) : window.__LOAD__?.quiet ? nap(0).then(() => begun).then(() => nap(3600)).then(() => F.still?.()).then(edgeLoad) : edgeLoad();   /* 手機沒有開場，不用這張 */
 const begun = new Promise(r => { F.begin = r; });
 /* 開場後趁空檔，把每一則文章的字先排一次：第一次打開才不會頓 */
-begun.then(async () => { for (const n of [...NEWS.slice(1), ...NEWS.slice(0, 1)]) { await calm(); await nap(260); if (isOpen() || F.gaveUp || F.flat) return; fill(n); void text.scrollHeight; } });
+begun.then(() => F.quiet && nap(3400)).then(async () => { for (const n of [...NEWS.slice(1), ...NEWS.slice(0, 1)]) { await calm(); await F.still?.(); await nap(260); if (isOpen() || F.gaveUp || F.flat) return; fill(n); void text.scrollHeight; } });
 const calm = async () => { do await nap(F.state.menu ? 30 : 120); while (doc.hidden || F.drive?.moving?.()); };
 /* 選單的岩石（和首頁同一份圖，0.26 MB）：要用到才拿。滑鼠往右上角走、手指碰到選單鈕、鍵盤走到，就開始 */
 /* 選單的岩石先準備好（turn/rock.js，2027-01-02）：頁面開好、手停著就備 */
@@ -195,8 +196,8 @@ F.fonts = Promise.all([...[400, 500, 600].map(w => doc.fonts.load(w + ' 16px "No
 F.type = Promise.race([F.fonts, nap(600)]).then(() => { F.typed = true; });
 /* 從首頁轉場過來：底下已經是同一片水面，字和上面那條馬上進場，不等 3D */
 F.words = () => { body.classList.add('is-in'); }; F.controls = () => { ui.classList.remove('is-wait'); };
-const LOAD = window.__LOAD__ || null, TURNED = !!window.__TURN_IN__ && !LOAD;   /* 有共用的載入圓環（turn/load.js，2027-01-01）：換頁過來的也在圓環後面把整頁走一遍 */
-if (TURNED) F.type.then(frame).then(() => { F.words(); F.controls(); });
+const QUIET = F.quiet = !!window.__LOAD__?.quiet, LOAD = QUIET ? null : window.__LOAD__ || null, TURNED = !!window.__TURN_IN__ && !LOAD;   /* 有共用的載入圓環（turn/load.js，2027-01-01）：換頁過來的也在圓環後面把整頁走一遍 */
+if (QUIET) { window.__TURN_PAGE__ = { enter() { F.words(); F.controls(); } }; } else if (TURNED) F.type.then(frame).then(() => { F.words(); F.controls(); });
 
 /* ---------- 載入：數字走到 100 → 深藍從圓環中間張開一個洞 ---------- */
 const loader = $('loader'), num = loader.querySelector('b'), ringA = loader.querySelector('.fg'), dial = loader.querySelector('svg.ring'), L = { v: 0, to: 0, n: -1 };
@@ -207,12 +208,12 @@ F.full = async () => { if (window.__TURN_IN__ || LOAD) return; F.load(1); const 
    載入那一片改成 99.7% 不透明：完全不透明的話，瀏覽器會整片跳過、什麼都沒準備到。換頁過來時底下已經看得到，只做看不見的那幾塊 */
 const tick = () => new Promise(r => { const t = setTimeout(r, 90); requestAnimationFrame(() => { clearTimeout(t); r(); }); }), wait = async n => { while (n--) await tick(); };
 const walk = async () => { F.resize();
-  const faint = async g => { for (const n of g) n?.classList.add('is-warm'); await wait(3); for (const n of g) n?.classList.remove('is-warm'); await tick(); };
+  const faint = async g => { await F.still?.(); for (const n of g) n?.classList.add('is-warm'); await wait(3); for (const n of g) n?.classList.remove('is-warm'); await tick(); };
   const first = items.filter(n => !n.li.hidden).slice(0, 6).map(n => n.li.querySelector('img')).filter(Boolean); await Promise.race([Promise.allSettled(first.map(i => { i.loading = 'eager'; return i.decode(); })), nap(700)]);
   /* 毛玻璃的模糊在顯示卡裡分成幾種寬度，按鈕換個位置就可能用到另一種（第一次要 0.08 秒）：每一種先畫一小塊 */
   const prep = body.appendChild(doc.createElement('div')); prep.className = 'prep'; prep.setAttribute('aria-hidden', 'true'); prep.innerHTML = [.8, 1.6, 2.3, 2.9, 3.5, 3.95, 4.5, 5.5, 22].map(v => `<i style="backdrop-filter:blur(${v}px) saturate(110%) brightness(1.015)"></i>`).join('') + [55, 28, 3].map(v => `<svg viewBox="0 0 54 54" width="54" height="54" style="flex:none;transform:rotate(-90deg)"><circle cx="27" cy="27" r="26" pathLength="100" vector-effect="non-scaling-stroke" style="fill:none;stroke:url(#v5IosArc);stroke-width:1.35;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:${v}"/></svg>`).join('');   /* 後面三個：右側圓環的弧線，第一次變長要 0.1 秒 */  const wiped = wait(3).then(() => prep.remove());
   if (N) { fill(NEWS[0]); void text.scrollHeight; await tick(); }
-  if (TURNED) await wiped;
+  if (TURNED) await wiped; await F.still?.();
   if (TURNED) {   /* 從首頁轉場過來：底下看得到，不能真的捲下去。列表用一份幾乎看不見的副本先畫一次 */
     const twin = $('all').cloneNode(true); twin.removeAttribute('id'); twin.inert = true; twin.setAttribute('aria-hidden', 'true'); for (const e of twin.querySelectorAll('[id]')) e.removeAttribute('id'); for (const e of twin.querySelectorAll('.row')) e.classList.add('is-seen'); twin.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;min-height:0;padding-top:16px;overflow:hidden;z-index:9;pointer-events:none;opacity:.004'; body.append(twin); await wait(4); twin.remove();
     for (const g of [[$('words')], [pane], [nav]]) await faint(g); return; }
@@ -238,7 +239,7 @@ F.reveal = async begin => {   /* begin：玻璃開始進場 */
 };
 
 /* 3D 太久沒來（或這台電腦不能跑）：焦點改成一般圖片排開 */
-F.plain = () => { if (F.drive) return; F.gaveUp = true; if (N) html.classList.add('no-gl'); $('focus').querySelectorAll('img').forEach(i => { i.loading = 'eager'; }); loader.classList.add('is-done'); setTimeout(() => loader.remove(), 1100); F.words(); F.controls(); F.begin(); LOAD ? LOAD.done() : window.__TURN__?.ready?.(); };
+F.plain = () => { if (F.drive) return; F.gaveUp = true; html.classList.add('is-all', 'in-pic'); if (N) html.classList.add('no-gl'); $('focus').querySelectorAll('img').forEach(i => { i.loading = 'eager'; }); loader.classList.add('is-done'); setTimeout(() => loader.remove(), 1100); F.words(); F.controls(); F.begin(); LOAD ? LOAD.done() : window.__TURN__?.ready?.(); };
 setTimeout(() => { if (!F.state.opened) F.plain(); }, 14000);
 
 /* 視窗跨過手機和電腦的界線：兩種輪播不同，重新開一次 */

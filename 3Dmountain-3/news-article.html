@@ -1,8 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-page-turn data-turn-pic="images/news/article-sea-wide.webp" data-turn-pic-m="images/news/article-sea-tall.webp" data-home="index.html">
+<html lang="zh-Hant" data-page-turn data-turn-seamless data-turn-pic="images/news/article-sea-wide.webp" data-turn-pic-m="images/news/article-sea-tall.webp" data-turn-glow="all" data-home="index.html">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 無縫換頁（2027-01-02）：換頁過來時不出現圓環，背景 → 標題 → 主角 → 介面依序進場。開關是 html 標籤上的 data-turn-seamless -->
+<!-- 這一頁的 3D 檔案：上一頁先抓好（電腦 / 手機）。檔名或 ?v= 改了，這裡要跟著改 -->
+<meta name="turn-files" content="index3/sea/isles.json?v=1229h index3/sea/isles.bin?v=1229h index3/sea/isles.webp?v=1229h index3/sea/shore.webp?v=1229h index3/sea/swell.webp index3/sea/foam.webp index-v4/end/clouds-v4.webp news-ui/article-sea.js news-ui/world.js news-ui/sea.js news-ui/plan.js news-ui/clouds.js versions/rise-smooth-20261215/vendor/three@0.170.0/build/three.module.min.js">
+<meta name="turn-files-m" content="images/news/02.webp">
 <title>產業觀點標題 · 最新消息 · FINNOVATION 恒灝創新</title>
 <meta name="description" content="持續觀察科技、產業與金融市場，分享值得關注的思考。">
 <meta name="theme-color" content="#1d3446">
@@ -25,10 +29,16 @@ if(!k||!k.u||!h.hasAttribute("data-page-turn")||/[?&]turn=0(&|$)/.test(location.
 w.__TURN_IN__=k;h.classList.add("is-turned","turn-first");n=d.createElement("style");n.textContent="html.turn-first body{visibility:hidden}";h.appendChild(n);n=w.requestAnimationFrame.bind(w);n(function(){n(function(){h.classList.remove("turn-first")})});i=d.createElement("img");i.id="turn-still";i.alt="";i.decoding="sync";i.src=k.u;
 i.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;max-width:none;margin:0;object-fit:cover;background:#0b2033;z-index:1;pointer-events:none";h.appendChild(i);
 w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)return;a=e.animate(a[0],a[1]);a.startTime=performance.now()-(Date.now()-k.c);a.onfinish=function(){a.cancel()}})};w.__TURN_PUSH__(i)})(document,window)</script>
-<script src="turn/load.js?v=1"></script>
+<script src="turn/load.js?v=seam-1"></script>
 <script>document.documentElement.classList.add("js")</script>
-<script defer src="turn/turn.js?v=2"></script>
+<script defer src="turn/turn.js?v=seam-1"></script>
 <script type="importmap">{ "imports": { "three": "./versions/rise-smooth-20261215/vendor/three@0.170.0/build/three.module.min.js" } }</script>
+<style>/* 無縫換頁：背景 → 標題 → 主角 → 導覽、刻度、圓盤，依序進場。介面輪到了才畫，一次一個（in-top／nav／rail／tele／foot 由 turn.js 的 parts 依序加上） */
+.is-turned:not(.is-all) :is(.cm-brand, .cm-headline, .cm-links, .cm-burger, .cm-lid, .v5-top-nav, .v5-rail, .v5-rail-in, .v5-tele, .hint, .cm-sound) { transition: opacity .7s linear; }
+.is-turned:not(.is-all, .in-top) :is(.cm-brand, .cm-headline, .cm-links, .cm-burger, .cm-lid), .is-turned:not(.is-all, .in-nav) :is(.v5-top-nav), .is-turned:not(.is-all, .in-rail) :is(.v5-rail, .v5-rail-in), .is-turned:not(.is-all, .in-tele) :is(.v5-tele), .is-turned:not(.is-all, .in-foot) :is(.hint, .cm-sound) { opacity: 0 !important; }
+/* 照片那片玻璃：等照片解好，在標題後面浮上來 */
+.is-turned.js .post-pic > .slab { opacity: 0; translate: 0 60px; scale: .965; } .is-turned.js.in-pic .post-pic > .slab { opacity: 1; translate: 0 0; scale: 1; transition: opacity .9s linear .42s, translate 1.6s var(--out) .42s, scale 1.6s var(--out) .42s; }
+.is-turned .is-in .post-words > * { transition-duration: .7s, 1.2s; }</style>
 </head>
 <body>
 <div class="water" id="water" aria-hidden="true"></div>
@@ -134,6 +144,6 @@ p.dataset.cat=r.cat;d.title=r.t+" · 最新消息 · FINNOVATION 恒灝創新";q
 [["prev",n-1],["next",n+1]].forEach(function(k){var a=d.querySelector(".near.is-"+k[0]),x=L[k[1]];if(!x)return a.remove();a.href="news-article.html?n="+(k[1]+1);q("img",a).src=x.img;q("b",a).textContent=x.t})})(document,[{"cat":"company","img":"images/news/01.webp","d":"2026-12-14","date":"2026.12.14","c":"公司消息","t":"公司消息標題","s":"恒灝的最新動態與重要資訊，將在此持續更新。"},{"cat":"insight","img":"images/news/02.webp","d":"2026-12-08","date":"2026.12.08","c":"產業觀點","t":"產業觀點標題","s":"持續觀察科技、產業與金融市場，分享值得關注的思考。"},{"cat":"event","img":"images/news/03.webp","d":"2026-11-28","date":"2026.11.28","c":"活動紀事","t":"活動紀事標題","s":"交流、對話與合作的最新紀錄，即將於此呈現。"},{"cat":"press","img":"images/news/04.webp","d":"2026-11-20","date":"2026.11.20","c":"媒體報導","t":"媒體報導標題","s":"外部媒體的報導與專訪，即將於此呈現。"},{"cat":"company","img":"images/news/05.webp","d":"2026-11-12","date":"2026.11.12","c":"公司消息","t":"這裡放比較長的消息標題，太長時會自動分成兩行","s":"摘要放這裡。"},{"cat":"insight","img":"images/news/06.webp","d":"2026-11-05","date":"2026.11.05","c":"產業觀點","t":"消息標題放這裡","s":"摘要放這裡。"},{"cat":"event","img":"images/news/07.webp","d":"2026-10-27","date":"2026.10.27","c":"活動紀事","t":"消息標題放這裡","s":"摘要放這裡。"},{"cat":"press","img":"images/news/08.webp","d":"2026-10-20","date":"2026.10.20","c":"媒體報導","t":"消息標題放這裡","s":"摘要放這裡。"},{"cat":"company","img":"images/news/09.webp","d":"2026-10-13","date":"2026.10.13","c":"公司消息","t":"消息標題放這裡","s":"摘要放這裡。"},{"cat":"insight","img":"images/news/10.webp","d":"2026-10-02","date":"2026.10.02","c":"產業觀點","t":"消息標題放這裡","s":"摘要放這裡。"},{"cat":"event","img":"images/news/03.webp","d":"2026-09-24","date":"2026.09.24","c":"活動紀事","t":"消息標題放這裡","s":"摘要放這裡。"},{"cat":"press","img":"images/news/07.webp","d":"2026-09-15","date":"2026.09.15","c":"媒體報導","t":"消息標題放這裡","s":"摘要放這裡。"}])</script>
 
 <script src="type/type.js?v=1717467ff"></script>
-<script type="module" src="news-ui/article.js?v=menu-1"></script>
+<script type="module" src="news-ui/article.js?v=seam-1"></script>
 </body>
 </html>

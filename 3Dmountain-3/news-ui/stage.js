@@ -1,3 +1,4 @@
+/* 2027-01-02 無縫換頁：換頁過來時依序進場（海 → 標題 → 玻璃一片一片 → 介面）；直接打開、重新整理照舊有圓環 */
 /* news · 舞台（2026-12-29）：一張畫布、一個鏡頭、一個迴圈。卡片的排列照原本的 news.html：左邊高、中間大、右邊低，字在卡片正中間。
    玻璃長什麼樣在 glass.js，背景（首頁那片海和雲）在 world.js。每一格：海和雲畫進一張圖 → 卡片的影子和光疊上去 → 畫面：玻璃、玻璃以外的背景圖。
    網址參數：?card=3 從第 3 則開始、?q=high|mid|low 畫質、?dial=1 調整面板 */
@@ -17,6 +18,8 @@ export const DIAL = {
 };
 
 /* ==================== 2. 畫布 ==================== */
+/* 依序進場，秒數從玻璃開始進場算起：ui 上面那排、導覽、左邊刻度、右邊圓盤、下面的按鈕各在幾秒出來、end 全部結束 */
+const QUIET = !!window.__LOAD__?.quiet, ENTER = { ui: { nav: .8, rail: 1.05, tele: 1.3, foot: 1.55 }, end: 2.5 };
 const canvas = $('stage'), hero = $('hero'), view = { w: 1, h: 1, dpr: 1, upright: false, phone: false };
 let renderer; try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, stencil: false, powerPreference: 'high-performance' }); } catch (e) { F.plain(); throw e; }
 const gl = renderer.getContext(), gpu = (() => { const x = gl.getExtension('WEBGL_debug_renderer_info'); return x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''; })();
@@ -51,12 +54,12 @@ const shots = NEWS.map(n => picture(n.img)); let got = 0; shots.forEach(p => p.t
 let world, glass; try { const [W, G] = await Promise.all([import('./world.js'), import('./glass.js')]); F.load(.3); world = await W.createWorld({ renderer, view, tier, still: reduced }); glass = await G.createGlass({ renderer, view }); } catch (e) { console.warn('3D 載不到，改用圖片版：', e); renderer.dispose(); F.plain(); throw e; }
 const size = glass.size, ring = new THREE.Scene();
 
-const layer = $('words'), cards = await Promise.all(NEWS.map(async (n, i) => {
+const layer = $('words'), makeCard = async (n, i) => {
   const photo = await shots[i]; if (photo) renderer.initTexture(photo); const g = glass.card(i, { photo });
   g.object.matrixAutoUpdate = false; ring.add(g.object); const w = document.createElement('div'); w.className = 'w'; const p = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s !== undefined) e.textContent = s; return e; };
   const m = p('p', 'w-m'); if (n.date) m.append(p('time', '', n.date)); if (n.c) m.append(p('span', '', n.c)); w.append(m, p('h2', 'w-t', n.title)); layer.append(w);
   return { n, i, photo, object: g.object, set: g.set, hide: g.hide, el: w, base: new THREE.Matrix4(), place: { focus: 0, spin: 0, hover: 0, open: 0, enter: 0 }, hover: 0, grow: 0, d: 9, on: false, op: -1, order: -1 };
-}));
+}, cards = QUIET ? [] : await Promise.all(NEWS.map(makeCard));
 F.load(.78);
 
 /* ==================== 6. 排版：正中那片放在大標和按鈕之間，大小照原本 news.html 的算法；只有這裡讀版面 ==================== */
@@ -151,18 +154,18 @@ function step(dt, still) {
   spring(opening, opening.to, 5.4, dt); if (Math.abs(opening.x - opening.to) < 4e-4 && Math.abs(opening.v) < 2e-3) { opening.x = opening.to; opening.v = 0; }
   const k = 1 - Math.exp(-dt * 4.6); mouse.sx += (mouse.x - mouse.sx) * k; mouse.sy += (mouse.y - mouse.sy) * k; const p = clamp(sy / box.heroH);
   camera.position.set(mouse.sx * DIAL.slide, DIAL.eye + mouse.sy * DIAL.rise, box.dist); camera.rotation.set(0, Math.atan2(mouse.sx * DIAL.slide, box.dist + 1.2), 0); camera.updateMatrixWorld();
-  const h = drag || F.isOpen() || F.state.menu || p > .5 || !mouse.in || T.began < 0 ? null : pick(mouse.px, mouse.py); if (h !== hot) { hot = h; canvas.classList.toggle('is-hot', !!h); F.cursor?.(h ? 1.5 : 1); }
+  const h = drag || F.isOpen() || F.state.menu || p > .5 || !mouse.in || T.began < 0 || T.ghost ? null : pick(mouse.px, mouse.py); if (h !== hot) { hot = h; canvas.classList.toggle('is-hot', !!h); F.cursor?.(h ? 1.5 : 1); }
   sorted.length = 0; const spin = P.v, end = cyclic ? Math.min(1.8, N / 2 - .04) : 1.8, from = Math.max(1.01, end - .52);
   for (const c of cards) {
     let d = c.i - P.x; if (cyclic) d = mod(d + N / 2, N) - N / 2; const a = Math.abs(d), edge = 1 - S(a, from, end); c.d = d;   /* 繞到最後面換邊時看不見 */
     if (T.began >= 0) { const w = T.w - (T.wait || 0) - .13 * Math.min(2, a); c.grow = reduced ? (w > 0 ? 1 : 0) : w <= 0 ? 0 : Math.min(1, 1 - Math.pow(1 - Math.min(1, w / 1.55), 4)); }
     const o = opening.x * (c.i === opening.k ? 0 : 1), enter = clamp(c.grow * 1.25) * edge * (1 - S(o, .05, .8)) * (1 - S(p, .78, .98)); c.object.visible = shown && enter > .003 && a < 2.5; c.hover += ((hot === c ? 1 : 0) - c.hover) * (1 - Math.exp(-dt * 7));
     pose(c, d, p, false, c.base); if (c.object.visible) { pose(c, d, p, true, c.object.matrix); c.object.matrixWorldNeedsUpdate = true; const s = c.place; s.focus = Math.max(0, 1 - a); s.spin = spin; s.hover = c.hover; s.open = c.i === opening.k ? opening.x : 0; s.enter = enter; c.set(s, camera); sorted.push(c); } else c.hide();
-    words(c, a, p);
+    if (!T.ghost) words(c, a, p);
   }
   sorted.sort((a, b) => Math.abs(a.d) - Math.abs(b.d));   /* 玻璃不透明：從前面畫到後面，被擋住的不必算 */
   sorted.forEach((c, i) => { if (c.order !== i) { c.order = i; c.object.traverse(o => { o.renderOrder = i * 10 + (o.userData.order || 0); }); } });
-  const x = T.from !== undefined && T.w < 3 && goal === T.from ? Math.max(P.x, goal) : P.x; F.flow(cyclic ? x : clamp(x, 0, N - 1));   /* 進場時玻璃從旁邊滑進來，刻度不跟著倒退 */ glass.update(dt, T.t);
+  const x = T.from !== undefined && T.w < 3 && goal === T.from ? Math.max(P.x, goal) : P.x; if (!T.ghost) F.flow(cyclic ? x : clamp(x, 0, N - 1));   /* 進場時玻璃從旁邊滑進來，刻度不跟著倒退 */ glass.update(dt, T.t);
 }
 /* 背景：海和雲 → 卡片的影子和透出來的光 → 縮小糊一份 */
 function air() { world.render(rt); if (sorted.length) { renderer.setRenderTarget(rt); renderer.render(glass.halos, camera); } pass(rt, softA, 2 / rt.width * 2, 0); pass(softA, softB, 0, 1.6 / softA.height); }
@@ -171,12 +174,13 @@ function draw() { air(); paint(); }
 const moving = () => !!drag || Math.abs(P.x - goal) > 2e-4 || Math.abs(P.v) > 1e-3 || opening.x !== opening.to || T.w < 3.4 || F.riding();
 let still = false, turn = 0, page = scrollY; addEventListener('scroll', () => { page = scrollY; }, { passive: true });   /* 每格直接讀 scrollY 會逼瀏覽器多排一次版 */
 function loop(t) {
-  requestAnimationFrame(loop); const raw = Math.min(.1, (t - (T.last || t)) / 1000); T.last = t; if (T.began < 0 && !T.fresh) return;
+  requestAnimationFrame(loop); const live = T.early && T.began < 0; const raw = Math.min(.1, (t - (T.last || t)) / 1000); T.last = t; if (T.began < 0 && !T.fresh && !live) return;
   const want = F.riding() || T.fresh ? scrollY : page, inList = want >= box.heroH && sy >= box.heroH; if (want !== sy) wake(); govern(raw);
   if (F.state.menu && !moving() && !T.fresh) return;                    /* 選單蓋住整個畫面：不畫 */
   if (inList && !T.fresh && still) { sy = want; return; }               /* 列表：背景停在最後一格，不再畫 */
   const quiet = !moving() && want === sy && t - awake > 1400; T.owe = Math.min(.1, T.owe + raw);
   if (quiet && !T.fresh) { if (F.isOpen() || reduced && T.w > 4) { T.owe = 0; return; } if (turn ^= 1) { air(); return; } }   /* 停著：一格畫海、一格畫玻璃；看文章時不畫 */
+  if (T.ghosts?.length && !F.state.menu) ghost(T.ghosts.shift());
   const dt = Math.min(.05, T.owe); T.owe = 0; sy = want; shown = sy < box.heroH; step(dt); world.step(dt, { mx: mouse.sx, v: P.v }); if (!quiet || T.fresh) air(); paint(); if (T.fresh) T.fresh--; still = inList;
 }
 
@@ -192,7 +196,7 @@ let rz = 0; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = re
 if (F.gaveUp) { renderer.dispose(); renderer.forceContextLoss(); throw new Error('3D 來得太慢，頁面已改用圖片版'); }
 F.drive = { go, move, open, shut, wake, moving };
 { const o = goal; now = -1; settle(true); goal = o; }
-const nap = ms => new Promise(r => setTimeout(r, ms)), warmed = Promise.race([F.fonts, nap(1500)]).then(() => F.walked).then(() => { fit(); return F.warm(); });   /* 海的圖在準備時，同時把頁面上的字和按鈕走一遍 */
+const nap = ms => new Promise(r => setTimeout(r, ms)), warmed = QUIET ? null : Promise.race([F.fonts, nap(1500)]).then(() => F.walked).then(() => { fit(); return F.warm(); });   /* 海的圖在準備時，同時把頁面上的字和按鈕走一遍 */
 await F.walked; fit(); await Promise.all([world.ready, glass.ready].map(p => Promise.race([Promise.resolve(p).catch(e => console.warn(e)), new Promise(r => setTimeout(r, 6000))]))); world.resize(view, box.keep, box.calm); F.load(.88);
 const tick = () => new Promise(r => { const t = setTimeout(r, 50); requestAnimationFrame(() => { clearTimeout(t); r(); }); });
 /* 先在載入畫面後面把每個位置、每種狀態都畫過一次：第一次換卡、第一次打開文章都不必再準備東西 */
@@ -206,13 +210,36 @@ async function rehearse() {
   const px = new Uint8Array(4), sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); P.x = A.x = goal = keep[2] + .5; step(0); draw(); sync(); for (let r = 0; r < 3; r++) { let ms = 99; for (let j = 0; j < 4; j++) { const t = performance.now(); for (let i = 0; i < 3; i++) draw(); sync(); ms = Math.min(ms, (performance.now() - t) / 3); if (ms < 8) break; } F.cost = +ms.toFixed(2); if (ms < 12.4 || ease < .66) break; ease *= Math.max(.72, Math.sqrt(10.5 / ms)); resize(true); draw(); sync(); await tick(); }   /* 顯示卡剛醒來比較慢：取最快的一次 */
   P.x = A.x = goal = keep[2]; P.v = A.v = 0; T.began = -1; T.w = 0; T.enter = 0; T.t = 0; for (const c of cards) { c.grow = 0; } step(0); draw(); if (turned) { F.flow = flow; layer.style.opacity = ''; }
 }
-await rehearse(); F.load(.95); await warmed; await Promise.race([F.edgeReady, nap(2500)]); fit(); step(0); draw(); await F.full(); await tick();
-function begin() { T.from = goal; T.began = 1; T.w = 0; T.enter = reduced ? 1 : 0; T.wait = reduced ? 0 : N ? .55 : .3; if (!reduced && N > 1) { P.x = A.x = goal - 1.15; P.v = A.v = 0; } wake(); }
+if (!QUIET) { await rehearse(); F.load(.95); await warmed; await Promise.race([F.edgeReady, nap(2500)]); fit(); step(0); draw(); await F.full(); await tick(); }
+function begin() { T.from = goal; T.began = 1; T.w = 0; T.enter = reduced ? 1 : 0; T.wait = reduced || QUIET ? 0 : N ? .55 : .3; if (!reduced && N > 1) { P.x = A.x = goal - 1.15; P.v = A.v = 0; } wake(); }
+if (QUIET) { if (gl.getExtension) await Promise.race([Promise.all([renderer.compileAsync(copy, flat), renderer.compileAsync(blur, flat)]), nap(3000)]).catch(() => { }); T.early = true; step(0); draw(); await tick(); }
 T.fresh = 2; requestAnimationFrame(loop);
+/* 預演：同一格裡先畫別的位置，再畫回現在這一格，螢幕上只看得到後面那張。第一次畫到才要準備的東西，不會等到換卡才頓。順便請顯示卡記下畫一格多久（不用停下來等） */
+const timer = gl.getExtension('EXT_disjoint_timer_query_webgl2'); let asked = null;
+function ghost(g) {
+  const s = [P.x, P.v, A.x, A.v, goal, T.began, T.w, T.enter, sy, opening.k, opening.x, opening.to, opening.v, shown], v = P.v; T.ghost = true;
+  P.x = A.x = goal = s[4] + (g.at || 0); P.v = A.v = 0; T.began = 0; T.w = 9; T.enter = 1; if (g.open) { opening.k = mod(Math.round(s[4]), N); opening.x = opening.to = g.open; } if (g.down) { sy = box.heroH * g.down; }
+  step(0); const q = g.time && timer && !asked ? gl.createQuery() : null; if (q) gl.beginQuery(timer.TIME_ELAPSED_EXT, q); draw(); if (q) { gl.endQuery(timer.TIME_ELAPSED_EXT); asked = q; }
+  [P.x, P.v, A.x, A.v, goal, T.began, T.w, T.enter, sy, opening.k, opening.x, opening.to, opening.v, shown] = s; for (const c of cards) c.grow = 0; T.ghost = false; void v;
+}
+/* 無縫（turn/load.js）：海已經在動了，圖化開；玻璃一片一片準備好，從旁邊依序進場，再來是介面 */
+async function quiet() {
+  const H = document.documentElement, L = window.__LOAD__, TN = window.__TURN__; window.__TURN_PUSH__?.(renderer.domElement); H.classList.add('in-top'); TN?.ready ? TN.ready() : L.done();
+  const spare = async n => { while (n--) await tick(); };
+  for (let i = 0; i < N; i++) { cards.push(await makeCard(NEWS[i], i)); await tick(); } fit();
+  await Promise.race([Promise.all([renderer.compileAsync(ring, camera), renderer.compileAsync(glass.halos, camera)]).catch(e => console.warn(e)), nap(4000)]);
+  if (N) { T.ghosts = [{ at: 0 }, { at: .5, time: 1 }, ...Array.from({ length: N - 1 }, (_, i) => ({ at: i + 1 + .5 })), { open: .5 }, { down: .5 }]; while (T.ghosts.length) await tick(); }
+  if (asked) { for (let i = 0; i < 20 && !gl.getQueryParameter(asked, gl.QUERY_RESULT_AVAILABLE); i++) await tick(); if (gl.getQueryParameter(asked, gl.QUERY_RESULT_AVAILABLE) && !gl.getParameter(timer.GPU_DISJOINT_EXT)) { const ms = F.cost = +(gl.getQueryParameter(asked, gl.QUERY_RESULT) / 1e6).toFixed(2); if (ms > 12.4) { ease *= Math.max(.66, Math.sqrt(10.5 / ms)); resize(true); await spare(2); } } gl.deleteQuery(asked); }
+  F.reveal(begin); TN?.parts ? TN.parts(ENTER.ui, ENTER.end) : H.classList.add('is-all');
+  await nap(ENTER.end * 1000 + 700); F.still = async () => { while (moving() || F.state.menu || document.hidden || performance.now() - awake < 2400) await nap(250); }; await F.still(); F.warm().catch(e => console.warn('先走一遍：', e));
+}
 window.__TURN_PAGE__ ||= { enter() { } }; addEventListener('pageshow', e => { if (e.persisted) { T.fresh = 3; still = false; wake(); } });
 if (window.__TURN__?.tune) window.__TURN__.tune.still = 900;   /* 換頁的水面慢慢化開，露出這片海 */
+if (QUIET) quiet().catch(e => { console.warn('依序進場：', e); F.reveal(begin); document.documentElement.classList.add('is-all'); });
+else {
 if (window.__TURN_IN__) { window.__TURN_PUSH__?.(renderer.domElement); if (!window.__LOAD__) await window.__TURN__?.calm?.(); }   /* 換頁過來（2027-01-01）：海和第一張圖同一個大小接著推近；連續幾格都順了，卡片才進場、圖才化開 */
 F.reveal(begin); if (!window.__LOAD__) requestAnimationFrame(() => requestAnimationFrame(() => window.__TURN__?.ready?.()));
+}
 /* 離開時馬上把顯示卡的記憶體還回去（首頁要用）*/
 addEventListener('pagehide', e => { if (!e.persisted) { try { world.dispose(); glass.dispose(); } catch { } renderer.dispose(); renderer.forceContextLoss(); } });
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); F.drive = null; F.plain(); });

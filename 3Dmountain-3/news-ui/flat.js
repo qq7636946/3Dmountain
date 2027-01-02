@@ -1,3 +1,4 @@
+/* 2027-01-02 無縫換頁：換頁過來時標題先進場，卡片、介面再依序出來；圖一直推近，等活的海畫好才化開；直接打開、重新整理照舊有圓環 */
 /* 最新消息 · 手機版的輪播（2026-12-31）。頁面上的 <ul id="focus"> 直接左右滑（瀏覽器自己的捲動，跟手、不佔程式），頭尾接成一圈，
    放著會自己換下一則，手一碰就停。字和照片不等 3D；背景先是海的照片，閒下來才換成同一片活的海（article-sea.js）。 */
 const F = window.FI_NEWS, { $, NEWS, reduced, mod } = F, N = NEWS.length, doc = document, body = doc.body, track = $('focus'), veil = $('words'), TURN = window.__TURN__, came = !!window.__TURN_IN__;
@@ -37,10 +38,13 @@ F.drive = { go, move, open() { }, shut() { }, wake() { A.wake?.(); }, moving: ()
 /* ---------- 進場 ---------- */
 measure(); if (N) { auto = true; mark(0); auto = false; } sink(); let rz = 0, wide = innerWidth; addEventListener('resize', () => { if (innerWidth === wide) return; wide = innerWidth; clearTimeout(rz); rz = setTimeout(measure, 80); });
 const photo = real[0]?.querySelector('img'), ready = Promise.race([Promise.all([F.type, photo ? photo.decode().catch(() => { }) : 0]), nap(900)]);
-const LOAD = window.__LOAD__ || null, enter = () => { F.words(); F.controls(); F.begin(); hold(6500); };   /* 有載入圓環（turn/load.js，2027-01-01）：海也先畫好，水面打開時字和按鈕才進場 */
-if (!LOAD) ready.then(frame).then(() => { F.words(); F.controls(); F.resize(); F.begin(); hold(6500); if (TURN) { if (TURN.tune) TURN.tune.still = 520; requestAnimationFrame(() => TURN.ready()); } });
-window.__TURN_PAGE__ = { enter() { if (LOAD) { window.__TURN_PAGE__.enter = () => { }; enter(); } } }; addEventListener('pageshow', e => { if (e.persisted) { sink(); hold(); } });
+const SOFT = window.__LOAD__?.quiet ? window.__LOAD__ : null, LOAD = SOFT ? null : window.__LOAD__ || null, enter = () => { F.words(); F.controls(); F.begin(); hold(6500); };   /* 有載入圓環（turn/load.js，2027-01-01）：海也先畫好，水面打開時字和按鈕才進場 */
+/* 無縫：標題由 turn.js 先叫進來（ui.js）；照片解好了卡片浮上來，介面一次一個。圖留著慢慢推近，海畫好了（或 4.3 秒後推到底了）才化開，看不出換手 */
+if (SOFT) { const H = document.documentElement; document.fonts.ready.then(() => { F.resize(); measure(); }); H.classList.add('in-top'); ready.then(frame).then(() => { F.words(); F.controls(); F.resize(); measure(); H.classList.add('in-pic'); F.begin(); hold(6500); SOFT.rest(); TURN?.parts ? TURN.parts({ nav: .55, rail: .8, tele: 1, foot: 1.2 }, 2.4) : H.classList.add('is-all'); });
+  nap(0).then(() => Promise.all([ready, Promise.race([sea.then(() => F.sea ? window.__TURN_PUSH__?.($('stage')) : nap(4300)), nap(9000)])])).then(frame).then(frame).then(() => { if (F.sea) { $('stage').style.transition = 'none'; } TURN?.ready(); }); }
+else if (!LOAD) ready.then(frame).then(() => { F.words(); F.controls(); F.resize(); F.begin(); hold(6500); if (TURN) { if (TURN.tune) TURN.tune.still = 520; requestAnimationFrame(() => TURN.ready()); } });
+if (!SOFT) window.__TURN_PAGE__ = { enter() { if (LOAD) { window.__TURN_PAGE__.enter = () => { }; enter(); } } }; addEventListener('pageshow', e => { if (e.persisted) { sink(); hold(); } });
 
 /* ---------- 活的海：頁面閒下來才去拿；省流量、減少動態、沒有 3D 時留在照片 ---------- */
-const sea = (!reduced && !navigator.connection?.saveData && window.WebGL2RenderingContext) ? ready.then(() => LOAD ? LOAD.step(.35) : nap(came ? 900 : 700).then(() => new Promise(r => window.requestIdleCallback ? requestIdleCallback(r, { timeout: 1500 }) : r()))).then(() => import('./article-sea.js?v=6defb368b').then(m => { LOAD?.step(.55); return m; })).then(m => m.start(A)).then(() => { F.sea = A; }).catch(e => console.warn('海沒有載到，留在照片：', e?.message || e)) : ready;
+const sea = (!reduced && !navigator.connection?.saveData && window.WebGL2RenderingContext) ? ready.then(() => LOAD ? LOAD.step(.35) : nap(SOFT ? 1500 : came ? 900 : 700).then(() => new Promise(r => window.requestIdleCallback ? requestIdleCallback(r, { timeout: 1500 }) : r()))).then(() => import('./article-sea.js?v=6defb368b').then(m => { LOAD?.step(.55); return m; })).then(m => m.start(A)).then(() => { F.sea = A; }).catch(e => console.warn('海沒有載到，留在照片：', e?.message || e)) : ready;
 if (LOAD) Promise.race([sea, nap(6000)]).then(() => { LOAD.step(.9); F.resize(); measure(); return LOAD.up && (async () => { const H = document.documentElement, B = document.body, U = document.getElementById('ui'), t = () => new Promise(r => { const k = setTimeout(r, 90); requestAnimationFrame(() => { clearTimeout(k); r(); }); }); H.classList.add('is-try'); U.classList.remove('is-wait'); B.classList.add('is-in'); await t(); await t(); await t(); U.classList.add('is-wait'); B.classList.remove('is-in'); await t(); H.classList.remove('is-try'); await t(); })(); }).then(() => LOAD.done());   /* 字、圖、按鈕先在圓環後面畫過一次，進場那一格才不會頓 */

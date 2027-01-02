@@ -1,3 +1,4 @@
+/* 2027-01-02 首頁 → 內頁無縫換頁：水裡放下一頁「只有背景」的那一張（data-turn-pic-bare）、滑到連結就先抓下一頁的 3D 檔案 */
 /* 2026-12-30 首頁（index3.html）自己的一份，從 prototypes/home/page-turn.js 來。多了一件事：下一頁如果寫了 data-turn-pic（投資頁：page-turn2.js 那一版），
    水裡面直接就是下一頁的第一張圖，換過去的第一格也是同一張，中間不會黑、不會換顏色；從那一頁回來，水先是深的再打開。其他頁（最新消息）完全照舊。
    原本兩版交接的格式不同，投資頁收不到水面，等於直接打開，黑一秒多。 */
@@ -18,7 +19,7 @@
   if (W.__TURN__) return;
   /* 可以調的數字：時間是毫秒；words＝回首頁時水面打開到幾成文字回來；hold＝水面張到幾成，底下的 3D 先停住 */
   const T = { wait: 80, out: 1120, back: 1100, words: .55, hold: .3, still: 700, calm: 1500, page: 1200, giveUp: 15000, stuck: 5000, load: 1050 },
-    PUSH = { from: 1.06, ms: 4200, ease: [.25, .46, .45, .94], out: 1.1 }, /* 從多大推到剛好、多久、快慢；out＝水邊離開畫面多遠就換網址 */
+    PUSH = { from: 1.12, ms: 4200, ease: [.25, .46, .45, .94], out: 1.1 }, /* 從多大推到剛好、多久、快慢；out＝水邊離開畫面多遠就換網址 */
     PIC = "images/news/sea.webp"; /* 水面照片（網站根目錄）*/
   const MODE = /[?&]turn=0(&|$)/.test(loc.search) ? null : html.getAttribute("data-page-turn"), ON = MODE !== null, HOME = MODE === "home", KEY = "fi-turn",
     DIR = loc.pathname.replace(/[^/]*$/, ""), HERE = loc.pathname.slice(DIR.length) || "index.html", less = matchMedia("(prefers-reduced-motion: reduce)"),
@@ -106,8 +107,8 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
   const load = a => a.blob ||= fetch(a.src).then(r => { if (!r.ok) throw r.status + " " + a.src; return r.blob(); }).catch(e => { a.blob = null; throw e; });
   /* 這個連結的水裡放哪一張圖：下一頁有寫就用它的，沒有就是海面 */
   const arts = new Map(), artOf = u => { let a = arts.get(u.pathname); if (!a) arts.set(u.pathname, a = fetch(u.pathname + u.search, { priority: "low" }).then(r => r.text()).then(t => {
-    const h = t.match(/<html[^>]*>/)?.[0] || "", g = n => h.match(new RegExp(`\\b${n}="([^"]+)"`))?.[1], p = innerWidth < innerHeight * .8 && g("data-turn-pic-m") || g("data-turn-pic"); if (!p) return SEA;
-    const x = { own: true, src: new URL(p, u.href).href, more: [...t.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^":]+\.(?:js|css)[^"]*)"/g)].map(m => new URL(m[1], u.href).href) }; load(x).catch(warn); return x;
+    const h = t.match(/<html[^>]*>/)?.[0] || "", g = n => h.match(new RegExp(`\\b${n}="([^"]+)"`))?.[1], n = "data-turn-pic" + (g("data-turn-pic-bare") ? "-bare" : ""), p = innerWidth < innerHeight * .8 && g(n + "-m") || g(n), deep = (t.match(new RegExp(`<meta name="turn-files${Math.min(innerWidth, innerHeight) < 600 ? "-m" : ""}" content="([^"]*)"`))?.[1] || "").split(" ").filter(Boolean).map(f => new URL(f, u.href).href); if (!p) return SEA;
+    const x = { own: true, src: new URL(p, u.href).href, deep, more: [...t.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^":]+\.(?:js|css)[^"]*)"/g)].map(m => new URL(m[1], u.href).href) }; load(x).catch(warn); return x;
   }).catch(e => { arts.delete(u.pathname); warn(e); return SEA; })); return a; };
   const warm = u => warming ||= (async () => {
     art = u ? await artOf(u) : art || SEA; dark = art.own ? 0 : 1;
@@ -153,7 +154,7 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
     if (ready()) { size(); at = [x / box.width, y / box.height]; }
     if (less.matches || !ready()) { if (ready() || art.own) await makeStill(); const i = layer(); if (art.own) { i.style.opacity = 0; await i.decode().catch(() => { }); } await fade(i, 0, 1, art.own ? 320 : 200); }
     else {
-      await sleep(T.wait + t0 - performance.now()); open(0, 0); host.style.visibility = "visible";
+      if (art.own && art !== SEA) early(art); await sleep(T.wait + t0 - performance.now()); open(0, 0); host.style.visibility = "visible";
       let i = null, seen = null; if (art.own) { still = stillOf = art.src; since = performance.now(); clock0 = Date.now(); i = layer(); i.style.opacity = 0; i.animate(...KEYS[0]).startTime = since; seen = i.decode().catch(() => { }); }   /* 圖先在背後解好，還是透明的；水蓋滿才放出來 */
       await play(T.out, t => { const far = open(t, 0); if (far > T.hold) hold(true); if (i && far > PUSH.out && i.style.opacity) { i.style.opacity = ""; soon?.(seen); } }); if (!i) { await next(); await makeStill(); i = layer(); } await seen; await next(); await next(); if (art.own && gl) host.style.visibility = "";
     }
@@ -220,8 +221,8 @@ C=vec4(min(deep(raw)*side+vec3(.80,.90,1.)*L+vec3(.03,.13,.23)*band*land*land*.2
     if (!a || a.hasAttribute("download") || a.target && a.target !== "_self") return null; let u; try { u = new URL(a.href); } catch { return null; }
     return u.origin === loc.origin && /\.html$/.test(u.pathname) && u.pathname.replace(/[^/]*$/, "") === DIR && u.pathname !== loc.pathname ? u : null;
   };
-  const get = f => fetch(f, { priority: "low" }), asked = new Set, near = u => {
-    if (!u || busy) return; if (!page()?.water) warm(u).then(() => art?.own && art.more?.splice(0).forEach(f => get(f).catch(() => { }))); if (asked.has(u.pathname) || before(u.href)) return; asked.add(u.pathname);
+  const get = f => fetch(f, { priority: "low" }), early = a => { if (navigator.connection?.saveData) return; const all = k => Promise.all((a[k]?.splice(0) || []).map(f => get(f).then(r => r.blob()).catch(() => { }))); all("more").then(() => all("deep")); }, asked = new Set, near = u => {
+    if (!u || busy) return; if (!page()?.water) warm(u).then(() => art?.own && early(art)); if (asked.has(u.pathname) || before(u.href)) return; asked.add(u.pathname);
     get(u.href).then(r => r.text()).then(t => { /* 停在最新消息時先抓好下一頁，和它的焦點圖片（照那一頁寫的抓，後台換圖也對）*/
       for (const m of [...(t.match(/id="focus"[\s\S]*?<\/ul>/)?.[0] || "").matchAll(/<img[^>]*?\ssrc="([^"]+)"/g)].slice(0, 5)) get(new URL(m[1], u.href)).then(r => r.blob()).catch(() => { });
     }).catch(() => { });

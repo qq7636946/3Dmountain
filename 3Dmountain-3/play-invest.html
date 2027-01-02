@@ -1,8 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-go="sea" data-home="index.html" data-page-turn data-load-at=".5 .5 1.7778" data-load-at-m=".5 .46 .4621" data-turn-pic="play-invest-2/page.webp?v=mid-1" data-turn-pic-m="play-invest-2/page-m.webp?v=mid-1">
+<html lang="zh-Hant" data-go="sea" data-home="index.html" data-page-turn data-turn-seamless data-load-at=".5 .5 1.7778" data-load-at-m=".5 .46 .4621" data-turn-pic="play-invest-2/page.webp?v=mid-1" data-turn-pic-bare="play-invest-2/page-sea.webp?v=2" data-turn-pic-bare-m="play-invest-2/page-sea-m.webp?v=2" data-turn-glow=".42" data-turn-pic-m="play-invest-2/page-m.webp?v=mid-1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- 無縫換頁（2027-01-02）：換頁過來時不出現圓環，背景 → 標題 → 主角 → 介面依序進場。開關是 html 標籤上的 data-turn-seamless -->
+<!-- 這一頁的 3D 檔案：上一頁先抓好（電腦 / 手機）。檔名或 ?v= 改了，這裡要跟著改 -->
+<meta name="turn-files" content="images/units/go-2/sea/sea.bin images/units/go-2/sea/waves.webp images/units/go-2/sea/light-rock.webp images/units/go-2/sea/light-ground.webp images/units/go-2/sea/detail.webp images/units/go-2/sea/sand.webp images/units/go-2/sea/rock-0.webp images/units/go-2/sea/rock-1.webp images/units/go-2/sea/rock-2.webp images/units/go-2/sea/rock-3.webp images/units/go-2/sea/rock-4.webp images/units/go-2/sea/rock-5.webp play-invest-2/scene.bin?v=1241 play-invest-2/ceil.webp?v=1241">
+<meta name="turn-files-m" content="images/units/go-2/sea/sea.bin images/units/go-2/sea/waves.webp images/units/go-2/sea/light-rock.webp images/units/go-2/sea/light-ground.webp images/units/go-2/sea/detail-m.webp images/units/go-2/sea/sand-m.webp images/units/go-2/sea/rock-0-m.webp images/units/go-2/sea/rock-1-m.webp images/units/go-2/sea/rock-2-m.webp images/units/go-2/sea/rock-3-m.webp images/units/go-2/sea/rock-4-m.webp images/units/go-2/sea/rock-5-m.webp play-invest-2/scene.bin?v=1241 play-invest-2/ceil.webp?v=1241">
 <title>投資項目 · FINNOVATION 恒灝創新</title>
 <meta name="description" content="四大投資領域，連結科技與金融的產業價值：AI 量化交易、上市櫃投資、未上市 / Pre-IPO、衍生性商品。">
 <!-- 套程式：文字直接改。每一站是一個 <section class="st" id="…">：.way ＝ 路上看到的字，.full ＝ 打開以後多出來的字（標題程式會自己帶過去）。
@@ -26,8 +30,8 @@ if(!k||!k.u||!h.hasAttribute("data-page-turn")||/[?&]turn=0(&|$)/.test(location.
 w.__TURN_IN__=k;h.classList.add("is-turned","turn-first");n=d.createElement("style");n.textContent="html.turn-first body{visibility:hidden}";h.appendChild(n);n=w.requestAnimationFrame.bind(w);n(function(){n(function(){h.classList.remove("turn-first")})});i=d.createElement("img");i.id="turn-still";i.alt="";i.decoding="sync";i.src=k.u;
 i.style.cssText="position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;max-width:none;margin:0;object-fit:cover;background:#0b2033;z-index:2147483645;pointer-events:none";h.appendChild(i);
 w.__TURN_PUSH__=function(e){(k.z||[]).forEach(function(a){if(!e||!e.animate)return;a=e.animate(a[0],a[1]);a.startTime=performance.now()-(Date.now()-k.c);a.onfinish=function(){a.cancel()}})};w.__TURN_PUSH__(i)})(document,window)</script>
-<script src="turn/load.js?v=1"></script>
-<script defer src="turn/turn.js?v=2"></script>
+<script src="turn/load.js?v=seam-1"></script>
+<script defer src="turn/turn.js?v=seam-1"></script>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
@@ -112,6 +116,14 @@ html:not(.js) .st { position: relative; padding: 12vh 8vw; } html:not(.js) .plat
 @media (prefers-reduced-motion: reduce) { .st *, .foot, .seat * { transition-duration: .01s !important; transition-delay: 0s !important; } }
 :root { --n: 6; }
 </style>
+<style>/* 無縫換頁：海 → 標題 → 水滴 → 小水滴 → 導覽、刻度、圓盤，依序進場；水滴以後的順序和時間在 play-invest-2/page.js 的 ENTER */
+.js.is-turned .plate { visibility: hidden !important; }
+/* 標題：一換頁就進來，不等程式 */
+.is-quiet #top { visibility: visible !important; } .is-turned #top .l > * { animation: line-in 1.15s cubic-bezier(.16, .84, .24, 1) .03s backwards; } .is-turned #top .zh .l > * { animation-delay: .11s; } .is-turned #top .say .l > * { animation-delay: .19s; }
+@keyframes line-in { from { transform: translate3d(0, 112%, 0); opacity: 0; } 60% { opacity: 1; } }
+/* 介面：輪到了才畫，一次一個。第一次來的瀏覽器畫每一種都要準備幾十毫秒，分開就看不出來 */
+.is-turned:not(.is-all) :is(.ux-brand, .ux-head, .ux-line, .ux-lid, .ux-nav, .ux-rail, .ux-tele, .ux-hint, .ux-pill, .ux-sound) { transition: opacity .7s linear; }
+.is-turned:not(.is-all, .in-top) :is(.ux-brand, .ux-head, .ux-line, .ux-lid), .is-turned:not(.is-all, .in-nav) .ux-nav, .is-turned:not(.is-all, .in-rail) .ux-rail, .is-turned:not(.is-all, .in-tele) .ux-tele, .is-turned:not(.is-all, .in-foot) :is(.ux-hint, .ux-pill, .ux-sound) { opacity: 0 !important; }</style>
 </head>
 <body>
 <!-- 介面：和首頁 index.html 同一套（樣子 play-invest-2/ui.css、動作 ui.js）。膠囊、刻度尺、圓盤由程式照下面的站蓋出來。
@@ -320,6 +332,6 @@ c+=WH*L*(1.-.35*c);C=vec4(c,1.);}
 <script src="play-invest-2/reef.js?v=1241"></script>
 <script src="play-invest-2/drops.js?v=1233"></script>
 <script src="play-invest-2/gather.js?v=1233"></script>
-<script src="play-invest-2/page.js?v=mid-1"></script>
+<script src="play-invest-2/page.js?v=seam-1"></script>
 </body>
 </html>

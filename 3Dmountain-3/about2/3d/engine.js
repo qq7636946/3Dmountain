@@ -1,3 +1,4 @@
+/* 2027-01-02 無縫換頁：換頁過來時山谷一好就先動，水滴從河面升起來，小水滴和介面再依序出來；直接打開、重新整理照舊有圓環 */
 /* 內頁的 3D(2026-12-29,about2):首頁山道(index3)的河,每一站一顆水滴。節奏、字、開關都和 about.html 一樣,場景、對焦、水滴換成新的。
    捲動就是網頁自己的捲動;鏡頭跟著走。站數、圖、字全部從 HTML 讀,後台改內容就會跟著變。
    由 ride.js 叫起來(字先出場,這裡慢慢載)。第一格和第一張圖(posters/)是同一個鏡頭、同一個時間,所以圖拿掉的時候看不出來。
@@ -18,6 +19,9 @@ const TIME = { open: 1150, close: 1000, swap: 1150 }, FIRST = 6;                
 
 export async function start(page) {
   const stops = page.stops, n = stops.length, canvas = page.canvas;
+  /* 依序進場，秒數從山谷動起來開始算。rise 水滴升上來多久、deep 從幾公尺下面（河面）開始、small 一開始多小、dew 小水滴幾秒到幾秒浮出來、ui 導覽、左邊刻度、右邊圓盤、下面那些各在幾秒出來、end 全部結束 */
+  const SOFT = !!window.__LOAD__?.quiet, ENTER = window.__IV_ENTER__ = { rise: 2.1, deep: .60, small: .60, dew: [.8, 2.4], ui: { top: 0, nav: .7, rail: 1, tele: 1.3, foot: 1.6 }, end: 2.5 }; let intro = null;
+  const enter = dt => { const t = intro.t += dt, q = clamp(t / ENTER.rise); intro.k = 1 - (1 - q) ** 3; intro.a = ss(0, .30, q); intro.dew = ss(ENTER.dew[0], ENTER.dew[1], t); if (t > ENTER.end) intro = null; };
   /* 第一個畫面（海報＋標題＋水晶介面）先交給螢幕畫出一格，立刻開 3D，不等 900ms 觀察器逾時 */
   if (!doc.hidden && !performance.getEntriesByName("first-contentful-paint").length) await new Promise(r => { requestAnimationFrame(() => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); setTimeout(r, 200); });      /* 2026-12-29 等到「真的畫出去」才開 3D:以前只等到那一格的開頭,開 3D 就把它擋住,第一個畫面晚七百毫秒才看得到 */
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: "high-performance" }); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setClearColor(0x7fa3c2, 1); renderer.debug.checkShaderErrors = Q.has("check");
@@ -37,7 +41,7 @@ export async function start(page) {
   for (const s of PASSES) renderer.compile(s, cam);      /* 水滴和後製的著色器最先交給顯示卡編譯：它們不用等任何檔案 */
   let ready_ = null; const lit = new Promise(r => { ready_ = r; });      /* 第一張 3D 畫面亮出來了 */
   const valley = createValley({ renderer, camera: cam, base: new URL(page.world, doc.baseURI).href, tier, phone: small, still: less, wait: () => S.ready ? frame() : breathe(), onLoad: f => page.load(f * .9), from: () => S.u, shown: () => lit, plan: () => plan }), twins = createTwins({ valley, balls, tier });
-  balls.attach(valley); if (window.__LOAD__?.up) for (const k of ["both", "open"]) balls.kind(k).ready(renderer).catch(() => { });
+  balls.attach(valley); if (window.__LOAD__?.up && !SOFT) for (const k of ["both", "open"]) balls.kind(k).ready(renderer).catch(() => { });
 
   /* 這個螢幕一秒幾格（載入的時候就開始數） */
   let beat = 16.7, best = 0; const gaps = []; function tick(d) { if (d < 3 || d > 40 || gaps.push(d) < 60) return; const b = gaps.sort((x, y) => x - y)[12]; gaps.length = 0; best = best ? Math.min(best, b) : b; if (b < beat - .4 || b > beat + 3) beat = +b.toFixed(2); }
@@ -85,7 +89,7 @@ export async function start(page) {
   const ease = k => k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2, soft = k => k * k * k * (k * (k * 6 - 15) + 10);
 
   /* 球在哪裡全部由捲動決定（plan.place）：手一停就停，沒有彈跳、沒有自己上下晃。水紋跟著它升降的快慢變大變小 */
-  function place(b, dt, force) { const o = plan.place(b.i, S.u, now, b.at0 ||= {}), v = force || !dt ? 0 : Math.abs(o.y - b.wy) / dt; if (!b.i && !less && S.open < 0) o.y += Math.sin(S.time * 1.22) * .034 * (1 - ss(0, 1.8, S.u - plan.from)); b.x = o.x; b.z = o.z; b.wy = o.y; b.r = o.r; b.e = o.e; b.rip = force || less ? 0 : b.rip + (Math.min(1, v * .5) + (b.touch || 0) - b.rip) * (1 - Math.exp(-dt * 3)); b.touch = (b.touch || 0) * Math.exp(-dt * 1.6); return o; }
+  function place(b, dt, force) { const o = plan.place(b.i, S.u, now, b.at0 ||= {}), v = force || !dt ? 0 : Math.abs(o.y - b.wy) / dt; if (!b.i && !less && S.open < 0) o.y += Math.sin(S.time * 1.22) * .034 * (1 - ss(0, 1.8, S.u - plan.from)); if (intro && !b.i) { o.y -= ENTER.deep * (1 - intro.k); o.r *= ENTER.small + (1 - ENTER.small) * intro.k; } b.x = o.x; b.z = o.z; b.wy = o.y; b.r = o.r; b.e = o.e; b.rip = force || less ? 0 : b.rip + (Math.min(1, v * .5) + (b.touch || 0) - b.rip) * (1 - Math.exp(-dt * 3)); b.touch = (b.touch || 0) * Math.exp(-dt * 1.6); return o; }
   /* 站在那一站的時候，球會在畫面的哪裡（換螢幕大小才重算）。k＝世界的一單位是幾點 */
   function home(b) { const key = was + plan.from; if (b.key !== key) { const p = plan.pose(b.u, {}), c = Math.cos(p.pitch), e = new THREE.PerspectiveCamera(plan.lens(cam.aspect, p.fov), cam.aspect, .1, 100); e.position.set(p.x, p.y, p.z); e.lookAt(p.x + Math.sin(p.yaw) * c, p.y + Math.sin(p.pitch), p.z - Math.cos(p.yaw) * c); e.updateMatrixWorld(); b.home = balls.project(e, { ...plan.balls[b.i], r: b.r0 }, {}); b.home.k = H / 2 / Math.tan(e.fov * Math.PI / 360) / -b.home.cz; b.key = key; } return b.home; }
 
@@ -111,7 +115,7 @@ export async function start(page) {
 
   let rest_ = false;
   function step(ms, force) {
-    const dt = force ? 1 / 60 : Math.min(.05, (ms - step.was) / 1000 || 0); step.was = ms; S.time += dt; const t = S.time;
+    const dt = force ? 1 / 60 : Math.min(.05, (ms - step.was) / 1000 || 0); step.was = ms; S.time += dt; const t = S.time; if (intro && !intro.hold && !force) enter(dt);
     if (!S.fix && !force && S.open < 0) page.settle(); if (!S.fix) { S.q = page.where(); S.target = pace(S.q); } if (force) { S.p = S.q; S.u = S.target; S.vp = 0; } else if (S.open < 0 && !(window.__LOAD__?.up)) glide(dt);      /* 載入圓環還在：鏡頭停在開頭，打開了才往前走（2027-01-01） */
     if (late.both > 0 && late.both < 1) late.both = Math.min(1, late.both + dt * 1.4);
     if (S.dir) { S.k = clamp(S.k + S.dir * dt * 1000 / (S.dir > 0 ? TIME.open : TIME.close)); if (S.dir > 0 && !late.open && !force) S.k = Math.min(S.k, .22); if (S.k >= 1 && S.dir > 0) { S.dir = 0; page.opened(S.open); for (const d of [1, n - 1]) dress(list[(S.open + d) % n]); } if (S.k <= 0 && S.dir < 0) { S.dir = 0; S.open = -1; page.closed(); } }
@@ -126,12 +130,12 @@ export async function start(page) {
 
     /* 哪幾顆看得到；最近的三顆映在水裡 */
     const show = []; for (const b of list) { const w = place(b, dt, force); balls.project(cam, w, b.on); Object.assign(b.on, { w }); const ahead = b.u + b.d - S.u, far = ss(.02, .30, b.r / b.r0); if (ahead < 40 && ahead > -BACK) dress(b); else if (b.tex && S.ready && (ahead > 46 || ahead < -BACK - 14) && b.i !== S.want && !beside(b)) free(b); b.on.far = far; b.in = b.tex ? force ? 1 : Math.min(1, (b.in || 0) + dt * 1.6) : 0; b.clear = b.i ? 0 : (1 - b.at0.fill * b.in * (force ? 1 : late.both)) * (b === B ? 1 - ss(0, .3, S.k) : 1); /* 後面的小水滴走到字底下：先淡掉，字移開了再回來（後台的字長短不一定，永遠不會疊在一起） */
-      if (b.on.on && b !== B) { const gap = b.i === page.now() ? 1e5 : page.clear(b.on.x * W, (1 - b.on.y) * H, b.on.r * H); if (gap < 6) b.hide = 1; else if (gap > 14) b.hide = 0; } const cut = b.hide || 0; b.cut = force ? cut : (b.cut || 0) + (cut - (b.cut || 0)) * (1 - Math.exp(-dt * 6)); b.a = (b.i ? b.in : 1) * far * (1 - b.cut);
+      if (b.on.on && b !== B) { const gap = b.i === page.now() ? 1e5 : page.clear(b.on.x * W, (1 - b.on.y) * H, b.on.r * H); if (gap < 6) b.hide = 1; else if (gap > 14) b.hide = 0; } const cut = b.hide || 0; b.cut = force ? cut : (b.cut || 0) + (cut - (b.cut || 0)) * (1 - Math.exp(-dt * 6)); b.a = (b.i ? b.in : 1) * far * (1 - b.cut) * (intro ? b.i ? intro.dew : intro.a : 1);
       b.look = [clamp((plan.layout.st[b.i].x - (b.on.x - .5) * 2 * cam.aspect) * .06, -.10, .10), clamp((b.on.y - .5) * .08, -.05, .05)]; if (b === B) swell(b.on); if (b.on.on && b.on.d < 46 && b.on.cz < -.05 && b.r > .03 * b.r0 && b.a > .004) show.push(b); }
     /* 字跟在水滴旁邊：位置照球算（不含平常那一點點浮動，停下來字是穩的） */
     if (S.open < 0) for (const b of list) if (Math.abs(b.e) < .75) { const past = b.e > 0, o = past ? home(b) : b.on; if (!past && !o.on) continue; let y = (1 - o.y) * H; if (tall) { const s = home(b); y = Math.max(y + o.r * H, (1 - s.y + s.r) * H - 8) - o.r * H; }      /* 手機：字只跟著往下讓，不會被帶上去蓋到後面的小水滴 */
       /* 橫的畫面:左右一開始就排在到站的位置,只跟著水滴上下,不會先往旁邊滑、再滑回來 */ const z = tall ? o : home(b); page.follow(b.i, z.x * W, y, z.r * H, plan.view.text, 1 + .22 * ss(0, .4, b.e), dt, force, S.calm && S.vp === 0); }
-    const drops = show.slice().sort((a, b) => b.on.d - a.on.d); if (S.open < 0 || S.k < .5) { const w = page.words(); for (const b of beads) { const D = b.u - S.u; if (D < -1.5 || D > 17) { b.off = b.s = 0; continue; } const o = balls.project(cam, b, b.on); if (!o.on || o.cz > -.35) continue; let c = 1e5; if (w) c = Math.hypot(Math.max(0, Math.abs(o.x * W - w.x) - w.w / 2), Math.max(0, Math.abs((1 - o.y) * H - w.y) - w.h / 2)) - o.r * H; for (const d of drops) c = Math.min(c, Math.hypot((o.x - d.on.x) * W, (o.y - d.on.y) * H) - (o.r + d.on.r) * H - 26); b.off = c < 6 ? 1 : c > 40 ? 0 : b.off || 0; b.s = force ? b.off : b.s + (b.off - b.s) * (1 - Math.exp(-dt * (b.off ? 9 : 2.4)));      /* 字來了慢慢淡掉、走了慢慢回來,不會忽然不見 */ b.a = (1 - ss(9, 15, o.d)) * ss(1.1, 2.1, o.d) * (1 - b.s) * (B ? 1 - ss(0, .4, S.k) : 1); if (b.a > .01) show.push(b); } }
+    const drops = show.slice().sort((a, b) => b.on.d - a.on.d); if (S.open < 0 || S.k < .5) { const w = page.words(); for (const b of beads) { const D = b.u - S.u; if (D < -1.5 || D > 17) { b.off = b.s = 0; continue; } const o = balls.project(cam, b, b.on); if (!o.on || o.cz > -.35) continue; let c = 1e5; if (w) c = Math.hypot(Math.max(0, Math.abs(o.x * W - w.x) - w.w / 2), Math.max(0, Math.abs((1 - o.y) * H - w.y) - w.h / 2)) - o.r * H; for (const d of drops) c = Math.min(c, Math.hypot((o.x - d.on.x) * W, (o.y - d.on.y) * H) - (o.r + d.on.r) * H - 26); b.off = c < 6 ? 1 : c > 40 ? 0 : b.off || 0; b.s = force ? b.off : b.s + (b.off - b.s) * (1 - Math.exp(-dt * (b.off ? 9 : 2.4)));      /* 字來了慢慢淡掉、走了慢慢回來,不會忽然不見 */ b.a = (1 - ss(9, 15, o.d)) * ss(1.1, 2.1, o.d) * (1 - b.s) * (B ? 1 - ss(0, .4, S.k) : 1) * (intro ? intro.dew : 1); if (b.a > .01) show.push(b); } }
     show.sort((a, b) => b.on.d - a.on.d); const near3 = drops.slice(-3).reverse(), D = valley.drop; for (let i = 0; i < 3; i++) { const b = near3[i], f = b ? b.a * (1 - ss(16, 30, b.on.d)) * (b === B ? 1 - ss(.1, .7, S.k) : 1) : 0; if (b) { const low = 1 - ss(.9, 2.2, b.wy - b.r); D.uBall.value[i].set(b.x, b.wy, b.z, b.r); D.uBallA.value[i].set(f * (.10 + b.rip) * low, f * .85, f * .55, f * .55); } else D.uBallA.value[i].set(0, 0, 0, 0); } D.uBallOn.value = near3.length ? 1 : 0; twins.set(near3, B, S.k);
 
     shade(dt, force); const at = open_ = focus(); 
@@ -157,6 +161,7 @@ export async function start(page) {
     close() { if (S.open < 0) return; if (S.swap) { page.quit = true; return; } S.want = -1; S.dir = -1; page.closing(S.open); },
     turn(d) { if (!S.covered || S.swap) return; const to = (S.open + d + n) % n; if (to === S.open) return; S.want = to; const go = () => { if (S.want !== to || !S.covered || S.swap) return; if (!list[to].tex) return void setTimeout(go, 40); S.swap = { to, k: 0, side: Math.sign(d) }; page.turning(to); }; dress(list[to], true); go(); },
     jump(to) { if (!S.covered || S.swap || to === S.open) return; api.turn(to - S.open); },
+    bare() { intro = { t: 0, k: 0, a: 0, dew: 0, hold: true }; },      /* 拍第一張圖用：沒有水滴的山谷 */
     shot(q, t = 6, k = 0) { S.fix = true; S.q = S.p = q; S.target = S.u = pace(q); S.time = t; S.open = k > 0 ? Math.round(q - .5) - 1 : -1; S.k = k; S.dir = 0; for (let i = 0; i < 2; i++) { S.time = t; step(performance.now(), true); } } };
   window.__IV__ = api; page.bind(api);
 
@@ -183,10 +188,11 @@ export async function start(page) {
   await prime();
   const needPicNow = !early || S.u > plan.from + (plan.at(0) - plan.from) * .3;
   if (needPicNow) await warmBalls;
+  if (SOFT && early && !less) intro = { t: 0, k: 0, a: 0, dew: 0 };
   show();
   const clock = gl.getExtension("EXT_disjoint_timer_query_webgl2");
   /* 2027-01-01 載入圓環（turn/load.js）擋著的時候，把原本亮出來以後才慢慢做的事全部做完，再把整條河先走一遍：打開以後滑下去，每一段都已經畫過一次 */
-  const LOAD = window.__LOAD__?.up ? window.__LOAD__ : null;
+  const LOAD = window.__LOAD__?.up && !SOFT ? window.__LOAD__ : null;
   if (LOAD) {
     const t0 = performance.now(), room = ms => performance.now() - t0 < ms && LOAD.up && !lost, most = (p, ms) => Promise.race([Promise.resolve(p).catch(e => console.warn("準備：", e?.message || e)), new Promise(r => setTimeout(r, ms))]);
     LOAD.step(.62); const far = ["sea", "gulls"].map(k => valley.later(k)); await most(warmBalls, 1500);
@@ -227,7 +233,7 @@ export async function start(page) {
   function heedHigh() { const q = pulse.q; if (!q || !gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) return; const ms = gl.getParameter(clock.GPU_DISJOINT_EXT) ? 0 : gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; gl.deleteQuery(q); pulse.q = null; if (ms <= 0) return; pulse.seen++; pulse.ms = pulse.ms ? pulse.ms + (ms - pulse.ms) * .25 : ms; S.gpuMs = [+pulse.ms.toFixed(2)];
     if (pulse.seen === 22 && pulse.ms > 13 && slow.cuts < 1) { slow.cuts++; slow.due = true; if (fine) try { localStorage.setItem("iv-slow", gpu); } catch { } } }
   if (!Q.has("hold")) { const loop = t => { requestAnimationFrame(loop); if (doc.hidden || lost || page.held || S.away || S.covered && S.drawn && !S.dir && !S.swap) { if (doc.hidden) S.drawn = false; step.was = t; seen = t; return; } const d = t - seen; seen = t; const still = S.here && S.calm && !S.dir && !S.swap && S.open < 0 && page.heading() === S.s; rest.ms = rest.on && still ? rest.ms + Math.min(d, 50) : 0; const idle = rest.ms > 700; if (idle && t - rest.at < 26) return; rest.at = t; rest_ = idle; if (clock && pulse.seen < 24 && !Q.has("gpu")) { sense(() => step(t)); heedHigh(); } else step(t); govern(d, idle); }; requestAnimationFrame(t => { step.was = seen = t; loop(t); }); }
-  requestAnimationFrame(page.live);
+  if (SOFT) window.__TURN__?.parts?.(ENTER.ui, ENTER.end); requestAnimationFrame(page.live);
   setTimeout(() => { for (let i = 0; i < n; i++) line(() => cells[i] || mini(i), false); }, 2600);
 }
 /* 圖在另一條執行緒抓、解開、縮好（2560 的大圖縮一次要幾十毫秒，在這裡做，捲到一半會頓一下）。近處要用的那顆用正常優先順序抓，遠處預抓的才降成 low */
